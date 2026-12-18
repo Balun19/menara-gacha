@@ -1,0 +1,2802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Menara Gacha: RPG Strategi</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0b101b;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+      border-radius: 12px;
+      background: #131b2d;
+    }
+    .rarity-1 { border-color: #64748b; }
+    .rarity-2 { border-color: #22c55e; }
+    .rarity-3 { border-color: #38bdf8; }
+    .rarity-4 { border-color: #c084fc; }
+    .rarity-5 { border-color: #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, 0.25); }
+    .rarity-6 { border-color: #fb7185; box-shadow: 0 0 16px rgba(251, 113, 133, 0.38); }
+    .rarity-7 { border-color: #f8fafc; box-shadow: 0 0 20px rgba(34, 211, 238, 0.55), 0 0 8px rgba(250, 204, 21, 0.5); }
+    .text-r1 { color: #94a3b8; }
+    .text-r2 { color: #4ade80; }
+    .text-r3 { color: #38bdf8; }
+    .text-r4 { color: #c084fc; }
+    .text-r5 { color: #facc15; }
+    .text-r6 { color: #fb7185; }
+    .text-r7 { color: #67e8f9; }
+    .bg-r1 { background: #334155; }
+    .bg-r2 { background: #14532d; }
+    .bg-r3 { background: #0c4a6e; }
+    .bg-r4 { background: #4c1d95; }
+    .bg-r5 { background: #713f12; }
+    .bg-r6 { background: #881337; }
+    .bg-r7 { background: #164e63; }
+    .btn-tap {
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+    .btn-tap:active:not(:disabled) { transform: scale(0.96); }
+    .btn-tap:disabled { opacity: 0.45; cursor: not-allowed; }
+    .tab-btn.active {
+      background: #f59e0b;
+      color: #0b101b;
+      border-color: #fde68a;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.72) translateY(12px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .toast-msg {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-1.5 px-2 sm:px-3">
+  <div class="w-full max-w-4xl flex flex-col gap-1.5">
+    <!-- Header Resource Bar -->
+    <header class="bg-[#131b2e] border border-[#273452] rounded-xl px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 shadow-lg">
+      <button id="hdr-profile-btn" type="button" class="flex items-center gap-2.5 text-left cursor-pointer group" title="Edit Account Name & Color">
+        <div id="hdr-avatar" class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-[#0b101b] flex items-center justify-center font-extrabold text-sm shadow">
+          M
+        </div>
+        <div class="leading-tight">
+          <div id="hdr-account-name" class="text-sm sm:text-base font-extrabold tracking-tight group-hover:underline" style="color:#fcd34d">MENARA GACHA</div>
+          <div class="text-[11px] text-cyan-300 font-medium">Best Floor: <span id="hdr-max-floor" class="font-mono-num">1</span></div>
+        </div>
+      </button>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
+        <div class="flex items-center gap-1 bg-[#0b101b] border border-[#2a3859] rounded-lg px-2 py-1">
+          <span>💎</span><span id="hdr-gems" class="font-mono-num font-bold text-cyan-300">100</span>
+        </div>
+        <div class="flex items-center gap-1 bg-[#0b101b] border border-[#2a3859] rounded-lg px-2 py-1">
+          <span>🪙</span><span id="hdr-gold" class="font-mono-num font-bold text-amber-300">0</span>
+        </div>
+        <div class="flex items-center gap-1 bg-[#0b101b] border border-[#2a3859] rounded-lg px-2 py-1">
+          <span>👥</span><span id="hdr-roster" class="font-mono-num font-bold text-white">1/20</span>
+        </div>
+        <div class="flex rounded-lg overflow-hidden border border-[#3a4f7a] bg-[#0b101b]" role="tablist" aria-label="Language">
+          <button id="lang-id" type="button" class="btn-tap px-2 py-1 text-[10px] font-bold text-slate-300 hover:text-white cursor-pointer">ID</button>
+          <button id="lang-en" type="button" class="btn-tap px-2 py-1 text-[10px] font-extrabold bg-amber-400 text-[#0b101b] cursor-pointer">EN</button>
+        </div>
+        <button id="btn-mute" type="button" class="btn-tap bg-[#1f2c47] hover:bg-[#2a3b5e] border border-[#3a4f7a] rounded-lg px-2 py-1 text-xs font-bold cursor-pointer" title="Suara">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="grid grid-cols-6 gap-1 sm:gap-1.5">
+      <button id="tab-tower" type="button" class="tab-btn active btn-tap py-2 px-1 rounded-xl border border-[#2c3b5e] bg-[#131b2e] text-[10px] sm:text-sm font-bold text-slate-200 cursor-pointer truncate">
+        🗼 Tower
+      </button>
+      <button id="tab-summon" type="button" class="tab-btn btn-tap py-2 px-1 rounded-xl border border-[#2c3b5e] bg-[#131b2e] text-[10px] sm:text-sm font-bold text-slate-200 cursor-pointer truncate">
+        ✨ Summon
+      </button>
+      <button id="tab-hero" type="button" class="tab-btn btn-tap py-2 px-1 rounded-xl border border-[#2c3b5e] bg-[#131b2e] text-[10px] sm:text-sm font-bold text-slate-200 cursor-pointer truncate">
+        ⚔️ Heroes
+      </button>
+      <button id="tab-inv" type="button" class="tab-btn btn-tap py-2 px-1 rounded-xl border border-[#2c3b5e] bg-[#131b2e] text-[10px] sm:text-sm font-bold text-slate-200 cursor-pointer truncate">
+        🎒 Bag
+      </button>
+      <button id="tab-shop" type="button" class="relative tab-btn btn-tap py-2 px-1 rounded-xl border border-[#2c3b5e] bg-[#131b2e] text-[10px] sm:text-sm font-bold text-slate-200 cursor-pointer truncate">
+        🛒 Shop<span id="shop-dot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-400"></span>
+      </button>
+      <button id="tab-base" type="button" class="tab-btn btn-tap py-2 px-1 rounded-xl border border-[#2c3b5e] bg-[#131b2e] text-[10px] sm:text-sm font-bold text-slate-200 cursor-pointer truncate">
+        🏰 Base
+      </button>
+    </nav>
+
+    <!-- TAB 1: MENARA (TOWER COMBAT) -->
+    <section id="view-tower" class="flex flex-col gap-2.5">
+      <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-2.5 sm:p-3 flex flex-col gap-2.5 shadow-xl">
+        <!-- Floor info bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="floor-badge" class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold font-mono-num">
+              Lantai 1
+            </span>
+            <span id="floor-name" class="text-xs sm:text-sm font-bold text-slate-200">Hutan Terlarang</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] font-mono-num text-slate-300">
+            <span class="px-2 py-0.5 rounded bg-[#0b101b] border border-[#273452]">Wave <span id="wave-info">1/1</span></span>
+            <span id="battle-status-badge" class="px-2 py-0.5 rounded bg-slate-700/70 text-slate-200 font-bold">Siap</span>
+          </div>
+        </div>
+
+        <!-- 2D Pixel Battle Canvas -->
+        <div class="relative w-full border-2 border-[#2a3859] rounded-xl overflow-hidden">
+          <canvas id="battleCanvas" width="760" height="380"></canvas>
+          <div id="boss-alert-banner" class="hidden absolute inset-x-0 top-1.5 flex justify-center px-2 z-10 pointer-events-none">
+            <div class="w-full max-w-sm pop-in rounded-lg border border-rose-500/80 bg-[#1a0b10]/85 px-2.5 py-1.5 text-center shadow-lg">
+              <div id="boss-alert-title" class="text-[11px] font-extrabold text-rose-300 leading-tight whitespace-normal break-words">⚠ BOSS SPAWNED!</div>
+              <div id="boss-alert-stats" class="text-[10px] font-mono-num text-amber-200 leading-tight whitespace-normal break-words"></div>
+              <div id="boss-alert-skills" class="text-[9px] text-slate-100 leading-tight whitespace-normal break-words"></div>
+            </div>
+          </div>
+          <div id="canvas-overlay" class="absolute inset-0 bg-[#0b101b]/75 flex flex-col items-center justify-center p-4 text-center">
+            <div class="text-lg sm:text-xl font-extrabold text-amber-300 mb-1" id="overlay-floor-title">Lantai 1 — Hutan Terlarang</div>
+            <p class="text-xs text-slate-300 max-w-md mb-3" id="overlay-floor-desc">
+              Bentuk tim hingga 4 hero lalu daki menara! Tidak ada tombol mundur: hero yang gugur beserta <strong class="text-rose-400">equipment yang dipakai akan hilang permanen</strong>.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button id="btn-prev-floor" type="button" class="btn-tap px-2.5 py-2 rounded-lg bg-[#1e2942] border border-[#3a4d78] text-xs font-bold text-slate-200 cursor-pointer">◀</button>
+              <button id="btn-start-floor" type="button" class="btn-tap px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-xs sm:text-sm tracking-wide shadow cursor-pointer">
+                MASUKI LANTAI 1
+              </button>
+              <button id="btn-next-floor" type="button" class="btn-tap px-2.5 py-2 rounded-lg bg-[#1e2942] border border-[#3a4d78] text-xs font-bold text-slate-200 cursor-pointer">▶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Master Tactical Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0b101b] border border-[#24324f] rounded-xl p-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="cmd-attack" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg border border-amber-400/70 bg-amber-500/20 text-amber-300 text-xs font-bold cursor-pointer">
+              ⚔️ Serang
+            </button>
+            <button id="cmd-defend" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-bold cursor-pointer">
+              🛡️ Bertahan
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="cmd-speed" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-mono-num font-bold cursor-pointer">
+              1x
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Party Strip -->
+        <div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5 px-0.5">
+            <span class="font-semibold">Tim Aktif (<span id="party-count" class="font-mono-num text-white">1</span>/4)</span>
+            <button id="btn-heal-all" type="button" class="btn-tap text-emerald-300 hover:text-emerald-200 font-bold cursor-pointer">
+              Pulihkan Tim (🪙 <span id="heal-cost" class="font-mono-num">20</span>)
+            </button>
+          </div>
+          <div id="party-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SUMMON (GACHA ALTAR) -->
+    <section id="view-summon" class="hidden flex flex-col gap-2.5">
+      <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-4 sm:p-5 shadow-xl text-center">
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-[11px] font-bold uppercase tracking-wider mb-2">
+          Altar Pemanggilan Townia
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white mb-1">Panggil Hero dari Dunia Lain</h2>
+        <p class="text-xs text-slate-300 max-w-md mx-auto mb-4">
+          Setiap <strong>50 tarikan</strong> menjamin minimal <strong class="text-purple-300">★4 Epik</strong>. Hero <strong class="text-cyan-300">★7</strong> sangat langka (0.0001%). Hero duplikat atau bintang rendah bisa dikorbankan di menu <strong class="text-amber-300">Hero → Sintesis</strong> untuk memperkuat jagoanmu!
+        </p>
+
+        <!-- Pity Bar -->
+        <div class="max-w-sm mx-auto bg-[#0b101b] border border-[#273452] rounded-xl p-2.5 mb-4">
+          <div class="flex justify-between text-[11px] font-semibold mb-1">
+            <span class="text-slate-300">Jaminan ★4+ (Pity)</span>
+            <span class="font-mono-num text-purple-300"><span id="pity-count">0</span>/50</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="pity-bar" class="h-full bg-gradient-to-r from-cyan-400 to-purple-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Summon Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-4">
+          <button id="btn-summon-1" type="button" class="btn-tap px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#0b101b] font-extrabold text-sm shadow-lg cursor-pointer">
+            Summon 1x <span class="font-mono-num ml-1 opacity-85">(💎100)</span>
+          </button>
+          <button id="btn-summon-5" type="button" class="btn-tap px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-[#0b101b] font-extrabold text-sm shadow-lg cursor-pointer">
+            Summon 5x <span class="font-mono-num ml-1 opacity-85">(💎450)</span>
+          </button>
+        </div>
+
+        <!-- Rates -->
+        <div class="flex flex-wrap justify-center gap-1.5 text-[10px] sm:text-[11px] font-mono-num text-slate-300 mb-4">
+          <span class="px-2 py-0.5 rounded bg-r1/60 text-r1">★1: 55%</span>
+          <span class="px-2 py-0.5 rounded bg-r2/60 text-r2">★2: 30%</span>
+          <span class="px-2 py-0.5 rounded bg-r3/60 text-r3">★3: 12.39%</span>
+          <span class="px-2 py-0.5 rounded bg-r4/60 text-r4">★4: 2.2%</span>
+          <span class="px-2 py-0.5 rounded bg-r5/60 text-r5">★5: 0.38%</span>
+          <span class="px-2 py-0.5 rounded bg-r6/60 text-r6">★6: 0.0299%</span>
+          <span class="px-2 py-0.5 rounded bg-r7/70 text-r7 border border-cyan-300/40">★7: 0.0001%</span>
+        </div>
+
+        <!-- Last Summon Results -->
+        <div id="summon-results" class="grid grid-cols-2 sm:grid-cols-5 gap-2 empty:hidden"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HERO ROSTER & SYNTHESIS -->
+    <section id="view-hero" class="hidden flex flex-col gap-2.5">
+      <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-3 sm:p-4 shadow-xl flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-white">Daftar Hero &amp; Sintesis</h2>
+            <p class="text-[11px] text-slate-300">Tidak ada hero utama — semua hero bebas diedit (nama, kelas, warna), diganti di tim (maks 4), atau disintesis.</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-auto-team" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg bg-[#1f2d4a] hover:bg-[#2a3c61] border border-[#3c5280] text-xs font-bold text-amber-300 cursor-pointer">
+              ⚡ Tim Terbaik
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <!-- Roster Grid -->
+          <div id="roster-grid" class="md:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[380px] overflow-y-auto pr-1"></div>
+
+          <!-- Selected Hero Inspector / Synthesis -->
+          <div id="hero-inspector" class="bg-[#0b101b] border border-[#273452] rounded-xl p-3 flex flex-col gap-2.5">
+            <div class="text-xs text-slate-400 text-center py-8">Pilih salah satu hero untuk melihat detail &amp; sintesis.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TAS (INVENTORY & CRAFTING) -->
+    <section id="view-inv" class="hidden flex flex-col gap-2.5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <!-- Materials & Crafting -->
+        <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-col gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-amber-300">Bahan Crafting (Drop Monster)</h2>
+            <p class="text-[11px] text-slate-400">Equipment hanya bisa dibuat dari bahan yang dijatuhkan monster di menara.</p>
+          </div>
+          <div id="materials-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+          <div class="pt-2 border-t border-[#24324f] flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">Crafting Equipment</h3>
+              <div class="flex gap-1">
+                <button id="craft-tab-weapon" type="button" class="btn-tap px-2.5 py-1 rounded-lg border border-amber-400 bg-amber-400 text-[#0b101b] text-[11px] font-extrabold cursor-pointer">⚔️ Weapon</button>
+                <button id="craft-tab-armor" type="button" class="btn-tap px-2.5 py-1 rounded-lg border border-[#334155] bg-[#0b101b] text-slate-300 text-[11px] font-bold cursor-pointer">🛡️ Armor</button>
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-400">Mulai tier <strong class="text-purple-300">Epic</strong> hingga <strong class="text-cyan-300">Divine</strong>, craft memiliki peluang gagal (bahan hangus).</p>
+            <div id="recipes-list" class="flex flex-col gap-2 max-h-[270px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Inventory List -->
+        <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold text-white">Inventory Equipment</h2>
+            <span id="inv-count" class="text-xs font-mono-num text-cyan-300 font-bold">0 Item</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Pasang equipment lewat tab <strong class="text-amber-300">Hero</strong> atau bongkar menjadi bahan kembali.</p>
+          <div id="inventory-list" class="flex flex-col gap-1.5 max-h-[340px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SHOP -->
+    <section id="view-shop" class="hidden flex flex-col gap-2.5">
+      <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-2.5 sm:p-3 shadow-xl flex flex-col gap-2">
+        <!-- Free 100 Gems every 5 min (Non-Stacking) -->
+        <div class="bg-gradient-to-r from-[#0c2336] to-[#131b2e] border border-cyan-400/50 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="free-gem-title" class="text-xs sm:text-sm font-extrabold text-white truncate">💎 +100 Free Gems</span>
+              <span id="free-gem-badge" class="hidden sm:inline text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold uppercase">No Stack</span>
+            </div>
+            <div id="free-gem-sub" class="text-[10px] text-slate-300 font-mono-num">Every 5 minutes</div>
+          </div>
+          <button id="btn-claim-free-gems" type="button" class="btn-tap px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-[#0b101b] font-extrabold text-[11px] font-mono-num shrink-0 cursor-pointer">
+            CLAIM +100 💎
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 px-0.5">
+          <div>
+            <h2 id="shop-items-title" class="text-xs sm:text-sm font-extrabold text-amber-300">Limited Supply Shop</h2>
+            <p id="shop-items-sub" class="text-[10px] text-slate-400">Strict stock • Grind the tower for Rare–Divine materials.</p>
+          </div>
+          <span id="shop-restock-timer" class="text-[10px] font-mono-num px-2 py-0.5 rounded bg-[#0b101b] border border-[#2a3859] text-cyan-300 shrink-0">24:00:00</span>
+        </div>
+        <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MARKAS (BASE & GRAVEYARD) -->
+    <section id="view-base" class="hidden flex flex-col gap-2.5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <!-- Base Upgrades -->
+        <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-4 shadow-xl flex flex-col gap-2.5">
+          <div class="bg-[#0b101b] border border-[#273452] rounded-xl p-2.5 flex flex-col gap-2">
+            <div id="profile-editor-title" class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">Account Name &amp; Color</div>
+            <div class="flex gap-1.5">
+              <input id="profile-name-input" type="text" maxlength="22" placeholder="Account name..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#131b2e] border border-[#334155] text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
+              <button id="profile-name-save" type="button" class="btn-tap px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0b101b] text-xs font-extrabold cursor-pointer">OK</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button data-pcol="#fcd34d" type="button" class="pcol-swatch btn-tap w-5 h-5 rounded-full border border-slate-500 cursor-pointer" style="background:#fcd34d" aria-label="Gold"></button>
+                <button data-pcol="#38bdf8" type="button" class="pcol-swatch btn-tap w-5 h-5 rounded-full border border-slate-500 cursor-pointer" style="background:#38bdf8" aria-label="Cyan"></button>
+                <button data-pcol="#4ade80" type="button" class="pcol-swatch btn-tap w-5 h-5 rounded-full border border-slate-500 cursor-pointer" style="background:#4ade80" aria-label="Green"></button>
+                <button data-pcol="#c084fc" type="button" class="pcol-swatch btn-tap w-5 h-5 rounded-full border border-slate-500 cursor-pointer" style="background:#c084fc" aria-label="Purple"></button>
+                <button data-pcol="#fb7185" type="button" class="pcol-swatch btn-tap w-5 h-5 rounded-full border border-slate-500 cursor-pointer" style="background:#fb7185" aria-label="Rose"></button>
+                <button data-pcol="#f8fafc" type="button" class="pcol-swatch btn-tap w-5 h-5 rounded-full border border-slate-500 cursor-pointer" style="background:#f8fafc" aria-label="White"></button>
+              </div>
+              <input id="profile-color-picker" type="color" value="#fcd34d" class="w-8 h-6 rounded border border-[#334155] bg-[#131b2e] cursor-pointer" title="Custom Font Color" />
+            </div>
+          </div>
+          <h2 class="text-base font-extrabold text-amber-300">Base Facilities</h2>
+          <div id="base-upgrades" class="flex flex-col gap-2"></div>
+          <!-- Google Cloud Save (Firebase Auth + Firestore) -->
+          <div id="cloud-save-card" class="bg-[#0b101b] border border-[#2a3859] rounded-xl p-2.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                  <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.105-2.96l-3.88-3.05c-1.09.73-2.48 1.16-4.225 1.16-3.25 0-6.01-2.19-6.995-5.14H1.01v3.14C3.025 21.15 7.19 24 12 24Z"/>
+                  <path fill="#FBBC05" d="M5.005 14.01c-.25-.73-.39-1.51-.39-2.31s.14-1.58.39-2.31V6.25H1.01C.37 7.53 0 8.97 0 10.5s.37 2.97 1.01 4.25l3.995-3.14Z"/>
+                  <path fill="#EA4335" d="M12 4.75c1.795 0 3.405.62 4.675 1.83l3.505-3.5C18.075 1.19 15.295 0 12 0 7.19 0 3.025 2.85 1.01 6.86l3.995 3.14C5.99 7.05 8.75 4.75 12 4.75Z"/>
+                </svg>
+                <span id="cloud-title" class="text-[11px] font-bold uppercase tracking-wider text-slate-200 truncate">Google Cloud Save</span>
+              </div>
+              <span id="cloud-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 border border-slate-600 text-slate-300 shrink-0">Setup</span>
+            </div>
+
+            <div id="cloud-signed-out" class="flex flex-col gap-1.5">
+              <button id="btn-google-login" type="button" class="btn-tap w-full py-1.5 px-3 rounded-lg bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold flex items-center justify-center gap-2 shadow cursor-pointer">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                  <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.105-2.96l-3.88-3.05c-1.09.73-2.48 1.16-4.225 1.16-3.25 0-6.01-2.19-6.995-5.14H1.01v3.14C3.025 21.15 7.19 24 12 24Z"/>
+                  <path fill="#FBBC05" d="M5.005 14.01c-.25-.73-.39-1.51-.39-2.31s.14-1.58.39-2.31V6.25H1.01C.37 7.53 0 8.97 0 10.5s.37 2.97 1.01 4.25l3.995-3.14Z"/>
+                  <path fill="#EA4335" d="M12 4.75c1.795 0 3.405.62 4.675 1.83l3.505-3.5C18.075 1.19 15.295 0 12 0 7.19 0 3.025 2.85 1.01 6.86l3.995 3.14C5.99 7.05 8.75 4.75 12 4.75Z"/>
+                </svg>
+                <span id="btn-google-login-text">Sign in with Google</span>
+              </button>
+              <p id="cloud-helper-text" class="text-[10px] text-slate-400 leading-snug">Ready for Firebase Auth + Firestore. Paste your <code class="text-cyan-300">FIREBASE_CONFIG</code> before building APK.</p>
+            </div>
+
+            <div id="cloud-signed-in" class="hidden flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2 bg-[#131b2e] border border-[#273452] rounded-lg px-2 py-1.5">
+                <div class="min-w-0">
+                  <div id="cloud-user-email" class="text-[11px] font-bold text-white truncate">-</div>
+                  <div id="cloud-sync-time" class="text-[10px] text-emerald-300 font-mono-num">-</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button id="btn-cloud-push" type="button" class="btn-tap py-1 px-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-[10px] font-bold cursor-pointer">Sync</button>
+                <button id="btn-cloud-pull" type="button" class="btn-tap py-1 px-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 text-[10px] font-bold cursor-pointer">Load Cloud</button>
+                <button id="btn-google-logout" type="button" class="btn-tap py-1 px-2 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-300 text-[10px] font-bold cursor-pointer">Sign Out</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2.5 border-t border-[#24324f] flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="save-status" class="text-[11px] text-emerald-300 font-medium">Auto-save aktif</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button id="btn-manual-save" type="button" class="btn-tap px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#0b101b] text-[11px] font-extrabold cursor-pointer">💾 Simpan</button>
+                <button id="btn-export-save" type="button" class="btn-tap px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 text-[11px] font-bold cursor-pointer">📤 Export</button>
+                <button id="btn-import-save" type="button" class="btn-tap px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-bold cursor-pointer">📥 Import</button>
+                <button id="btn-reset-save" type="button" class="btn-tap px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-300 text-[11px] font-bold cursor-pointer">Reset</button>
+              </div>
+            </div>
+            <div id="save-code-box" class="hidden flex flex-col gap-1.5 bg-[#0b101b] border border-[#2a3859] rounded-xl p-2">
+              <div class="flex items-center justify-between">
+                <span id="save-code-label" class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">Kode Save Backup</span>
+                <button id="btn-close-save-box" type="button" class="text-[10px] text-slate-400 hover:text-white cursor-pointer">Tutup</button>
+              </div>
+              <textarea id="save-code-input" rows="3" placeholder="Tempel kode save di sini..." class="w-full p-2 rounded-lg bg-[#131b2e] border border-[#334155] text-[10px] font-mono-num text-slate-200 focus:outline-none focus:border-amber-400"></textarea>
+              <div class="flex gap-1.5 justify-end">
+                <button id="btn-copy-save" type="button" class="btn-tap px-2.5 py-1 rounded-lg bg-cyan-500 text-[#0b101b] text-[11px] font-extrabold cursor-pointer">Salin Kode</button>
+                <button id="btn-apply-import" type="button" class="hidden btn-tap px-2.5 py-1 rounded-lg bg-amber-400 text-[#0b101b] text-[11px] font-extrabold cursor-pointer">Terapkan Save</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Graveyard / Aula Kenangan -->
+        <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-4 shadow-xl flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold text-slate-200">Aula Kenangan (Permadeath)</h2>
+            <span id="fallen-count" class="text-xs font-mono-num text-rose-300 font-bold">0 Gugur</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Hero yang tumbang saat mendaki menara tercatat abadi di sini.</p>
+          <div id="graveyard-list" class="flex flex-col gap-1.5 max-h-[260px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast-msg hidden px-4 py-2 rounded-xl bg-[#0b101b]/95 border border-amber-400/70 text-amber-200 text-xs font-bold shadow-2xl"></div>
+
+  <script>
+    (() => {
+      const SAVE_KEY = 'menara_gacha_save_v1';
+
+      // =====================================================================
+      // GOOGLE LOGIN & CLOUD SAVE (Firebase Auth + Firestore)
+      // Fill these values from Firebase Console > Project Settings > Web App
+      // before deploying to HTTPS / GitHub Pages / Capacitor Android APK.
+      // When apiKey is empty, the game safely runs in local-only mode.
+      // =====================================================================
+      const FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyAPNIPGgrBUDvf2DcfoaNTEadjNO4G4ryE',
+        authDomain: 'menara-gacha-cac92.firebaseapp.com',
+        projectId: 'menara-gacha-cac92',
+        appId: '1:522196306864:web:8c9b9a254dad6bb60c2475'
+      };
+      const CLOUD_COLLECTION = 'menara_gacha_saves';
+      const cloudState = {
+        configured: Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId),
+        sdkReady: false,
+        auth: null,
+        db: null,
+        user: null,
+        syncing: false,
+        lastSyncAt: 0,
+        pushTimer: null
+      };
+      const MAX_ROSTER = 20;
+
+      // Web Audio API Synthesizer
+      let audioCtx = null;
+      let muted = false;
+
+      function ensureAudio() {
+        if (muted) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function tone(freq, dur, type = 'square', vol = 0.06, slide = null) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(25, slide), now + dur);
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      }
+
+      const sfx = {
+        hit: () => tone(220 + Math.random() * 60, 0.06, 'square', 0.04, 90),
+        crit: () => { tone(520, 0.08, 'sawtooth', 0.06, 180); },
+        heal: () => { tone(587, 0.09, 'triangle', 0.06, 880); },
+        die: () => tone(190, 0.28, 'sawtooth', 0.08, 48),
+        summon: (r) => {
+          if (r >= 5) [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => tone(f, 0.16, 'triangle', 0.09), i * 75));
+          else if (r === 4) [440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 0.12, 'triangle', 0.07), i * 65));
+          else tone(340 + r * 60, 0.14, 'triangle', 0.06, 520 + r * 80);
+        },
+        win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.16, 'triangle', 0.08), i * 95)),
+        lose: () => [330, 294, 247, 196].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'sawtooth', 0.07), i * 110)),
+        upgrade: () => { tone(440, 0.08, 'square', 0.06); setTimeout(() => tone(660, 0.14, 'square', 0.07), 70); },
+        boss: () => { tone(140, 0.25, 'sawtooth', 0.09, 95); setTimeout(() => tone(110, 0.35, 'sawtooth', 0.1, 70), 180); }
+      };
+
+      // I18N Dictionary (ID / EN)
+      const I18N = {
+        id: {
+          bestFloor: 'Lantai Tertinggi',
+          tabTower: '🗼 Menara', tabSummon: '✨ Summon', tabHero: '⚔️ Hero', tabInv: '🎒 Tas', tabShop: '🛒 Shop', tabBase: '🏰 Markas',
+          attack: '⚔️ Serang', defend: '🛡️ Bertahan', partyTitle: 'Tim Aktif', healBtn: 'Pulihkan Tim',
+          emptySlot: 'Slot Kosong', ready: 'Siap', fighting: 'Bertarung',
+          enterFloor: (n) => `MASUKI LANTAI ${n}`,
+          floorDesc: 'Bentuk tim hingga 4 hero lalu daki menara! Tidak ada tombol mundur: hero yang gugur beserta <strong class="text-rose-400">equipment yang dipakai akan hilang permanen</strong>.',
+          summonBadge: 'Altar Pemanggilan Townia', summonTitle: 'Panggil Hero dari Dunia Lain',
+          summonSub: 'Setiap <strong>50 tarikan</strong> menjamin minimal <strong class="text-purple-300">★4 Epik</strong>. Hero <strong class="text-cyan-300">★7</strong> sangat langka (0.0001%).',
+          pityLabel: 'Jaminan ★4+ (Pity)',
+          heroTitle: 'Daftar Hero & Sintesis',
+          heroSub: 'Tidak ada hero utama — semua hero bebas diedit (nama, kelas, warna), diganti di tim (maks 4), atau disintesis.',
+          bestTeam: '⚡ Tim Terbaik', editHero: 'Ubah Hero', colorLabel: 'Warna', eqLabel: 'Equipment (Crafting)',
+          synthTitle: 'Sintesis (Korbankan Cadangan)', addParty: 'Masukkan ke Tim', remParty: 'Keluarkan dari Tim',
+          matTitle: 'Bahan Crafting (Drop Monster)', matSub: 'Equipment hanya bisa dibuat dari bahan yang dijatuhkan monster di menara.',
+          craftTitle: 'Crafting Equipment', craftNote: 'Mulai tier <strong class="text-purple-300">Epic</strong> hingga <strong class="text-cyan-300">Divine</strong>, craft memiliki peluang gagal (bahan hangus).',
+          invTitle: 'Inventory Equipment', invSub: 'Pasang equipment lewat tab <strong class="text-amber-300">Hero</strong> atau bongkar menjadi bahan kembali.',
+          craftBtn: 'Craft', salvageBtn: 'Bongkar', equippedTag: 'Terpasang',
+          baseTitle: 'Fasilitas Markas', graveTitle: 'Aula Kenangan (Permadeath)',
+          graveSub: 'Hero yang tumbang saat mendaki menara tercatat abadi di sini.',
+          saveBtn: '💾 Simpan', exportBtn: '📤 Export', importBtn: '📥 Import', resetBtn: 'Reset',
+          cloudTitle: 'Google Cloud Save', cloudLogin: 'Masuk dengan Google',
+          cloudSetupPill: 'Perlu Setup', cloudLocalPill: 'Lokal', cloudReadyPill: 'Siap', cloudSyncedPill: 'Tersinkron',
+          cloudSyncBtn: 'Sync', cloudPullBtn: 'Muat Cloud', cloudLogoutBtn: 'Keluar',
+          cloudHelperUnconfigured: 'Siap untuk Firebase Auth + Firestore. Isi FIREBASE_CONFIG sebelum build APK.',
+          cloudHelperReady: 'Masuk dengan akun Google untuk auto-simpan progres lintas perangkat.',
+          cloudToastNotConfigured: 'Isi FIREBASE_CONFIG terlebih dahulu sebelum build web/APK.',
+          cloudToastSignedIn: 'Terhubung ke Google Cloud Save!',
+          cloudToastSignedOut: 'Berhasil keluar dari akun Google.',
+          cloudToastPushed: 'Progres tersinkron ke Google Cloud!',
+          cloudToastPulled: 'Progres terbaru dimuat dari Google Cloud!',
+          cloudToastNoCloudData: 'Belum ada data save di Google Cloud.',
+          cloudToastError: 'Gagal menghubungkan ke Google Cloud.',
+          floorWord: 'Lantai', fallenWord: 'Gugur', itemWord: 'Item',
+          classes: { knight: 'Ksatria', archer: 'Pemanah', mage: 'Penyihir', healer: 'Tabib', assassin: 'Pembunuh' },
+          noFallen: 'Belum ada hero yang gugur. Pertahankan!',
+          noInv: 'Belum ada equipment. Kalahkan monster di Menara lalu Craft!',
+          avail: 'Tersedia', usedBy: 'Dipakai', success: 'Sukses',
+          weapon: 'Senjata', armor: 'Armor', empty: '— Kosong —',
+          skillLbl: 'Skil Unik', activeTag: '(Aktif)', lockedTag: 'Terkunci (Min. ★4)',
+          autoSaveIdle: 'Auto-save aktif', savedWord: 'Tersimpan',
+          floors: { 'Hutan Terlarang': 'Hutan Terlarang', 'Reruntuhan Batu': 'Reruntuhan Batu', 'Gua Es': 'Gua Es', 'Benteng Besi': 'Benteng Besi', 'Puncak Naga': 'Puncak Naga' },
+          upg: {
+            forge: { name: 'Tempaan Senjata', desc: '+8% ATK seluruh hero per level' },
+            clinic: { name: 'Tenda Medis', desc: '+10% Max HP & diskon biaya pulih' },
+            altar: { name: 'Altar Townia', desc: '+15% Emas & +2 Gem tiap lantai' }
+          }
+        },
+        en: {
+          bestFloor: 'Best Floor',
+          tabTower: '🗼 Tower', tabSummon: '✨ Summon', tabHero: '⚔️ Heroes', tabInv: '🎒 Bag', tabShop: '🛒 Shop', tabBase: '🏰 Base',
+          attack: '⚔️ Attack', defend: '🛡️ Defend', partyTitle: 'Active Party', healBtn: 'Heal Party',
+          emptySlot: 'Empty Slot', ready: 'Ready', fighting: 'Fighting',
+          enterFloor: (n) => `ENTER FLOOR ${n}`,
+          floorDesc: 'Build a team of up to 4 heroes and climb the tower! No retreat button: fallen heroes and <strong class="text-rose-400">their equipped gear are lost forever</strong>.',
+          summonBadge: 'Townia Summon Altar', summonTitle: 'Summon Heroes from Another World',
+          summonSub: 'Every <strong>50 pulls</strong> guarantees at least <strong class="text-purple-300">★4 Epic</strong>. <strong class="text-cyan-300">★7</strong> heroes are ultra-rare (0.0001%).',
+          pityLabel: 'Guaranteed ★4+ (Pity)',
+          heroTitle: 'Hero Roster & Synthesis',
+          heroSub: 'No fixed main hero — customize every hero (name, class, color), swap party slots (max 4), or synthesize.',
+          bestTeam: '⚡ Best Team', editHero: 'Edit Hero', colorLabel: 'Color', eqLabel: 'Equipment (Crafted)',
+          synthTitle: 'Synthesis (Sacrifice Spare)', addParty: 'Add to Party', remParty: 'Remove from Party',
+          matTitle: 'Crafting Materials (Monster Drop)', matSub: 'Equipment can only be crafted using materials dropped by tower monsters.',
+          craftTitle: 'Craft Equipment', craftNote: 'From <strong class="text-purple-300">Epic</strong> to <strong class="text-cyan-300">Divine</strong>, crafting can fail (materials consumed).',
+          invTitle: 'Equipment Inventory', invSub: 'Equip gear in the <strong class="text-amber-300">Heroes</strong> tab or salvage spare gear into materials.',
+          craftBtn: 'Craft', salvageBtn: 'Salvage', equippedTag: 'Equipped',
+          baseTitle: 'Base Facilities', graveTitle: 'Hall of Fallen (Permadeath)',
+          graveSub: 'Heroes who fell climbing the tower are memorialized here forever.',
+          saveBtn: '💾 Save', exportBtn: '📤 Export', importBtn: '📥 Import', resetBtn: 'Reset',
+          cloudTitle: 'Google Cloud Save', cloudLogin: 'Sign in with Google',
+          cloudSetupPill: 'Setup Needed', cloudLocalPill: 'Local', cloudReadyPill: 'Ready', cloudSyncedPill: 'Synced',
+          cloudSyncBtn: 'Sync', cloudPullBtn: 'Load Cloud', cloudLogoutBtn: 'Sign Out',
+          cloudHelperUnconfigured: 'Ready for Firebase Auth + Firestore. Paste your FIREBASE_CONFIG before building APK.',
+          cloudHelperReady: 'Sign in with Google to auto-sync your progress across devices.',
+          cloudToastNotConfigured: 'Paste your FIREBASE_CONFIG first before deploying Web/APK.',
+          cloudToastSignedIn: 'Connected to Google Cloud Save!',
+          cloudToastSignedOut: 'Signed out of Google account.',
+          cloudToastPushed: 'Progress synced to Google Cloud!',
+          cloudToastPulled: 'Latest progress loaded from Google Cloud!',
+          cloudToastNoCloudData: 'No cloud save found for this account yet.',
+          cloudToastError: 'Failed to connect to Google Cloud.',
+          floorWord: 'Floor', fallenWord: 'Fallen', itemWord: 'Items',
+          classes: { knight: 'Knight', archer: 'Archer', mage: 'Mage', healer: 'Healer', assassin: 'Assassin' },
+          noFallen: 'No fallen heroes yet. Keep it up!',
+          noInv: 'No equipment yet. Defeat monsters in the Tower and Craft!',
+          avail: 'Available', usedBy: 'Used by', success: 'Success',
+          weapon: 'Weapon', armor: 'Armor', empty: '— Empty —',
+          skillLbl: 'Unique Skill', activeTag: '(Active)', lockedTag: 'Locked (Min. ★4)',
+          autoSaveIdle: 'Auto-save on', savedWord: 'Saved',
+          floors: { 'Hutan Terlarang': 'Forbidden Forest', 'Reruntuhan Batu': 'Stone Ruins', 'Gua Es': 'Ice Cave', 'Benteng Besi': 'Iron Fortress', 'Puncak Naga': 'Dragon Peak' },
+          upg: {
+            forge: { name: 'Weapon Forge', desc: '+8% ATK for all heroes per level' },
+            clinic: { name: 'Medical Tent', desc: '+10% Max HP & lower heal cost' },
+            altar: { name: 'Townia Altar', desc: '+15% Gold & +2 Gems per floor' }
+          }
+        }
+      };
+      function T() { return I18N[(game && game.lang === 'id') ? 'id' : 'en']; }
+      function classNameOf(id) { return T().classes[id] || (CLASSES[id] && CLASSES[id].name) || id; }
+
+      // Data Tables
+      const CLASSES = {
+        knight: { id: 'knight', name: 'Ksatria', icon: '🛡️', color: '#60a5fa', hp: 135, atk: 16, def: 9, range: 52, cd: 1.05, skill: 'Tebasan Baja', skillEn: 'Steel Slash' },
+        archer: { id: 'archer', name: 'Pemanah', icon: '🏹', color: '#4ade80', hp: 88, atk: 22, def: 4, range: 175, cd: 0.92, skill: 'Hujan Panah', skillEn: 'Arrow Rain' },
+        mage: { id: 'mage', name: 'Penyihir', icon: '🔥', color: '#c084fc', hp: 78, atk: 26, def: 3, range: 185, cd: 1.25, skill: 'Bola Api', skillEn: 'Fireball' },
+        healer: { id: 'healer', name: 'Tabib', icon: '✚', color: '#2dd4bf', hp: 92, atk: 14, def: 5, range: 160, cd: 1.35, skill: 'Cahaya Pulih', skillEn: 'Healing Light' },
+        assassin: { id: 'assassin', name: 'Pembunuh', icon: '🗡️', color: '#fb7185', hp: 84, atk: 28, def: 3, range: 56, cd: 0.72, skill: 'Tusuk Bayangan', skillEn: 'Shadow Strike' }
+      };
+      function heroSkillName(id) {
+        const c = CLASSES[id];
+        if (!c) return '';
+        return (game && game.lang === 'id') ? c.skill : c.skillEn;
+      }
+      const CLASS_KEYS = Object.keys(CLASSES);
+
+      const NAMES = {
+        1: ['Nikos', 'Eleni', 'Ren', 'Yui', 'Wei', 'Lin', 'Bima', 'Sari'],
+        2: ['Dimitris', 'Alexios', 'Haruto', 'Sora', 'Hao', 'Jing', 'Raka', 'Dewi'],
+        3: ['Kallista', 'Thalia', 'Kaito', 'Mei', 'Chen', 'Mei Ling', 'Galih', 'Kirana'],
+        4: ['Leonidas', 'Daphne', 'Kenji', 'Sakura', 'Feng', 'Yue', 'Bayu', 'Ratna'],
+        5: ['Athena', 'Achilles', 'Ryuu', 'Akari', 'Xiao Long', 'Zhi', 'Arya', 'Citra'],
+        6: ['Hyperion', 'Artemis', 'Daiki', 'Ayame', 'Shen', 'Bai Hu', 'Satria', 'Laras'],
+        7: ['Apollo', 'Selene', 'Kazuki', 'Hana', 'Tian', 'Ming', 'Prabu', 'Wulan']
+      };
+
+      const FLOOR_THEMES = [
+        { name: 'Hutan Terlarang', bgTop: '#162925', bgBot: '#1d3629', ground: '#2a4734', mob: 'Goblin' },
+        { name: 'Reruntuhan Batu', bgTop: '#1c2433', bgBot: '#293244', ground: '#374151', mob: 'Kerangka' },
+        { name: 'Gua Es', bgTop: '#12293a', bgBot: '#1a3b52', ground: '#38bdf8', mob: 'Slime Es' },
+        { name: 'Benteng Besi', bgTop: '#261e26', bgBot: '#382a34', ground: '#4b5563', mob: 'Golem Besi' },
+        { name: 'Puncak Naga', bgTop: '#2b1318', bgBot: '#451a1d', ground: '#7f1d1d', mob: 'Naga Api' }
+      ];
+
+      const BOSS_SKILLS = {
+        'Goblin': [
+          { id: 'ambush', name: 'Sergapan Belati', nameEn: 'Dagger Ambush', desc: 'Serangan ganda ke 1 hero', descEn: 'Double strike on 1 hero', color: '#4ade80' },
+          { id: 'raid_horn', name: 'Terompet Serbu', nameEn: 'Raid Horn', desc: 'ATK boss naik +15%', descEn: 'Boss ATK +15%', color: '#facc15' },
+          { id: 'poison_mist', name: 'Kabut Racun', nameEn: 'Poison Mist', desc: 'Damage area ke semua hero', descEn: 'AoE damage to all heroes', color: '#a3e635' },
+          { id: 'dirty_heal', name: 'Ramuan Curian', nameEn: 'Stolen Potion', desc: 'Pulihkan 12% HP boss', descEn: 'Heal 12% boss HP', color: '#34d399' }
+        ],
+        'Kerangka': [
+          { id: 'bone_slash', name: 'Tebasan Tulang', nameEn: 'Bone Slash', desc: 'Serangan area ke semua hero', descEn: 'AoE slash to all heroes', color: '#e2e8f0' },
+          { id: 'soul_drain', name: 'Serap Jiwa', nameEn: 'Soul Drain', desc: 'Damage + pulih HP', descEn: 'Damage + lifesteal HP', color: '#c084fc' },
+          { id: 'curse_wave', name: 'Gelombang Kutukan', nameEn: 'Curse Wave', desc: 'Serangan berat ke HP terendah', descEn: 'Heavy hit on lowest HP', color: '#a855f7' },
+          { id: 'rebirth_aura', name: 'Aura Abadi', nameEn: 'Eternal Aura', desc: 'Pulihkan 15% HP boss', descEn: 'Heal 15% boss HP', color: '#38bdf8' }
+        ],
+        'Slime Es': [
+          { id: 'frost_burst', name: 'Ledakan Beku', nameEn: 'Frost Burst', desc: 'Damage es area ke semua hero', descEn: 'AoE ice damage', color: '#38bdf8' },
+          { id: 'ice_shard', name: 'Pecahan Es', nameEn: 'Ice Shard', desc: 'Tusuk 2 hero acak', descEn: 'Pierce 2 heroes', color: '#7dd3fc' },
+          { id: 'gel_regen', name: 'Regenerasi Gel', nameEn: 'Gel Regen', desc: 'Pulihkan 14% HP boss', descEn: 'Heal 14% boss HP', color: '#2dd4bf' },
+          { id: 'blizzard', name: 'Badai Salju', nameEn: 'Blizzard', desc: 'Serangan area deras + beku', descEn: 'Heavy AoE frost storm', color: '#bae6fd' }
+        ],
+        'Golem Besi': [
+          { id: 'quake', name: 'Gempa Besi', nameEn: 'Iron Quake', desc: 'Damage area besar ke tim', descEn: 'Massive AoE shockwave', color: '#94a3b8' },
+          { id: 'iron_guard', name: 'Perisai Baja', nameEn: 'Iron Guard', desc: 'Pulih 10% HP & +DEF', descEn: 'Heal 10% HP & +DEF', color: '#cbd5e1' },
+          { id: 'crusher', name: 'Hantaman Batu', nameEn: 'Stone Crusher', desc: 'Damage berat 1.8x ke tank', descEn: '1.8x crush damage', color: '#f59e0b' },
+          { id: 'overdrive', name: 'Overdrive', nameEn: 'Overdrive', desc: 'ATK boss naik +18%', descEn: 'Boss ATK +18%', color: '#fb7185' }
+        ],
+        'Naga Api': [
+          { id: 'fire_breath', name: 'Napas Api', nameEn: 'Fire Breath', desc: 'Bakar semua hero di arena', descEn: 'Burn all heroes', color: '#fb923c' },
+          { id: 'meteor', name: 'Hujan Meteor', nameEn: 'Meteor Shower', desc: 'Hantam area kritikal', descEn: 'Critical AoE impact', color: '#ef4444' },
+          { id: 'dragon_roar', name: 'Auman Naga', nameEn: 'Dragon Roar', desc: 'ATK boss naik +20%', descEn: 'Boss ATK +20%', color: '#facc15' },
+          { id: 'ember_scale', name: 'Sisik Bara', nameEn: 'Ember Scale', desc: 'Pulihkan 15% HP boss', descEn: 'Heal 15% boss HP', color: '#f97316' }
+        ]
+      };
+      function bossSkillName(sk) {
+        if (!sk) return '';
+        return (game && game.lang === 'id') ? sk.name : (sk.nameEn || sk.name);
+      }
+      function bossSkillDesc(sk) {
+        if (!sk) return '';
+        return (game && game.lang === 'id') ? sk.desc : (sk.descEn || sk.desc);
+      }
+
+      function getBossSkillsForFloor(floor) {
+        const theme = FLOOR_THEMES[(floor - 1) % FLOOR_THEMES.length];
+        const pool = BOSS_SKILLS[theme.mob] || BOSS_SKILLS['Goblin'];
+        const count = Math.min(pool.length, Math.max(1, Math.floor(floor / 5)));
+        return pool.slice(0, count);
+      }
+
+      const MATERIALS = {
+        fang: { id: 'fang', name: 'Goblin Fang', icon: '🦷', color: '#94a3b8', tier: 1, tierName: 'Common', mobRate: 18, bossRate: 40, rateLabel: '18%' },
+        bone: { id: 'bone', name: 'Ancient Bone', icon: '🦴', color: '#4ade80', tier: 2, tierName: 'Uncommon', mobRate: 10, bossRate: 28, rateLabel: '10%' },
+        ice: { id: 'ice', name: 'Ice Crystal', icon: '❄️', color: '#38bdf8', tier: 3, tierName: 'Rare', mobRate: 5, bossRate: 18, rateLabel: '5%' },
+        iron: { id: 'iron', name: 'Iron Ore', icon: '⚙️', color: '#c084fc', tier: 4, tierName: 'Epic', mobRate: 2, bossRate: 10, rateLabel: '2%' },
+        scale: { id: 'scale', name: 'Dragon Scale', icon: '🐉', color: '#facc15', tier: 5, tierName: 'Legend', bossOnly: true, mobRate: 0, bossRate: 0.01, rateLabel: '0.01%' },
+        astral: { id: 'astral', name: 'Astral Core', icon: '✨', color: '#fb7185', tier: 6, tierName: 'Mythic', bossOnly: true, mobRate: 0, bossRate: 0.002, rateLabel: '0.002%' },
+        divine: { id: 'divine', name: 'Divine Essence', icon: '👑', color: '#67e8f9', tier: 7, tierName: 'Divine', bossOnly: true, mobRate: 0, bossRate: 0.0005, rateLabel: '0.0005%' }
+      };
+      const MAT_KEYS = Object.keys(MATERIALS);
+      const BASE_MAT_KEYS = ['fang', 'bone', 'ice', 'iron'];
+      const MOB_MAT_MAP = {
+        'Goblin': 'fang',
+        'Kerangka': 'bone',
+        'Slime Es': 'ice',
+        'Golem Besi': 'iron',
+        'Naga Api': 'iron'
+      };
+
+      const ITEM_TIERS = {
+        1: { name: 'Common', success: 100 },
+        2: { name: 'Uncommon', success: 100 },
+        3: { name: 'Rare', success: 100 },
+        4: { name: 'Epic', success: 45 },
+        5: { name: 'Legend', success: 25 },
+        6: { name: 'Mythic', success: 10 },
+        7: { name: 'Divine', success: 2 }
+      };
+
+      const RECIPES = [
+        // WEAPON (7 Tiers)
+        { id: 'w_common', name: 'Belati Goblin', slot: 'weapon', icon: '🗡️', rarity: 1, atk: 8, hp: 0, def: 0, cost: { fang: 2 } },
+        { id: 'w_uncommon', name: 'Pedang Tulang', slot: 'weapon', icon: '⚔️', rarity: 2, atk: 15, hp: 0, def: 0, cost: { bone: 3, fang: 2 } },
+        { id: 'w_rare', name: 'Tombak Es', slot: 'weapon', icon: '🔱', rarity: 3, atk: 25, hp: 0, def: 0, cost: { ice: 4, iron: 2 } },
+        { id: 'w_epic', name: 'Kapak Baja', slot: 'weapon', icon: '🪓', rarity: 4, atk: 38, hp: 0, def: 0, cost: { iron: 5, bone: 4, ice: 2 } },
+        { id: 'w_legend', name: 'Pedang Naga', slot: 'weapon', icon: '🔥', rarity: 5, atk: 56, hp: 20, def: 0, cost: { scale: 5, iron: 6, ice: 3 } },
+        { id: 'w_mythic', name: 'Sabit Gerhana', slot: 'weapon', icon: '🌙', rarity: 6, atk: 82, hp: 40, def: 0, cost: { astral: 2, scale: 4, iron: 6, ice: 5 } },
+        { id: 'w_divine', name: 'Pedang Ilahi', slot: 'weapon', icon: '⚡', rarity: 7, atk: 125, hp: 80, def: 8, cost: { divine: 1, astral: 3, scale: 6, iron: 10 } },
+        // ARMOR (7 Tiers)
+        { id: 'a_common', name: 'Rompi Kulit', slot: 'armor', icon: '🦺', rarity: 1, atk: 0, hp: 28, def: 3, cost: { fang: 2 } },
+        { id: 'a_uncommon', name: 'Zirah Tulang', slot: 'armor', icon: '🛡️', rarity: 2, atk: 0, hp: 52, def: 6, cost: { bone: 3, fang: 2 } },
+        { id: 'a_rare', name: 'Jubah Es', slot: 'armor', icon: '🧥', rarity: 3, atk: 0, hp: 85, def: 10, cost: { ice: 4, iron: 2 } },
+        { id: 'a_epic', name: 'Zirah Baja', slot: 'armor', icon: '🥋', rarity: 4, atk: 0, hp: 130, def: 15, cost: { iron: 5, bone: 4, fang: 3 } },
+        { id: 'a_legend', name: 'Zirah Naga', slot: 'armor', icon: '🐲', rarity: 5, atk: 8, hp: 195, def: 22, cost: { scale: 5, iron: 6, bone: 4 } },
+        { id: 'a_mythic', name: 'Mantel Astral', slot: 'armor', icon: '🔮', rarity: 6, atk: 14, hp: 280, def: 32, cost: { astral: 2, scale: 4, ice: 8, iron: 6 } },
+        { id: 'a_divine', name: 'Zirah Ilahi', slot: 'armor', icon: '👑', rarity: 7, atk: 24, hp: 420, def: 48, cost: { divine: 1, astral: 3, scale: 6, bone: 8 } }
+      ];
+      let activeCraftTab = 'weapon';
+
+      // Persistent State
+      let game = null;
+      game = defaultState();
+
+      function defaultState() {
+        const starter = createHero(1);
+        starter.hp = starter.maxHp;
+        return {
+          lang: 'en',
+          profileName: 'MENARA GACHA',
+          profileColor: '#fcd34d',
+          freeGemNextAt: 0,
+          shopRestockAt: 0,
+          shopStock: { buy_fang: 2, buy_bone: 1 },
+          gems: 100,
+          gold: 0,
+          pity: 0,
+          maxFloor: 1,
+          selectedFloor: 1,
+          nextHeroId: 2,
+          nextEquipId: 1,
+          materials: { fang: 0, bone: 0, ice: 0, iron: 0, scale: 0, astral: 0, divine: 0 },
+          inventory: [],
+          heroes: [starter],
+          party: [starter.id],
+          graveyard: [],
+          upgrades: {
+            forge: 0, // +8% ATK per lvl
+            clinic: 0, // -10% heal cost & +10% HP per lvl
+            altar: 0   // +15% Gold & +5 Gems per floor clear
+          }
+        };
+      }
+
+      function createHero(stars, classId, fixedName = null) {
+        const c = CLASSES[classId || CLASS_KEYS[Math.floor(Math.random() * CLASS_KEYS.length)]];
+        const pool = NAMES[stars] || NAMES[1];
+        const name = fixedName || pool[Math.floor(Math.random() * pool.length)];
+        const mult = 1 + (stars - 1) * 0.34;
+        const hero = {
+          id: 1,
+          name,
+          classId: c.id,
+          stars,
+          level: 1,
+          exp: 0,
+          maxExp: 100,
+          baseHp: Math.round(c.hp * mult * (0.94 + Math.random() * 0.14)),
+          baseAtk: Math.round(c.atk * mult * (0.94 + Math.random() * 0.14)),
+          baseDef: Math.round(c.def * mult),
+          color: c.color,
+          equip: { weapon: null, armor: null },
+          hp: 100,
+          maxHp: 100,
+          kills: 0
+        };
+        recalcHeroStats(hero, true);
+        return hero;
+      }
+
+      function recalcHeroStats(h, fullHeal = false) {
+        const lvMult = 1 + (h.level - 1) * 0.13;
+        const upg = (game && game.upgrades) ? game.upgrades : { clinic: 0, forge: 0 };
+        const clinicBonus = 1 + ((upg.clinic || 0) * 0.1);
+        const forgeBonus = 1 + ((upg.forge || 0) * 0.08);
+        let eqHp = 0, eqAtk = 0, eqDef = 0;
+        const inv = (game && Array.isArray(game.inventory)) ? game.inventory : [];
+        if (h.equip) {
+          ['weapon', 'armor'].forEach(slot => {
+            const it = inv.find(x => x.id === h.equip[slot]);
+            if (it) { eqHp += it.hp || 0; eqAtk += it.atk || 0; eqDef += it.def || 0; }
+          });
+        }
+        h.maxHp = Math.round(h.baseHp * lvMult * clinicBonus) + eqHp;
+        h.atk = Math.round(h.baseAtk * lvMult * forgeBonus) + eqAtk;
+        h.def = Math.round(h.baseDef * lvMult) + eqDef;
+        if (fullHeal) h.hp = h.maxHp;
+        else h.hp = Math.min(h.hp, h.maxHp);
+      }
+
+      function formatClock(ts) {
+        const d = new Date(ts);
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+      }
+
+      function updateSaveStatus(text) {
+        const el = document.getElementById('save-status');
+        if (el) el.textContent = text;
+      }
+
+      function applyParsedSave(parsed) {
+        if (!parsed || !Array.isArray(parsed.heroes)) return false;
+        game = Object.assign(defaultState(), parsed);
+        game.upgrades = Object.assign({ forge: 0, clinic: 0, altar: 0 }, parsed.upgrades || {});
+        game.materials = Object.assign({ fang: 0, bone: 0, ice: 0, iron: 0, scale: 0, astral: 0, divine: 0 }, parsed.materials || {});
+        game.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
+        game.heroes.forEach(h => {
+          if (!h.equip) h.equip = { weapon: null, armor: null };
+          recalcHeroStats(h, false);
+        });
+        selectedHeroId = game.heroes[0]?.id || null;
+        return true;
+      }
+
+      function saveGame(manual = false) {
+        try {
+          game.lastSavedAt = Date.now();
+          localStorage.setItem(SAVE_KEY, JSON.stringify(game));
+          updateSaveStatus(`${manual ? 'Tersimpan' : 'Auto-save'}: ${formatClock(game.lastSavedAt)}`);
+          scheduleCloudPush();
+          return true;
+        } catch (e) {
+          updateSaveStatus('Gagal menyimpan lokal — gunakan Export!');
+          return false;
+        }
+      }
+
+      function loadGame() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (applyParsedSave(parsed) && game.lastSavedAt) {
+            updateSaveStatus(`Dimuat: ${formatClock(game.lastSavedAt)}`);
+          }
+        } catch (e) {}
+      }
+
+      // ---- Google Cloud Save (Firebase Auth + Firestore) ----
+      function loadExternalScript(url) {
+        return new Promise((resolve, reject) => {
+          const el = document.createElement('script');
+          el.src = url;
+          el.async = true;
+          el.onload = () => resolve();
+          el.onerror = () => reject(new Error('Failed to load ' + url));
+          document.head.appendChild(el);
+        });
+      }
+
+      function renderCloudUI() {
+        const t = T();
+        const titleEl = document.getElementById('cloud-title');
+        const pillEl = document.getElementById('cloud-status-pill');
+        const outBox = document.getElementById('cloud-signed-out');
+        const inBox = document.getElementById('cloud-signed-in');
+        const loginText = document.getElementById('btn-google-login-text');
+        const helperEl = document.getElementById('cloud-helper-text');
+        const emailEl = document.getElementById('cloud-user-email');
+        const syncTimeEl = document.getElementById('cloud-sync-time');
+        const pushBtn = document.getElementById('btn-cloud-push');
+        const pullBtn = document.getElementById('btn-cloud-pull');
+        const logoutBtn = document.getElementById('btn-google-logout');
+        if (!titleEl) return;
+
+        titleEl.textContent = t.cloudTitle;
+        loginText.textContent = t.cloudLogin;
+        pushBtn.textContent = t.cloudSyncBtn;
+        pullBtn.textContent = t.cloudPullBtn;
+        logoutBtn.textContent = t.cloudLogoutBtn;
+
+        if (!cloudState.configured) {
+          outBox.classList.remove('hidden');
+          inBox.classList.add('hidden');
+          helperEl.innerHTML = t.cloudHelperUnconfigured.replace('FIREBASE_CONFIG', '<code class="text-cyan-300">FIREBASE_CONFIG</code>');
+          pillEl.textContent = t.cloudSetupPill;
+          pillEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 border border-amber-400/50 text-amber-200 shrink-0';
+          return;
+        }
+
+        if (cloudState.user) {
+          outBox.classList.add('hidden');
+          inBox.classList.remove('hidden');
+          emailEl.textContent = cloudState.user.email || cloudState.user.displayName || 'Google User';
+          syncTimeEl.textContent = cloudState.syncing
+            ? 'Syncing...'
+            : (cloudState.lastSyncAt ? `${t.cloudSyncedPill}: ${formatClock(cloudState.lastSyncAt)}` : t.cloudReadyPill);
+          pillEl.textContent = cloudState.syncing ? '...' : t.cloudSyncedPill;
+          pillEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 shrink-0';
+        } else {
+          outBox.classList.remove('hidden');
+          inBox.classList.add('hidden');
+          helperEl.textContent = t.cloudHelperReady;
+          pillEl.textContent = t.cloudReadyPill;
+          pillEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 shrink-0';
+        }
+      }
+
+      async function initFirebaseCloud() {
+        if (!cloudState.configured || cloudState.sdkReady) return cloudState.sdkReady;
+        try {
+          if (!window.firebase) {
+            await loadExternalScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+            await loadExternalScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
+            await loadExternalScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+          }
+          if (!firebase.apps.length) {
+            firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          cloudState.auth = firebase.auth();
+          cloudState.db = firebase.firestore();
+          cloudState.sdkReady = true;
+
+          cloudState.auth.onAuthStateChanged(async user => {
+            cloudState.user = user || null;
+            renderCloudUI();
+            if (user) {
+              // Auto pull only if cloud save is strictly newer than local save
+              await pullFromCloud(true);
+            }
+          });
+          return true;
+        } catch (err) {
+          console.error('Firebase init error:', err);
+          showToast(T().cloudToastError);
+          return false;
+        }
+      }
+
+      async function signInWithGoogle() {
+        if (!cloudState.configured) {
+          showToast(T().cloudToastNotConfigured);
+          return;
+        }
+        const ok = await initFirebaseCloud();
+        if (!ok || !cloudState.auth) return;
+        try {
+          // Hook for Capacitor Android APK native Google Auth plugin
+          if (window.MG_CLOUD_HOOKS && typeof window.MG_CLOUD_HOOKS.nativeSignIn === 'function') {
+            const res = await window.MG_CLOUD_HOOKS.nativeSignIn();
+            if (res && res.idToken) {
+              const cred = firebase.auth.GoogleAuthProvider.credential(res.idToken);
+              await cloudState.auth.signInWithCredential(cred);
+              showToast(T().cloudToastSignedIn);
+              return;
+            }
+          }
+          const provider = new firebase.auth.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+          try {
+            await cloudState.auth.signInWithPopup(provider);
+            showToast(T().cloudToastSignedIn);
+          } catch (popErr) {
+            if (popErr && popErr.code === 'auth/popup-blocked') {
+              await cloudState.auth.signInWithRedirect(provider);
+            } else {
+              throw popErr;
+            }
+          }
+        } catch (err) {
+          console.error('Google sign-in error:', err);
+          showToast(T().cloudToastError);
+        }
+      }
+
+      async function signOutGoogle() {
+        if (!cloudState.auth) return;
+        try {
+          await cloudState.auth.signOut();
+          cloudState.user = null;
+          cloudState.lastSyncAt = 0;
+          renderCloudUI();
+          showToast(T().cloudToastSignedOut);
+        } catch (err) {
+          console.error('Google sign-out error:', err);
+        }
+      }
+
+      async function pushToCloud(manual = false) {
+        if (!cloudState.user || !cloudState.db) return false;
+        try {
+          cloudState.syncing = true;
+          renderCloudUI();
+          const now = Date.now();
+          game.lastSavedAt = now;
+          await cloudState.db.collection(CLOUD_COLLECTION).doc(cloudState.user.uid).set({
+            state: JSON.stringify(game),
+            updatedAt: now,
+            profileName: game.profileName || '',
+            floor: game.highestFloor || game.floor || 1
+          });
+          cloudState.lastSyncAt = now;
+          cloudState.syncing = false;
+          renderCloudUI();
+          if (manual) showToast(T().cloudToastPushed);
+          return true;
+        } catch (err) {
+          cloudState.syncing = false;
+          renderCloudUI();
+          console.error('Cloud push error:', err);
+          if (manual) showToast(T().cloudToastError);
+          return false;
+        }
+      }
+
+      async function pullFromCloud(onlyIfNewer = false) {
+        if (!cloudState.user || !cloudState.db) return false;
+        try {
+          cloudState.syncing = true;
+          renderCloudUI();
+          const snap = await cloudState.db.collection(CLOUD_COLLECTION).doc(cloudState.user.uid).get();
+          cloudState.syncing = false;
+          if (!snap.exists) {
+            renderCloudUI();
+            if (!onlyIfNewer) showToast(T().cloudToastNoCloudData);
+            else await pushToCloud(false);
+            return false;
+          }
+          const data = snap.data() || {};
+          const cloudTime = Number(data.updatedAt || 0);
+          const localTime = Number(game.lastSavedAt || 0);
+          if (onlyIfNewer && cloudTime <= localTime) {
+            cloudState.lastSyncAt = cloudTime || localTime;
+            renderCloudUI();
+            return false;
+          }
+          const parsed = typeof data.state === 'string' ? JSON.parse(data.state) : data.state;
+          if (applyParsedSave(parsed)) {
+            if (battle.active) battle.active = false;
+            localStorage.setItem(SAVE_KEY, JSON.stringify(game));
+            cloudState.lastSyncAt = cloudTime || Date.now();
+            renderAllUI();
+            showToast(T().cloudToastPulled);
+            return true;
+          }
+          renderCloudUI();
+          return false;
+        } catch (err) {
+          cloudState.syncing = false;
+          renderCloudUI();
+          console.error('Cloud pull error:', err);
+          if (!onlyIfNewer) showToast(T().cloudToastError);
+          return false;
+        }
+      }
+
+      function scheduleCloudPush() {
+        if (!cloudState.user || !cloudState.db) return;
+        clearTimeout(cloudState.pushTimer);
+        cloudState.pushTimer = setTimeout(() => { pushToCloud(false); }, 3500);
+      }
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      // Tabs
+      let activeTab = 'tower';
+      function switchTab(tab) {
+        activeTab = tab;
+        ['tower', 'summon', 'hero', 'inv', 'shop', 'base'].forEach(t => {
+          document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+          document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+        });
+        renderAllUI();
+      }
+
+      // Gacha Roll
+      function rollRarity() {
+        game.pity += 1;
+        if (game.pity >= 50) {
+          game.pity = 0;
+          const pr = Math.random() * 100;
+          if (pr < 0.0001) return 7;
+          if (pr < 0.1) return 6;
+          if (pr < 10) return 5;
+          return 4;
+        }
+        const r = Math.random() * 100;
+        if (r < 0.0001) { game.pity = 0; return 7; }
+        if (r < 0.03) { game.pity = 0; return 6; }
+        if (r < 0.41) { game.pity = 0; return 5; }
+        if (r < 2.61) { game.pity = 0; return 4; }
+        if (r < 15.0) return 3;
+        if (r < 45.0) return 2;
+        return 1;
+      }
+
+      function doSummon(count, cost) {
+        ensureAudio();
+        if (game.gems < cost) {
+          showToast(`Gem tidak cukup! Butuh 💎${cost}.`);
+          return;
+        }
+        if (game.heroes.length + count > MAX_ROSTER) {
+          showToast(`Slot hero penuh (${game.heroes.length}/${MAX_ROSTER})! Lakukan Sintesis dulu.`);
+          return;
+        }
+        game.gems -= cost;
+        const pulled = [];
+        let maxR = 1;
+        for (let i = 0; i < count; i++) {
+          const stars = rollRarity();
+          if (stars > maxR) maxR = stars;
+          const h = createHero(stars);
+          h.id = game.nextHeroId++;
+          recalcHeroStats(h, true);
+          game.heroes.push(h);
+          pulled.push(h);
+          if (game.party.length < 4) game.party.push(h.id);
+        }
+        sfx.summon(maxR);
+        saveGame();
+        renderSummonResults(pulled);
+        renderAllUI();
+        if (maxR >= 7) showToast('MUSTAHIL! Kamu memanggil HERO ★7 (0.0001%)!');
+        else if (maxR === 6) showToast('MITOS! Kamu memanggil Hero ★6 Mythic!');
+        else if (maxR === 5) showToast('LUAR BIASA! Kamu memanggil Hero ★5 Legendaris!');
+        else if (maxR === 4) showToast('Hebat! Kamu memanggil Hero ★4 Epik!');
+      }
+
+      function renderSummonResults(pulled) {
+        const box = document.getElementById('summon-results');
+        box.innerHTML = '';
+        pulled.forEach((h, idx) => {
+          const c = CLASSES[h.classId];
+          const card = document.createElement('div');
+          card.className = `pop-in rounded-xl border-2 rarity-${h.stars} bg-[#0b101b] p-2.5 text-center flex flex-col items-center gap-1`;
+          card.style.animationDelay = `${idx * 65}ms`;
+          card.innerHTML = `
+            <div class="text-[11px] font-bold text-r${h.stars}">${'★'.repeat(h.stars)}</div>
+            <div class="w-10 h-10 rounded-lg bg-r${h.stars}/60 flex items-center justify-center text-xl">${c.icon}</div>
+            <div class="text-xs font-extrabold text-white truncate w-full">${h.name}</div>
+            <div class="text-[10px] text-slate-400">${c.name}</div>
+            <div class="text-[10px] font-mono-num text-slate-300">HP ${h.maxHp} • ATK ${h.atk}</div>
+          `;
+          box.appendChild(card);
+        });
+      }
+
+      // Hero Inspector & Synthesis
+      let selectedHeroId = null;
+
+      function getPartyHealCost() {
+        const missing = game.party
+          .map(id => game.heroes.find(h => h.id === id))
+          .filter(Boolean)
+          .reduce((acc, h) => acc + Math.max(0, h.maxHp - h.hp), 0);
+        if (missing === 0) return 0;
+        const discount = Math.max(0.4, 1 - game.upgrades.clinic * 0.12);
+        return Math.max(10, Math.round(missing * 0.18 * discount));
+      }
+
+      function renderHeroInspector() {
+        const panel = document.getElementById('hero-inspector');
+        const h = game.heroes.find(x => x.id === selectedHeroId) || game.heroes[0];
+        if (!h) {
+          panel.innerHTML = '<div class="text-xs text-slate-400 text-center py-8">Belum ada hero.</div>';
+          return;
+        }
+        selectedHeroId = h.id;
+        const c = CLASSES[h.classId];
+        const inParty = game.party.includes(h.id);
+        const fodder = game.heroes.filter(x => x.id !== h.id && !game.party.includes(x.id));
+
+        panel.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <div class="w-12 h-12 rounded-xl border-2 rarity-${h.stars} flex items-center justify-center text-2xl" style="background:${h.color || c.color}33">${c.icon}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-r${h.stars}">${'★'.repeat(h.stars)}</div>
+              <div class="text-sm font-extrabold text-white truncate">${h.name}</div>
+              <div class="text-[11px] text-slate-400">${classNameOf(h.classId)} • Lv.${h.level}</div>
+            </div>
+          </div>
+
+          <div class="bg-[#131b2e] border border-[#24324f] rounded-xl p-2 flex flex-col gap-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">${T().editHero}</div>
+            <div class="flex gap-1">
+              <input id="insp-name-input" type="text" maxlength="18" value="${h.name.replace(/"/g, '&quot;')}" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#0b101b] border border-[#334155] text-xs text-white focus:outline-none focus:border-amber-400" />
+              <button id="insp-name-save" type="button" class="btn-tap px-2 py-1 rounded-lg bg-cyan-500 text-[#0b101b] text-[11px] font-extrabold cursor-pointer">OK</button>
+            </div>
+            <select id="insp-class-select" class="w-full px-2 py-1 rounded-lg bg-[#0b101b] border border-[#334155] text-xs text-white focus:outline-none focus:border-amber-400 cursor-pointer">
+              ${CLASS_KEYS.map(k => `<option value="${k}" ${h.classId === k ? 'selected' : ''}>${CLASSES[k].icon} ${CLASSES[k].name}</option>`).join('')}
+            </select>
+            <div class="flex items-center justify-between pt-0.5">
+              <span class="text-[10px] text-slate-400">${T().colorLabel}</span>
+              <div class="flex gap-1.5">
+                ${['#60a5fa','#4ade80','#c084fc','#facc15','#fb7185','#2dd4bf'].map(col => `<button data-color="${col}" type="button" class="color-swatch btn-tap w-4 h-4 rounded-full border cursor-pointer ${(h.color || c.color) === col ? 'border-white scale-110' : 'border-slate-600'}" style="background:${col}" aria-label="Warna"></button>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 text-center font-mono-num text-[11px]">
+            <div class="bg-[#131b2e] border border-[#273452] rounded-lg p-1.5">
+              <div class="text-[9px] text-slate-400">HP</div>
+              <div class="font-bold text-emerald-300">${h.hp}/${h.maxHp}</div>
+            </div>
+            <div class="bg-[#131b2e] border border-[#273452] rounded-lg p-1.5">
+              <div class="text-[9px] text-slate-400">ATK</div>
+              <div class="font-bold text-amber-300">${h.atk}</div>
+            </div>
+            <div class="bg-[#131b2e] border border-[#273452] rounded-lg p-1.5">
+              <div class="text-[9px] text-slate-400">DEF</div>
+              <div class="font-bold text-sky-300">${h.def}</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[10px] text-slate-400 font-mono-num mb-0.5">
+              <span>EXP</span><span>${h.exp}/${h.maxExp}</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-400" style="width:${Math.min(100, (h.exp / h.maxExp) * 100)}%"></div>
+            </div>
+          </div>
+
+          <div class="text-[11px] bg-[#131b2e] border ${h.stars >= 4 ? 'border-purple-400/50 text-slate-200' : 'border-[#24324f] text-slate-400'} rounded-lg px-2 py-1.5">
+            ${h.stars >= 4
+              ? `${T().skillLbl}: <strong class="text-purple-300">${heroSkillName(h.classId)}</strong> <span class="text-[10px] text-emerald-300">${T().activeTag}</span>`
+              : `${T().skillLbl}: <span class="text-slate-400">${T().lockedTag}</span>`}
+          </div>
+
+          <div class="flex gap-1.5">
+            <button id="insp-toggle-party" type="button" class="btn-tap flex-1 py-2 rounded-xl font-extrabold text-xs cursor-pointer ${
+              inParty
+                ? 'bg-rose-500/20 border border-rose-500/60 text-rose-300'
+                : 'bg-emerald-500 text-[#0b101b]'
+            }">
+              ${inParty ? T().remParty : T().addParty}
+            </button>
+            <button id="insp-dismiss" type="button" class="btn-tap px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/70 border border-slate-600 text-rose-300 text-xs font-bold cursor-pointer" title="Lepas Hero">
+              🗑️
+            </button>
+          </div>
+
+          <div class="bg-[#131b2e] border border-[#24324f] rounded-xl p-2 flex flex-col gap-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">${T().eqLabel}</div>
+            ${['weapon', 'armor'].map(slot => {
+              const curId = h.equip?.[slot] || '';
+              const options = game.inventory.filter(it => it.slot === slot && (!it.equippedBy || it.equippedBy === h.id));
+              const label = slot === 'weapon' ? T().weapon : T().armor;
+              return `<label class="flex items-center justify-between gap-2 text-[11px] text-slate-300">
+                <span>${label}</span>
+                <select data-eq-slot="${slot}" class="eq-select flex-1 max-w-[155px] px-1.5 py-1 rounded bg-[#0b101b] border border-[#334155] text-[11px] text-white cursor-pointer">
+                  <option value="">${T().empty}</option>
+                  ${options.map(it => `<option value="${it.id}" ${String(curId) === String(it.id) ? 'selected' : ''}>${it.icon} ${it.name}</option>`).join('')}
+                </select>
+              </label>`;
+            }).join('')}
+          </div>
+
+          <div class="pt-2 border-t border-[#24324f]">
+            <div class="text-[11px] font-bold text-amber-300 mb-1.5">${T().synthTitle}</div>
+            ${fodder.length === 0
+              ? '<div class="text-[11px] text-slate-500">Tidak ada hero cadangan. Keluarkan hero dari tim atau Summon dulu.</div>'
+              : `<div class="flex flex-col gap-1 max-h-[120px] overflow-y-auto">
+                  ${fodder.map(f => `
+                    <button data-sac="${f.id}" type="button" class="sac-btn btn-tap flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#131b2e] hover:bg-purple-950/50 border border-[#2a3859] text-[11px] cursor-pointer">
+                      <span class="truncate"><span class="text-r${f.stars}">★${f.stars}</span> ${f.name} (Lv.${f.level})</span>
+                      <span class="text-purple-300 font-mono-num font-bold">+${f.stars * 65 + f.level * 20} EXP</span>
+                    </button>
+                  `).join('')}
+                </div>`
+            }
+          </div>
+        `;
+
+        document.getElementById('insp-name-save').addEventListener('click', () => {
+          const v = document.getElementById('insp-name-input').value.trim();
+          if (!v) return;
+          h.name = v.slice(0, 18);
+          saveGame();
+          renderAllUI();
+          showToast(`Nama hero diubah jadi ${h.name}!`);
+        });
+        document.getElementById('insp-class-select').addEventListener('change', (ev) => {
+          if (battle.active) { showToast('Selesaikan pertarungan dulu!'); ev.target.value = h.classId; return; }
+          const nextC = CLASSES[ev.target.value];
+          if (!nextC) return;
+          const mult = 1 + (h.stars - 1) * 0.34;
+          h.classId = nextC.id;
+          h.baseHp = Math.round(nextC.hp * mult);
+          h.baseAtk = Math.round(nextC.atk * mult);
+          h.baseDef = Math.round(nextC.def * mult);
+          recalcHeroStats(h, true);
+          sfx.upgrade();
+          saveGame();
+          renderAllUI();
+          showToast(`${h.name} berubah menjadi ${nextC.name}!`);
+        });
+        panel.querySelectorAll('.color-swatch').forEach(sw => {
+          sw.addEventListener('click', () => {
+            h.color = sw.dataset.color;
+            saveGame();
+            renderAllUI();
+          });
+        });
+        document.getElementById('insp-dismiss').addEventListener('click', () => {
+          if (battle.active) { showToast('Selesaikan pertarungan dulu!'); return; }
+          const idx = game.heroes.findIndex(x => x.id === h.id);
+          if (idx === -1) return;
+          const removedName = h.name;
+          if (h.equip) {
+            ['weapon', 'armor'].forEach(slot => {
+              const it = game.inventory.find(x => x.id === h.equip[slot]);
+              if (it) it.equippedBy = null;
+            });
+          }
+          game.heroes.splice(idx, 1);
+          game.party = game.party.filter(id => id !== h.id);
+          selectedHeroId = game.heroes[0]?.id || null;
+          saveGame();
+          renderAllUI();
+          showToast(`${removedName} dilepas dari daftar.`);
+        });
+        panel.querySelectorAll('.eq-select').forEach(sel => {
+          sel.addEventListener('change', (ev) => {
+            if (battle.active) { showToast('Selesaikan pertarungan dulu!'); renderHeroInspector(); return; }
+            const slot = sel.dataset.eqSlot;
+            if (!h.equip) h.equip = { weapon: null, armor: null };
+            const oldItem = game.inventory.find(x => x.id === h.equip[slot]);
+            if (oldItem) oldItem.equippedBy = null;
+            const nextId = ev.target.value ? Number(ev.target.value) : null;
+            if (nextId) {
+              const newItem = game.inventory.find(x => x.id === nextId);
+              if (newItem) newItem.equippedBy = h.id;
+            }
+            h.equip[slot] = nextId;
+            recalcHeroStats(h, false);
+            sfx.upgrade();
+            saveGame();
+            renderAllUI();
+          });
+        });
+        document.getElementById('insp-toggle-party').addEventListener('click', () => {
+          if (inParty) {
+            if (battle.active) { showToast('Tidak bisa ubah tim saat bertarung!'); return; }
+            game.party = game.party.filter(id => id !== h.id);
+          } else {
+            if (battle.active) { showToast('Tidak bisa ubah tim saat bertarung!'); return; }
+            if (game.party.length >= 4) { showToast('Tim sudah penuh (maks 4 hero)!'); return; }
+            game.party.push(h.id);
+          }
+          saveGame();
+          renderAllUI();
+        });
+
+        panel.querySelectorAll('.sac-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (battle.active) { showToast('Selesaikan pertarungan dulu!'); return; }
+            const fid = Number(btn.dataset.sac);
+            const idx = game.heroes.findIndex(x => x.id === fid);
+            if (idx === -1) return;
+            const food = game.heroes[idx];
+            const gainExp = food.stars * 65 + food.level * 20;
+            const starBoost = food.stars >= h.stars && h.stars < 7;
+            game.heroes.splice(idx, 1);
+            grantHeroExp(h, gainExp);
+            if (starBoost) {
+              h.stars += 1;
+              h.baseHp = Math.round(h.baseHp * 1.24);
+              h.baseAtk = Math.round(h.baseAtk * 1.24);
+              h.baseDef = Math.round(h.baseDef * 1.2);
+              recalcHeroStats(h, true);
+              sfx.summon(h.stars);
+              showToast(`EVOLUSI! ${h.name} naik ke ★${h.stars}!`);
+            } else {
+              recalcHeroStats(h, true);
+              sfx.upgrade();
+              showToast(`${h.name} menyerap ${food.name} (+${gainExp} EXP)!`);
+            }
+            saveGame();
+            renderAllUI();
+          });
+        });
+      }
+
+      function grantHeroExp(h, amount) {
+        h.exp += amount;
+        while (h.exp >= h.maxExp) {
+          h.exp -= h.maxExp;
+          h.level += 1;
+          h.maxExp = Math.round(h.maxExp * 1.28);
+          recalcHeroStats(h, true);
+        }
+      }
+
+      // Render All UI
+      function applyLanguage() {
+        const t = T();
+        const isEn = game.lang === 'en';
+        document.getElementById('lang-id').className = !isEn
+          ? 'btn-tap px-2 py-1 text-[10px] font-extrabold bg-amber-400 text-[#0b101b] cursor-pointer'
+          : 'btn-tap px-2 py-1 text-[10px] font-bold text-slate-300 hover:text-white cursor-pointer';
+        document.getElementById('lang-en').className = isEn
+          ? 'btn-tap px-2 py-1 text-[10px] font-extrabold bg-amber-400 text-[#0b101b] cursor-pointer'
+          : 'btn-tap px-2 py-1 text-[10px] font-bold text-slate-300 hover:text-white cursor-pointer';
+        document.getElementById('tab-tower').textContent = t.tabTower;
+        document.getElementById('tab-summon').textContent = t.tabSummon;
+        document.getElementById('tab-hero').textContent = t.tabHero;
+        document.getElementById('tab-inv').textContent = t.tabInv;
+        document.getElementById('tab-base').textContent = t.tabBase;
+        const shopTabBtn = document.getElementById('tab-shop');
+        if (shopTabBtn && shopTabBtn.childNodes[0]) shopTabBtn.childNodes[0].textContent = t.tabShop;
+        const isEnShop = game.lang !== 'id';
+        document.getElementById('free-gem-badge').textContent = isEnShop ? 'No Stack' : 'Tak Numpuk';
+        document.getElementById('free-gem-title').textContent = isEnShop ? '💎 +100 Free Gems' : '💎 +100 Gems Gratis';
+        document.getElementById('shop-items-title').textContent = isEnShop ? 'Limited Supply Shop' : 'Supply Shop Terbatas';
+        document.getElementById('shop-items-sub').textContent = isEnShop
+          ? 'Strict stock • Grind the tower for Rare–Divine materials.'
+          : 'Stok ketat • Grinding menara untuk material Rare–Divine.';
+        document.getElementById('cmd-attack').textContent = t.attack;
+        document.getElementById('cmd-defend').textContent = t.defend;
+        document.getElementById('btn-auto-team').textContent = t.bestTeam;
+        document.getElementById('btn-manual-save').textContent = t.saveBtn;
+        document.getElementById('btn-export-save').textContent = t.exportBtn;
+        document.getElementById('btn-import-save').textContent = t.importBtn;
+        document.getElementById('btn-reset-save').textContent = t.resetBtn;
+        renderCloudUI();
+        const hdrBest = document.getElementById('hdr-max-floor')?.parentElement;
+        if (hdrBest && hdrBest.childNodes[0]) hdrBest.childNodes[0].textContent = t.bestFloor + ': ';
+        const sSec = document.getElementById('view-summon');
+        if (sSec) {
+          const h2 = sSec.querySelector('h2'); if (h2) h2.textContent = t.summonTitle;
+          const p = sSec.querySelector('p'); if (p) p.innerHTML = t.summonSub;
+          const badge = sSec.querySelector('.uppercase'); if (badge) badge.textContent = t.summonBadge;
+          const pityLbl = sSec.querySelector('.flex.justify-between span'); if (pityLbl) pityLbl.textContent = t.pityLabel;
+        }
+        const hSec = document.getElementById('view-hero');
+        if (hSec) {
+          const h2 = hSec.querySelector('h2'); if (h2) h2.textContent = t.heroTitle;
+          const p = hSec.querySelector('p'); if (p) p.textContent = t.heroSub;
+        }
+        const iSec = document.getElementById('view-inv');
+        if (iSec) {
+          const h2s = iSec.querySelectorAll('h2');
+          if (h2s[0]) h2s[0].textContent = t.matTitle;
+          if (h2s[1]) h2s[1].textContent = t.invTitle;
+          const h3 = iSec.querySelector('h3'); if (h3) h3.textContent = t.craftTitle;
+        }
+        const iPS = iSec ? iSec.querySelectorAll('p') : [];
+        if (iPS[0]) iPS[0].textContent = t.matSub;
+        if (iPS[1]) iPS[1].innerHTML = t.craftNote;
+        if (iPS[2]) iPS[2].innerHTML = t.invSub;
+        const bSec = document.getElementById('view-base');
+        if (bSec) {
+          const h2s = bSec.querySelectorAll('h2');
+          if (h2s[0]) h2s[0].textContent = t.baseTitle;
+          if (h2s[1]) h2s[1].textContent = t.graveTitle;
+          const gp = bSec.querySelector('p'); if (gp) gp.textContent = t.graveSub;
+        }
+        const partyCountEl = document.getElementById('party-count');
+        if (partyCountEl && partyCountEl.parentElement && partyCountEl.parentElement.childNodes[0]) {
+          partyCountEl.parentElement.childNodes[0].textContent = `${t.partyTitle} (`;
+        }
+        const healBtn = document.getElementById('btn-heal-all');
+        if (healBtn && healBtn.childNodes[0]) {
+          healBtn.childNodes[0].textContent = `${t.healBtn} (🪙 `;
+        }
+        const sBadge = document.getElementById('battle-status-badge');
+        if (sBadge) {
+          if (!battle.active && (sBadge.textContent === 'Siap' || sBadge.textContent === 'Ready')) sBadge.textContent = t.ready;
+          else if (battle.active && (sBadge.textContent === 'Bertarung' || sBadge.textContent === 'Fighting')) sBadge.textContent = t.fighting;
+        }
+        if (!battle.active) {
+          const fDesc = document.getElementById('overlay-floor-desc');
+          if (fDesc && !fDesc.dataset.resultMsg) fDesc.innerHTML = t.floorDesc;
+        }
+      }
+
+      function renderAllUI() {
+        applyLanguage();
+        const t = T();
+        const pName = (game.profileName || 'MENARA GACHA').trim() || 'MENARA GACHA';
+        const pColor = game.profileColor || '#fcd34d';
+        const hdrNameEl = document.getElementById('hdr-account-name');
+        hdrNameEl.textContent = pName;
+        hdrNameEl.style.color = pColor;
+        const hdrAv = document.getElementById('hdr-avatar');
+        hdrAv.textContent = pName.charAt(0).toUpperCase();
+        hdrAv.style.background = pColor;
+        const pInput = document.getElementById('profile-name-input');
+        if (pInput && document.activeElement !== pInput) pInput.value = pName;
+        const pPicker = document.getElementById('profile-color-picker');
+        if (pPicker) pPicker.value = pColor;
+        const pTitle = document.getElementById('profile-editor-title');
+        if (pTitle) pTitle.textContent = game.lang === 'id' ? 'Nama Akun & Warna Font' : 'Account Name & Font Color';
+        document.getElementById('hdr-gems').textContent = String(game.gems);
+        document.getElementById('hdr-gold').textContent = String(game.gold);
+        document.getElementById('hdr-roster').textContent = `${game.heroes.length}/${MAX_ROSTER}`;
+        document.getElementById('hdr-max-floor').textContent = String(game.maxFloor);
+
+        document.getElementById('pity-count').textContent = String(game.pity);
+        document.getElementById('pity-bar').style.width = `${Math.min(100, (game.pity / 50) * 100)}%`;
+
+        // Floor info
+        const theme = FLOOR_THEMES[(game.selectedFloor - 1) % FLOOR_THEMES.length];
+        const isBoss10 = game.selectedFloor % 10 === 0;
+        const isBoss = game.selectedFloor % 5 === 0;
+        const bossTag = isBoss10 ? ' ★BOSS x3' : (isBoss ? ' ★BOSS x2' : '');
+        const tFloorName = (t.floors && t.floors[theme.name]) || theme.name;
+        document.getElementById('floor-badge').textContent = `${t.floorWord} ${game.selectedFloor}${bossTag}`;
+        document.getElementById('floor-name').textContent = tFloorName;
+        document.getElementById('overlay-floor-title').textContent = `${t.floorWord} ${game.selectedFloor} — ${tFloorName}${isBoss10 ? ' (BOSS HP/ATK x3)' : (isBoss ? ' (BOSS HP/ATK x2)' : '')}`;
+        if (isBoss && !battle.active) {
+          const bSkills = getBossSkillsForFloor(game.selectedFloor);
+          document.getElementById('overlay-floor-desc').innerHTML = game.lang === 'id'
+            ? `Boss memiliki <strong class="text-rose-300">${bSkills.length} Skill Unik</strong>: <span class="text-amber-200">${bSkills.map(x => bossSkillName(x)).join(', ')}</span>. Hero ★4+ otomatis memakai skill unik!`
+            : `Boss has <strong class="text-rose-300">${bSkills.length} Unique Skills</strong>: <span class="text-amber-200">${bSkills.map(x => x.name).join(', ')}</span>. ★4+ heroes trigger unique skills!`;
+        }
+        document.getElementById('btn-start-floor').textContent = t.enterFloor(game.selectedFloor);
+        document.getElementById('btn-prev-floor').disabled = game.selectedFloor <= 1;
+        document.getElementById('btn-next-floor').disabled = game.selectedFloor >= game.maxFloor;
+
+        // Party strip
+        const strip = document.getElementById('party-strip');
+        const partyHeroes = game.party.map(id => game.heroes.find(h => h.id === id)).filter(Boolean);
+        document.getElementById('party-count').textContent = String(partyHeroes.length);
+        document.getElementById('heal-cost').textContent = String(getPartyHealCost());
+
+        strip.innerHTML = '';
+        for (let i = 0; i < 4; i++) {
+          const h = partyHeroes[i];
+          const el = document.createElement('div');
+          if (!h) {
+            el.className = 'rounded-xl border border-dashed border-[#334155] bg-[#0b101b]/50 p-2 flex items-center justify-center text-[11px] text-slate-500';
+            el.textContent = t.emptySlot;
+          } else {
+            const c = CLASSES[h.classId];
+            const pct = Math.max(0, Math.min(100, (h.hp / h.maxHp) * 100));
+            el.className = `rounded-xl border rarity-${h.stars} bg-[#0b101b] p-2 flex flex-col gap-1 cursor-pointer hover:border-amber-400 transition`;
+            el.addEventListener('click', () => { selectedHeroId = h.id; switchTab('hero'); });
+            el.innerHTML = `
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-base">${c.icon}</span>
+                <div class="min-w-0 flex-1">
+                  <div class="text-[11px] font-bold text-white truncate">${h.name}</div>
+                  <div class="flex items-center justify-between gap-1 text-[9px] text-r${h.stars} font-mono-num">
+                    <span>★${h.stars} Lv.${h.level}</span>
+                    ${(() => {
+                      const w = h.equip?.weapon ? game.inventory.find(x => x.id === h.equip.weapon) : null;
+                      const a = h.equip?.armor ? game.inventory.find(x => x.id === h.equip.armor) : null;
+                      if (!w && !a) return '';
+                      return `<span class="px-1 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200">${w ? w.icon : ''}${a ? a.icon : ''}</span>`;
+                    })()}
+                  </div>
+                </div>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${pct > 45 ? 'bg-emerald-400' : pct > 20 ? 'bg-amber-400' : 'bg-rose-500'}" style="width:${pct}%"></div>
+              </div>
+            `;
+          }
+          strip.appendChild(el);
+        }
+
+        // Roster Grid
+        const rg = document.getElementById('roster-grid');
+        rg.innerHTML = '';
+        game.heroes.sort((a, b) => b.stars - a.stars || b.level - a.level).forEach(h => {
+          const c = CLASSES[h.classId];
+          const inParty = game.party.includes(h.id);
+          const isSel = h.id === selectedHeroId;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `btn-tap text-left rounded-xl border-2 p-2 flex flex-col gap-1 cursor-pointer ${
+            isSel ? 'ring-2 ring-amber-400 ' : ''
+          }rarity-${h.stars} bg-[#0b101b]`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold text-r${h.stars}">${'★'.repeat(h.stars)}</span>
+              <div class="flex items-center gap-1">
+                ${(() => {
+                  const w = h.equip?.weapon ? game.inventory.find(x => x.id === h.equip.weapon) : null;
+                  const a = h.equip?.armor ? game.inventory.find(x => x.id === h.equip.armor) : null;
+                  if (!w && !a) return '';
+                  return `<span class="text-[9px] px-1 rounded bg-amber-500/25 border border-amber-400/50 text-amber-200 font-bold" title="Memakai equipment">${w ? w.icon : ''}${a ? a.icon : ''}</span>`;
+                })()}
+                ${inParty ? '<span class="text-[9px] px-1.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">TIM</span>' : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-lg px-1 rounded" style="background:${h.color || c.color}28">${c.icon}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${h.name}</div>
+                <div class="text-[10px] text-slate-400 font-mono-num">Lv.${h.level} • ${classNameOf(h.classId)}</div>
+              </div>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            selectedHeroId = h.id;
+            renderAllUI();
+          });
+          rg.appendChild(card);
+        });
+        renderHeroInspector();
+
+        // Materials, Recipes & Inventory
+        const matGrid = document.getElementById('materials-grid');
+        matGrid.innerHTML = MAT_KEYS.map(k => {
+          const m = MATERIALS[k];
+          const qty = game.materials[k] || 0;
+          return `<div class="bg-[#0b101b] border rarity-${m.tier} rounded-xl px-2 py-1.5 flex items-center justify-between gap-1 text-xs">
+            <div class="min-w-0">
+              <div class="truncate"><span class="mr-1">${m.icon}</span><span class="font-semibold text-r${m.tier}">${m.name.split(' ')[0]}</span></div>
+              <div class="text-[9px] font-mono-num text-slate-400 truncate">${m.tierName} • ${m.bossOnly ? `Boss ${m.rateLabel}` : `${m.mobRate}%`}</div>
+            </div>
+            <span class="font-mono-num font-bold text-amber-300 shrink-0">${qty}</span>
+          </div>`;
+        }).join('');
+
+        document.getElementById('craft-tab-weapon').className = activeCraftTab === 'weapon'
+          ? 'btn-tap px-2.5 py-1 rounded-lg border border-amber-400 bg-amber-400 text-[#0b101b] text-[11px] font-extrabold cursor-pointer'
+          : 'btn-tap px-2.5 py-1 rounded-lg border border-[#334155] bg-[#0b101b] text-slate-300 text-[11px] font-bold cursor-pointer';
+        document.getElementById('craft-tab-armor').className = activeCraftTab === 'armor'
+          ? 'btn-tap px-2.5 py-1 rounded-lg border border-amber-400 bg-amber-400 text-[#0b101b] text-[11px] font-extrabold cursor-pointer'
+          : 'btn-tap px-2.5 py-1 rounded-lg border border-[#334155] bg-[#0b101b] text-slate-300 text-[11px] font-bold cursor-pointer';
+
+        const recBox = document.getElementById('recipes-list');
+        recBox.innerHTML = RECIPES.filter(r => r.slot === activeCraftTab).map(r => {
+          const tier = ITEM_TIERS[r.rarity] || ITEM_TIERS[1];
+          const canCraft = Object.entries(r.cost).every(([k, v]) => (game.materials[k] || 0) >= v);
+          const costStr = Object.entries(r.cost).map(([k, v]) => `${MATERIALS[k].icon}${v}`).join(' ');
+          const statStr = [r.atk ? `ATK+${r.atk}` : '', r.hp ? `HP+${r.hp}` : '', r.def ? `DEF+${r.def}` : ''].filter(Boolean).join(' ');
+          const rateBadge = tier.success < 100
+            ? `<span class="px-1.5 py-0.5 rounded bg-rose-950/70 border border-rose-500/40 text-rose-300 text-[9px] font-mono-num">${t.success} ${tier.success}%</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 text-[9px] font-mono-num">100%</span>`;
+          return `<div class="flex items-center justify-between gap-2 bg-[#0b101b] border rarity-${r.rarity} rounded-xl p-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-lg">${r.icon}</span>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1">
+                  <span class="text-xs font-bold text-r${r.rarity} truncate">${r.name}</span>
+                  <span class="text-[9px] px-1 rounded bg-r${r.rarity}/70 text-r${r.rarity} font-bold uppercase">${tier.name}</span>
+                  ${rateBadge}
+                </div>
+                <div class="text-[10px] text-slate-300 font-mono-num">${statStr} • ${costStr}</div>
+              </div>
+            </div>
+            <button data-craft="${r.id}" type="button" ${canCraft ? '' : 'disabled'} class="btn-tap px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-[11px] shrink-0 cursor-pointer">Craft</button>
+          </div>`;
+        }).join('');
+        recBox.querySelectorAll('button[data-craft]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rec = RECIPES.find(x => x.id === btn.dataset.craft);
+            if (!rec) return;
+            const ok = Object.entries(rec.cost).every(([k, v]) => (game.materials[k] || 0) >= v);
+            if (!ok) return;
+            Object.entries(rec.cost).forEach(([k, v]) => { game.materials[k] -= v; });
+            const tier = ITEM_TIERS[rec.rarity] || ITEM_TIERS[1];
+            if (Math.random() * 100 >= tier.success) {
+              sfx.lose();
+              saveGame();
+              renderAllUI();
+              showToast(`Craft GAGAL (${rec.name} - ${tier.name})! Bahan hangus.`);
+              return;
+            }
+            const item = { id: game.nextEquipId++, recipeId: rec.id, name: rec.name, slot: rec.slot, icon: rec.icon, rarity: rec.rarity, atk: rec.atk, hp: rec.hp, def: rec.def, equippedBy: null };
+            game.inventory.push(item);
+            sfx.upgrade();
+            saveGame();
+            renderAllUI();
+            showToast(`Craft berhasil: ${item.name} [${tier.name}]!`);
+          });
+        });
+
+        document.getElementById('inv-count').textContent = `${game.inventory.length} ${t.itemWord}`;
+        const invList = document.getElementById('inventory-list');
+        if (game.inventory.length === 0) {
+          invList.innerHTML = `<div class="text-xs text-slate-500 text-center py-8">${t.noInv}</div>`;
+        } else {
+          invList.innerHTML = game.inventory.map(it => {
+            const wearer = it.equippedBy ? game.heroes.find(h => h.id === it.equippedBy) : null;
+            const statStr = [it.atk ? `ATK +${it.atk}` : '', it.hp ? `HP +${it.hp}` : '', it.def ? `DEF +${it.def}` : ''].filter(Boolean).join(' • ');
+            return `<div class="flex items-center justify-between gap-2 bg-[#0b101b] border rarity-${it.rarity} rounded-xl p-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-lg">${it.icon}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1"><span class="text-xs font-bold text-r${it.rarity} truncate">${it.name}</span><span class="text-[9px] px-1 rounded bg-r${it.rarity}/70 text-r${it.rarity} font-bold uppercase">${(ITEM_TIERS[it.rarity] || ITEM_TIERS[1]).name}</span></div>
+                  <div class="text-[10px] text-slate-400 font-mono-num">${statStr} ${wearer ? `• ${t.usedBy}: ${wearer.name}` : `• ${t.avail}`}</div>
+                </div>
+              </div>
+              ${wearer
+                ? `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold shrink-0">${t.equippedTag}</span>`
+                : `<button data-salvage="${it.id}" type="button" class="btn-tap px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-950/70 border border-slate-600 text-rose-300 text-[10px] font-bold shrink-0 cursor-pointer">${t.salvageBtn}</button>`}
+            </div>`;
+          }).join('');
+          invList.querySelectorAll('button[data-salvage]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = Number(btn.dataset.salvage);
+              const idx = game.inventory.findIndex(x => x.id === id);
+              if (idx === -1) return;
+              const it = game.inventory[idx];
+              const rec = RECIPES.find(r => r.id === it.recipeId);
+              if (rec) {
+                const firstMat = Object.keys(rec.cost)[0];
+                game.materials[firstMat] = (game.materials[firstMat] || 0) + 1;
+              }
+              game.inventory.splice(idx, 1);
+              saveGame();
+              renderAllUI();
+              showToast(`${it.name} dibongkar menjadi +1 bahan.`);
+            });
+          });
+        }
+
+        // Ultra-Limited Supply Shop (restocks every 10 min)
+        const RESTOCK_MS = 24 * 60 * 60 * 1000;
+        if (!game.shopStock) game.shopStock = { buy_fang: 2, buy_bone: 1 };
+        if (!game.shopRestockAt || Date.now() >= game.shopRestockAt) {
+          game.shopStock = { buy_fang: 2, buy_bone: 1 };
+          game.shopRestockAt = Date.now() + RESTOCK_MS;
+        }
+        const isEnS = game.lang !== 'id';
+        const shopCatalog = [
+          { id: 'buy_fang', icon: '🦷', name: 'Goblin Fang x1', max: 2, cur: 'gold', cost: 120, run: () => { game.materials.fang = (game.materials.fang || 0) + 1; } },
+          { id: 'buy_bone', icon: '🦴', name: 'Ancient Bone x1', max: 1, cur: 'gold', cost: 240, run: () => { game.materials.bone = (game.materials.bone || 0) + 1; } }
+        ];
+        const shopGrid = document.getElementById('shop-items-grid');
+        shopGrid.innerHTML = shopCatalog.map(it => {
+          const iconCur = it.cur === 'gold' ? '🪙' : '💎';
+          const left = Number(game.shopStock[it.id] || 0);
+          const canBuy = left > 0 && (it.cur === 'gold' ? game.gold : game.gems) >= it.cost;
+          return `<div class="bg-[#0b101b] border border-[#273452] rounded-xl p-2 flex flex-col gap-1.5 justify-between">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold text-white truncate">${it.icon} ${it.name}</span>
+              <span class="text-[9px] font-mono-num px-1.5 py-0.5 rounded ${left > 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-950/60 text-rose-300'}">${left}/${it.max}</span>
+            </div>
+            <button data-shop="${it.id}" type="button" ${canBuy ? '' : 'disabled'} class="btn-tap w-full py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-[11px] font-mono-num cursor-pointer">${left > 0 ? `${iconCur}${it.cost}` : (isEnS ? 'SOLD OUT' : 'HABIS')}</button>
+          </div>`;
+        }).join('');
+        shopGrid.querySelectorAll('button[data-shop]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = shopCatalog.find(x => x.id === btn.dataset.shop);
+            if (!it || Number(game.shopStock[it.id] || 0) <= 0) return;
+            if (it.cur === 'gold' && game.gold < it.cost) return;
+            if (it.cur === 'gems' && game.gems < it.cost) return;
+            if (it.cur === 'gold') game.gold -= it.cost; else game.gems -= it.cost;
+            game.shopStock[it.id] -= 1;
+            it.run();
+            sfx.upgrade();
+            saveGame();
+            renderAllUI();
+            showToast(`${isEnS ? 'Purchased' : 'Dibeli'}: ${it.name}!`);
+          });
+        });
+        updateFreeGemUI();
+
+        // Base Upgrades
+        const upgList = [
+          { key: 'forge', icon: '⚒️', name: t.upg.forge.name, desc: t.upg.forge.desc, baseCost: 120 },
+          { key: 'clinic', icon: '🏥', name: t.upg.clinic.name, desc: t.upg.clinic.desc, baseCost: 100 },
+          { key: 'altar', icon: '✨', name: t.upg.altar.name, desc: t.upg.altar.desc, baseCost: 150 }
+        ];
+        const upgBox = document.getElementById('base-upgrades');
+        upgBox.innerHTML = '';
+        upgList.forEach(u => {
+          const lv = game.upgrades[u.key] || 0;
+          const cost = Math.round(u.baseCost * Math.pow(1.55, lv));
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 bg-[#0b101b] border border-[#273452] rounded-xl p-2.5';
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-xl">${u.icon}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white">${u.name} <span class="text-amber-300 font-mono-num">Lv.${lv}</span></div>
+                <div class="text-[11px] text-slate-400">${u.desc}</div>
+              </div>
+            </div>
+            <button data-upg="${u.key}" data-cost="${cost}" type="button" class="btn-tap px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-xs font-mono-num shrink-0 cursor-pointer">
+              🪙${cost}
+            </button>
+          `;
+          upgBox.appendChild(row);
+        });
+        upgBox.querySelectorAll('button[data-upg]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.upg;
+            const cost = Number(btn.dataset.cost);
+            if (game.gold < cost) { showToast(`Emas tidak cukup! Butuh 🪙${cost}.`); return; }
+            game.gold -= cost;
+            game.upgrades[key] = (game.upgrades[key] || 0) + 1;
+            game.heroes.forEach(h => recalcHeroStats(h, false));
+            sfx.upgrade();
+            saveGame();
+            renderAllUI();
+            showToast('Fasilitas markas ditingkatkan!');
+          });
+        });
+
+        // Graveyard
+        document.getElementById('fallen-count').textContent = `${game.graveyard.length} ${t.fallenWord}`;
+        const gy = document.getElementById('graveyard-list');
+        if (game.graveyard.length === 0) {
+          gy.innerHTML = `<div class="text-xs text-slate-500 text-center py-6">${t.noFallen}</div>`;
+        } else {
+          gy.innerHTML = game.graveyard.slice().reverse().map(g => `
+            <div class="flex items-center justify-between bg-[#0b101b] border border-rose-900/50 rounded-lg px-2.5 py-1.5 text-xs">
+              <span class="truncate">🪦 <strong class="text-slate-200">${g.name}</strong> <span class="text-r${g.stars}">★${g.stars}</span> (${g.className})${g.lostGear && g.lostGear.length ? ` <span class="text-[10px] text-rose-400">• Hilang: ${g.lostGear.join(', ')}</span>` : ''}</span>
+              <span class="font-mono-num text-[10px] text-rose-300">${t.floorWord} ${g.floor}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      // =====================================
+      // 2D PIXEL BATTLE ENGINE (CANVAS)
+      // =====================================
+      const canvas = document.getElementById('battleCanvas');
+      const ctx = canvas.getContext('2d');
+      const CW = 760;
+      const CH = 380;
+
+      const battle = {
+        active: false,
+        floor: 1,
+        wave: 1,
+        maxWaves: 2,
+        allies: [],
+        enemies: [],
+        projectiles: [],
+        particles: [],
+        texts: [],
+        stance: 'attack', // attack | defend
+        speed: 1,
+        floorDrops: {},
+        fx: [],
+        flash: null,
+        shake: 0
+      };
+
+      function spawnWave(floor, wave) {
+        const isBoss = floor % 5 === 0 && wave === battle.maxWaves;
+        const theme = FLOOR_THEMES[(floor - 1) % FLOOR_THEMES.length];
+        const count = isBoss ? 2 : Math.min(4, 2 + Math.floor(floor / 3));
+        battle.enemies = [];
+
+        for (let i = 0; i < count; i++) {
+          const bossUnit = isBoss && i === 0;
+          const scale = 1 + (floor - 1) * 0.28 + (wave - 1) * 0.14;
+          const bossMult = bossUnit ? (floor % 10 === 0 ? 3 : 2) : 1;
+          const maxHp = Math.round((bossUnit ? 260 : 78) * scale * bossMult);
+          const atk = Math.round((bossUnit ? 28 : 13) * scale * bossMult);
+          const def = Math.round((bossUnit ? 9 : 3) * scale);
+          battle.enemies.push({
+            id: `e_${wave}_${i}`,
+            name: bossUnit ? `BOSS ${theme.mob}` : `${theme.mob} ${i + 1}`,
+            isBoss: bossUnit,
+            x: 555 + i * 48,
+            y: 234 + (i % 2) * 42,
+            hp: maxHp,
+            maxHp,
+            atk,
+            def,
+            range: bossUnit ? 68 : 48,
+            cd: bossUnit ? 1.15 : 1.25,
+            timer: 0.4 + Math.random() * 0.5,
+            hitFlash: 0,
+            bob: Math.random() * 6,
+            color: bossUnit ? '#ef4444' : '#f97316',
+            skills: bossUnit ? getBossSkillsForFloor(floor) : [],
+            skillTimer: 3.4,
+            skillIdx: 0
+          });
+        }
+        document.getElementById('wave-info').textContent = `${wave}/${battle.maxWaves}`;
+        const banner = document.getElementById('boss-alert-banner');
+        const statusBadge = document.getElementById('battle-status-badge');
+        if (isBoss) {
+          const boss = battle.enemies[0];
+          const mult = floor % 10 === 0 ? 3 : 2;
+          const skNames = (boss.skills || []).map(x => bossSkillName(x)).join(' • ');
+          document.getElementById('boss-alert-title').textContent = `${game.lang === 'id' ? '⚠ BOSS MUNCUL' : '⚠ BOSS SPAWNED'}: ${boss.name} (x${mult})`;
+          document.getElementById('boss-alert-stats').textContent = `HP ${boss.maxHp} • ATK ${boss.atk} • ${boss.skills.length} ${game.lang === 'id' ? 'Skill Unik' : 'Unique Skills'}`;
+          document.getElementById('boss-alert-skills').textContent = skNames ? `Skill: ${skNames}` : '';
+          banner.classList.remove('hidden');
+          if (window._bossBannerTimer) clearTimeout(window._bossBannerTimer);
+          window._bossBannerTimer = setTimeout(() => banner.classList.add('hidden'), 1500);
+          statusBadge.textContent = `BOSS x${mult}!`;
+          statusBadge.className = 'px-2 py-0.5 rounded bg-rose-600/80 text-white font-bold';
+          battle.shake = 10;
+          sfx.boss();
+          addText(CW / 2, 68, `⚠ ${boss.name} ${game.lang === 'id' ? 'MUNCUL!' : 'SPAWNED!'}`, '#fb7185');
+          showToast(`⚠ ${boss.name} (x${mult}) ${game.lang === 'id' ? `muncul di Lantai ${floor}!` : `spawned on Floor ${floor}!`}`);
+        } else {
+          banner.classList.add('hidden');
+          statusBadge.textContent = T().fighting;
+          statusBadge.className = 'px-2 py-0.5 rounded bg-slate-700/70 text-slate-200 font-bold';
+        }
+      }
+
+      function startBattle() {
+        ensureAudio();
+        const partyHeroes = game.party.map(id => game.heroes.find(h => h.id === id)).filter(Boolean);
+        if (partyHeroes.length === 0) {
+          showToast('Pilih minimal 1 hero di menu Hero untuk masuk menara!');
+          return;
+        }
+        // Check if any alive
+        if (partyHeroes.every(h => h.hp <= 0)) {
+          showToast('Semua hero di tim butuh pemulihan!');
+          return;
+        }
+
+        battle.active = true;
+        battle.floor = game.selectedFloor;
+        battle.wave = 1;
+        battle.maxWaves = battle.floor % 5 === 0 ? 3 : 2;
+        battle.stance = 'attack';
+        battle.projectiles = [];
+        battle.particles = [];
+        battle.texts = [];
+        battle.floorDrops = {};
+        battle.fx = [];
+        battle.flash = null;
+
+        battle.allies = partyHeroes.filter(h => h.hp > 0).map((h, i) => {
+          const c = CLASSES[h.classId];
+          return {
+            ref: h,
+            name: h.name,
+            classId: h.classId,
+            color: h.color || c.color,
+            stars: h.stars,
+            x: 195 - i * 44,
+            y: 234 + (i % 2) * 42,
+            hp: h.hp,
+            maxHp: h.maxHp,
+            atk: h.atk,
+            def: h.def,
+            range: c.range,
+            cd: c.cd,
+            timer: 0.25 + i * 0.12,
+            hitFlash: 0,
+            bob: i * 1.3,
+            atkCount: 0
+          };
+        });
+
+        spawnWave(battle.floor, 1);
+        document.getElementById('canvas-overlay').classList.add('hidden');
+        document.getElementById('battle-status-badge').textContent = T().fighting;
+        renderAllUI();
+      }
+
+      function endBattle(result) {
+        battle.active = false;
+        document.getElementById('boss-alert-banner').classList.add('hidden');
+
+        // Sync surviving hero HP back to roster
+        battle.allies.forEach(a => {
+          if (a.hp > 0) a.ref.hp = Math.min(a.ref.maxHp, Math.round(a.hp));
+        });
+
+        if (result === 'win') {
+          sfx.win();
+          const bonusMult = 1 + game.upgrades.altar * 0.15;
+          const rewardGold = Math.round((20 + battle.floor * 12) * bonusMult);
+          const rewardGems = (battle.floor % 5 === 0 ? 50 : 15) + game.upgrades.altar * 2;
+          const rewardExp = 45 + battle.floor * 22;
+          game.gold += rewardGold;
+          game.gems += rewardGems;
+          battle.allies.forEach(a => {
+            if (a.hp > 0) grantHeroExp(a.ref, rewardExp);
+          });
+          if (battle.floor >= game.maxFloor) {
+            game.maxFloor = battle.floor + 1;
+            game.selectedFloor = game.maxFloor;
+          }
+          const isEn = game.lang !== 'id';
+          const dropEntries = Object.entries(battle.floorDrops || {}).filter(([, v]) => v > 0);
+          const dropTextHtml = dropEntries.length
+            ? dropEntries.map(([k, v]) => `<span class="inline-block px-1.5 py-0.5 rounded bg-[#0b101b] border border-[#2a3859] text-amber-200 font-mono-num text-[10px]">${MATERIALS[k].icon} ${MATERIALS[k].name} x${v}</span>`).join(' ')
+            : `<span class="text-slate-400 text-[11px]">${isEn ? 'No material drops' : 'Tidak ada drop material'}</span>`;
+          const dropToast = dropEntries.length
+            ? dropEntries.map(([k, v]) => `${MATERIALS[k].icon}x${v}`).join(' ')
+            : (isEn ? 'No mat drop' : 'Tanpa material');
+          const descEl = document.getElementById('overlay-floor-desc');
+          descEl.dataset.resultMsg = '1';
+          document.getElementById('battle-status-badge').textContent = isEn ? 'Victory!' : 'Menang!';
+          descEl.innerHTML =
+            `<span class="text-emerald-300 font-bold">${isEn ? `Floor ${battle.floor} Cleared!` : `Lantai ${battle.floor} Berhasil!`}</span><br/>${isEn ? 'Rewards' : 'Hadiah'}: 🪙${rewardGold} • 💎${rewardGems} • +${rewardExp} EXP<div class="mt-1.5 flex flex-wrap justify-center gap-1">${dropTextHtml}</div>`;
+          showToast(`${isEn ? `Floor ${battle.floor} Clear!` : `Lantai ${battle.floor} Selesai!`} 🪙${rewardGold} 💎${rewardGems} | ${dropToast}`);
+        } else {
+          sfx.lose();
+          document.getElementById('battle-status-badge').textContent = 'Kalah';
+          document.getElementById('overlay-floor-desc').innerHTML =
+            '<span class="text-rose-400 font-bold">Seluruh tim gugur!</span> Panggil hero baru di menu Summon.';
+        }
+
+        document.getElementById('canvas-overlay').classList.remove('hidden');
+        saveGame();
+        renderAllUI();
+      }
+
+      function addText(x, y, text, color = '#fde047') {
+        battle.texts.push({ x, y, text, color, life: 0.9 });
+      }
+      function addSkillFx(type, x, y, color, duration = 0.48, extra = {}) {
+        battle.fx.push(Object.assign({ type, x, y, color, life: duration, maxLife: duration }, extra));
+      }
+      function addParticles(x, y, color, n = 7) {
+        for (let i = 0; i < n; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const sp = 40 + Math.random() * 90;
+          battle.particles.push({
+            x, y,
+            vx: Math.cos(ang) * sp,
+            vy: Math.sin(ang) * sp - 20,
+            life: 0.35 + Math.random() * 0.25,
+            color,
+            size: 3 + Math.random() * 3
+          });
+        }
+      }
+
+      function handleUnitDeath(unit, isAlly) {
+        addParticles(unit.x, unit.y - 12, isAlly ? '#f43f5e' : '#fb923c', 16);
+        sfx.die();
+        if (isAlly) {
+          // PERMADEATH (hero AND equipped gear are permanently lost)
+          const lostGear = [];
+          if (unit.ref.equip) {
+            ['weapon', 'armor'].forEach(slot => {
+              const eqId = unit.ref.equip[slot];
+              if (!eqId) return;
+              const gIdx = game.inventory.findIndex(x => x.id === eqId);
+              if (gIdx !== -1) {
+                lostGear.push(game.inventory[gIdx].name);
+                game.inventory.splice(gIdx, 1);
+              }
+            });
+          }
+          const idx = game.heroes.findIndex(h => h.id === unit.ref.id);
+          if (idx !== -1) game.heroes.splice(idx, 1);
+          game.party = game.party.filter(id => id !== unit.ref.id);
+          game.graveyard.push({
+            name: unit.name,
+            stars: unit.stars,
+            className: CLASSES[unit.classId].name,
+            floor: battle.floor,
+            lostGear
+          });
+          addText(unit.x, unit.y - 34, 'GUGUR!', '#fb7185');
+          const gearNote = lostGear.length ? ` (+${lostGear.join(', ')} hilang)` : '';
+          showToast(`🪦 ${unit.name} gugur permanen di Lantai ${battle.floor}${gearNote}!`);
+        } else {
+          const theme = FLOOR_THEMES[(battle.floor - 1) % FLOOR_THEMES.length];
+          const matId = MOB_MAT_MAP[theme.mob] || 'fang';
+          let droppedAny = false;
+          if (unit.isBoss) {
+            // Each base material rolls its own bossRate
+            const baseMat = MATERIALS[matId];
+            if (baseMat && Math.random() * 100 < baseMat.bossRate) {
+              game.materials[matId] = (game.materials[matId] || 0) + 1;
+              battle.floorDrops[matId] = (battle.floorDrops[matId] || 0) + 1;
+              addText(unit.x, unit.y - 36, `+1 ${baseMat.icon}`, baseMat.color);
+              droppedAny = true;
+            }
+            // Each Boss-only tier rolls its own ultra-rare rate
+            const rareRoll = Math.random() * 100;
+            let rareKey = null;
+            if (rareRoll < MATERIALS.divine.bossRate) rareKey = 'divine';
+            else if (rareRoll < MATERIALS.divine.bossRate + MATERIALS.astral.bossRate) rareKey = 'astral';
+            else if (rareRoll < MATERIALS.divine.bossRate + MATERIALS.astral.bossRate + MATERIALS.scale.bossRate) rareKey = 'scale';
+            if (rareKey) {
+              game.materials[rareKey] = (game.materials[rareKey] || 0) + 1;
+              battle.floorDrops[rareKey] = (battle.floorDrops[rareKey] || 0) + 1;
+              sfx.summon(MATERIALS[rareKey].tier);
+              addText(unit.x, unit.y - 54, `★ ${MATERIALS[rareKey].tierName.toUpperCase()} +1 ${MATERIALS[rareKey].icon}!`, MATERIALS[rareKey].color);
+              droppedAny = true;
+            }
+          } else {
+            // Each regular mob material rolls its own tier mobRate
+            const mObj = MATERIALS[matId];
+            if (mObj && !mObj.bossOnly && Math.random() * 100 < mObj.mobRate) {
+              game.materials[matId] = (game.materials[matId] || 0) + 1;
+              battle.floorDrops[matId] = (battle.floorDrops[matId] || 0) + 1;
+              addText(unit.x, unit.y - 36, `+1 ${mObj.icon}`, mObj.color);
+              droppedAny = true;
+            }
+          }
+          if (!droppedAny) {
+            addText(unit.x, unit.y - 30, game.lang === 'id' ? 'KALAH!' : 'KO!', '#fde047');
+          }
+        }
+      }
+
+      function triggerHeroUniqueSkill(hero, livingAllies, livingEnemies) {
+        const c = CLASSES[hero.classId];
+        addText(hero.x, hero.y - 46, `★${heroSkillName(hero.classId)}!`, '#c084fc');
+        addParticles(hero.x, hero.y - 16, '#c084fc', 14);
+        battle.flash = { color: hero.classId === 'healer' ? '#4ade80' : '#c084fc', life: 0.22, maxLife: 0.22 };
+        if (hero.classId === 'healer') addSkillFx('ring', hero.x, hero.y - 16, '#4ade80', 0.65, { r: 190 });
+        else if (hero.classId === 'mage') addSkillFx('beam', hero.x + 12, hero.y - 18, '#fb923c', 0.45, { tx: 600 });
+        else if (hero.classId === 'archer') addSkillFx('rain', 560, 260, '#4ade80', 0.58, { count: 9 });
+        else addSkillFx('slash', hero.x + 28, hero.y - 18, hero.color || '#facc15', 0.42, { dir: 1 });
+        sfx.crit();
+        if (hero.classId === 'healer') {
+          livingAllies.forEach(ally => {
+            const heal = Math.round(hero.atk * 1.75);
+            ally.hp = Math.min(ally.maxHp, ally.hp + heal);
+            addText(ally.x, ally.y - 28, `+${heal}`, '#4ade80');
+          });
+        } else if (hero.classId === 'mage' || hero.classId === 'archer') {
+          const targets = hero.classId === 'mage' ? livingEnemies : livingEnemies.slice(0, 2);
+          targets.forEach(en => {
+            if (en.hp <= 0) return;
+            const dmg = Math.max(8, Math.round(hero.atk * 1.55 - en.def * 0.4));
+            en.hp -= dmg;
+            en.hitFlash = 0.25;
+            addParticles(en.x, en.y - 12, hero.color, 10);
+            addText(en.x, en.y - 32, `${dmg}!`, '#facc15');
+            if (en.hp <= 0) handleUnitDeath(en, false);
+          });
+        } else {
+          const target = livingEnemies.slice().sort((x, y) => Math.abs(x.x - hero.x) - Math.abs(y.x - hero.x))[0];
+          if (target && target.hp > 0) {
+            const dmg = Math.max(12, Math.round(hero.atk * 2.1 - target.def * 0.35));
+            target.hp -= dmg;
+            target.hitFlash = 0.26;
+            battle.shake = 5;
+            addParticles(target.x, target.y - 14, '#facc15', 12);
+            addText(target.x, target.y - 34, `${dmg}!`, '#facc15');
+            if (target.hp <= 0) handleUnitDeath(target, false);
+          }
+        }
+      }
+
+      function triggerBossUniqueSkill(boss, livingAllies) {
+        if (!boss.skills || boss.skills.length === 0 || livingAllies.length === 0) return;
+        const sk = boss.skills[boss.skillIdx % boss.skills.length];
+        boss.skillIdx += 1;
+        battle.shake = 7;
+        sfx.crit();
+        addText(boss.x, boss.y - 68, `⚠ ${bossSkillName(sk)}!`, sk.color);
+        addParticles(boss.x, boss.y - 20, sk.color, 18);
+        battle.flash = { color: sk.color, life: 0.25, maxLife: 0.25 };
+        if (['dirty_heal', 'rebirth_aura', 'gel_regen', 'ember_scale', 'iron_guard', 'raid_horn', 'overdrive', 'dragon_roar', 'quake', 'frost_burst', 'poison_mist'].includes(sk.id)) {
+          addSkillFx('ring', boss.x, boss.y - 18, sk.color, 0.62, { r: 210 });
+        } else if (['meteor', 'blizzard', 'ice_shard'].includes(sk.id)) {
+          addSkillFx('rain', 180, 260, sk.color, 0.6, { count: 10 });
+        } else if (['fire_breath', 'curse_wave', 'soul_drain'].includes(sk.id)) {
+          addSkillFx('beam', boss.x - 20, boss.y - 22, sk.color, 0.5, { tx: 140 });
+        } else {
+          addSkillFx('slash', boss.x - 36, boss.y - 20, sk.color, 0.42, { dir: -1 });
+        }
+        const defMult = battle.stance === 'defend' ? 0.65 : 1;
+
+        if (sk.id === 'dirty_heal' || sk.id === 'rebirth_aura' || sk.id === 'gel_regen' || sk.id === 'ember_scale' || sk.id === 'iron_guard') {
+          const pct = sk.id === 'iron_guard' ? 0.1 : 0.14;
+          const heal = Math.round(boss.maxHp * pct);
+          boss.hp = Math.min(boss.maxHp, boss.hp + heal);
+          if (sk.id === 'iron_guard') boss.def = Math.round(boss.def * 1.15);
+          addText(boss.x, boss.y - 42, `+${heal} HP`, '#4ade80');
+        } else if (sk.id === 'raid_horn' || sk.id === 'overdrive' || sk.id === 'dragon_roar') {
+          boss.atk = Math.round(boss.atk * 1.16);
+          addText(boss.x, boss.y - 42, game.lang === 'id' ? 'ATK NAIK!' : 'ATK UP!', '#facc15');
+        } else if (sk.id === 'poison_mist' || sk.id === 'bone_slash' || sk.id === 'frost_burst' || sk.id === 'blizzard' || sk.id === 'quake' || sk.id === 'fire_breath' || sk.id === 'meteor') {
+          livingAllies.forEach(a => {
+            if (a.hp <= 0) return;
+            const dmg = Math.max(4, Math.round((boss.atk * 0.85 - a.def * 0.45) * defMult));
+            a.hp -= dmg;
+            a.hitFlash = 0.24;
+            addParticles(a.x, a.y - 12, sk.color, 7);
+            addText(a.x, a.y - 32, `-${dmg}`, sk.color);
+            if (a.hp <= 0) handleUnitDeath(a, true);
+          });
+        } else if (sk.id === 'soul_drain') {
+          const t = livingAllies[0];
+          const dmg = Math.max(5, Math.round((boss.atk * 1.25 - t.def * 0.45) * defMult));
+          t.hp -= dmg; t.hitFlash = 0.24;
+          boss.hp = Math.min(boss.maxHp, boss.hp + Math.round(dmg * 0.9));
+          addText(t.x, t.y - 32, `-${dmg}`, sk.color);
+          if (t.hp <= 0) handleUnitDeath(t, true);
+        } else {
+          const targets = sk.id === 'ice_shard' ? livingAllies.slice(0, 2) : [livingAllies.slice().sort((x, y) => x.hp - y.hp)[0]];
+          targets.forEach(t => {
+            if (!t || t.hp <= 0) return;
+            const dmg = Math.max(6, Math.round((boss.atk * 1.55 - t.def * 0.4) * defMult));
+            t.hp -= dmg; t.hitFlash = 0.26;
+            addParticles(t.x, t.y - 12, sk.color, 9);
+            addText(t.x, t.y - 32, `-${dmg}!`, sk.color);
+            if (t.hp <= 0) handleUnitDeath(t, true);
+          });
+        }
+      }
+
+      function updateBattle(dt) {
+        if (!battle.active) return;
+        const sdt = dt * battle.speed;
+        battle.shake = Math.max(0, battle.shake - dt * 24);
+
+        const livingAllies = battle.allies.filter(a => a.hp > 0);
+        const livingEnemies = battle.enemies.filter(e => e.hp > 0);
+
+        if (livingAllies.length === 0) { endBattle('lose'); return; }
+        if (livingEnemies.length === 0) {
+          if (battle.wave < battle.maxWaves) {
+            battle.wave += 1;
+            spawnWave(battle.floor, battle.wave);
+            addText(CW / 2, 85, `WAVE ${battle.wave}!`, '#fde047');
+          } else {
+            endBattle('win');
+          }
+          return;
+        }
+
+        // Update allies
+        livingAllies.forEach(a => {
+          a.bob += sdt * 7;
+          a.hitFlash = Math.max(0, a.hitFlash - sdt);
+          a.timer -= sdt;
+
+          // Healer logic
+          if (a.classId === 'healer') {
+            const injured = livingAllies.slice().sort((x, y) => (x.hp / x.maxHp) - (y.hp / y.maxHp))[0];
+            if (injured && injured.hp < injured.maxHp * 0.92 && a.timer <= 0) {
+              const heal = Math.round(a.atk * 1.45);
+              injured.hp = Math.min(injured.maxHp, injured.hp + heal);
+              sfx.heal();
+              addParticles(injured.x, injured.y - 12, '#4ade80', 8);
+              addText(injured.x, injured.y - 30, `+${heal}`, '#4ade80');
+              a.timer = a.cd;
+              return;
+            }
+          }
+
+          const target = livingEnemies.slice().sort((x, y) => Math.abs(x.x - a.x) - Math.abs(y.x - a.x))[0];
+          const dx = target.x - a.x;
+          const absD = Math.abs(dx);
+          const stanceSpeed = battle.stance === 'defend' ? 0.55 : 1;
+
+          if (absD > a.range) {
+            a.x += Math.sign(dx) * 85 * stanceSpeed * sdt;
+          } else if (a.timer <= 0) {
+            a.timer = a.cd;
+            a.atkCount = (a.atkCount || 0) + 1;
+            if (a.stars >= 4 && a.atkCount % 4 === 0) {
+              triggerHeroUniqueSkill(a, livingAllies, livingEnemies);
+              return;
+            }
+            const crit = Math.random() < (a.classId === 'assassin' ? 0.34 : 0.14);
+            const raw = a.atk * (battle.stance === 'attack' ? 1.1 : 0.85) * (crit ? 1.65 : 1);
+            const dmg = Math.max(4, Math.round(raw - target.def * 0.55));
+            if (a.range > 100) {
+              battle.projectiles.push({
+                x: a.x + 10, y: a.y - 14,
+                tx: target.x, ty: target.y - 14,
+                target, dmg, crit, color: a.color, fromAlly: true
+              });
+            } else {
+              target.hp -= dmg;
+              target.hitFlash = 0.18;
+              if (crit) sfx.crit(); else sfx.hit();
+              addParticles(target.x, target.y - 12, crit ? '#facc15' : '#e2e8f0', crit ? 9 : 5);
+              addText(target.x, target.y - 30, crit ? `${dmg}!` : `${dmg}`, crit ? '#facc15' : '#ffffff');
+              if (target.hp <= 0) handleUnitDeath(target, false);
+            }
+          }
+        });
+
+        // Update enemies
+        livingEnemies.forEach(e => {
+          e.bob += sdt * 6;
+          e.hitFlash = Math.max(0, e.hitFlash - sdt);
+          e.timer -= sdt;
+
+          if (e.isBoss && e.skills && e.skills.length > 0) {
+            e.skillTimer -= sdt;
+            if (e.skillTimer <= 0) {
+              e.skillTimer = Math.max(2.6, 4.6 - Math.floor(battle.floor / 10) * 0.4);
+              triggerBossUniqueSkill(e, livingAllies);
+              return;
+            }
+          }
+
+          const target = livingAllies.slice().sort((x, y) => Math.abs(x.x - e.x) - Math.abs(y.x - e.x))[0];
+          const dx = target.x - e.x;
+          if (Math.abs(dx) > e.range) {
+            e.x += Math.sign(dx) * (e.isBoss ? 54 : 68) * sdt;
+          } else if (e.timer <= 0) {
+            e.timer = e.cd;
+            const defMult = battle.stance === 'defend' ? 0.65 : 1;
+            const dmg = Math.max(3, Math.round((e.atk - target.def * 0.55) * defMult));
+            target.hp -= dmg;
+            target.hitFlash = 0.2;
+            sfx.hit();
+            addParticles(target.x, target.y - 12, '#fb7185', 5);
+            addText(target.x, target.y - 30, `-${dmg}`, '#fb7185');
+            if (target.hp <= 0) handleUnitDeath(target, true);
+          }
+        });
+
+        // Update projectiles
+        for (let i = battle.projectiles.length - 1; i >= 0; i--) {
+          const p = battle.projectiles[i];
+          const dx = p.tx - p.x;
+          const dy = p.ty - p.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 16) {
+            battle.projectiles.splice(i, 1);
+            if (p.target.hp > 0) {
+              p.target.hp -= p.dmg;
+              p.target.hitFlash = 0.16;
+              if (p.crit) sfx.crit(); else sfx.hit();
+              addParticles(p.target.x, p.target.y - 12, p.color, 6);
+              addText(p.target.x, p.target.y - 30, p.crit ? `${p.dmg}!` : `${p.dmg}`, p.crit ? '#facc15' : '#e2e8f0');
+              if (p.target.hp <= 0) handleUnitDeath(p.target, false);
+            }
+          } else {
+            p.x += (dx / d) * 380 * sdt;
+            p.y += (dy / d) * 380 * sdt;
+          }
+        }
+
+        // Particles & float text
+        for (let i = battle.particles.length - 1; i >= 0; i--) {
+          const p = battle.particles[i];
+          p.x += p.vx * sdt;
+          p.y += p.vy * sdt;
+          p.vy += 180 * sdt;
+          p.life -= sdt;
+          if (p.life <= 0) battle.particles.splice(i, 1);
+        }
+        if (battle.flash) {
+          battle.flash.life -= sdt;
+          if (battle.flash.life <= 0) battle.flash = null;
+        }
+        for (let i = battle.fx.length - 1; i >= 0; i--) {
+          battle.fx[i].life -= sdt;
+          if (battle.fx[i].life <= 0) battle.fx.splice(i, 1);
+        }
+        for (let i = battle.texts.length - 1; i >= 0; i--) {
+          const t = battle.texts[i];
+          t.y -= 34 * sdt;
+          t.life -= sdt;
+          if (t.life <= 0) battle.texts.splice(i, 1);
+        }
+      }
+
+      function drawUnit(u, isAlly) {
+        if (u.hp <= 0) return;
+        const bob = Math.sin(u.bob) * 2.5;
+        const sz = u.isBoss ? 1.75 : 1.18;
+        ctx.save();
+        ctx.translate(u.x, u.y);
+
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.38)';
+        ctx.beginPath();
+        ctx.ellipse(0, 6, 16 * sz, 5 * sz, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pixel-style body
+        ctx.fillStyle = u.hitFlash > 0 ? '#ffffff' : u.color;
+        ctx.fillRect(-10 * sz, -26 * sz + bob, 20 * sz, 22 * sz);
+        ctx.strokeStyle = '#0b101b';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-10 * sz, -26 * sz + bob, 20 * sz, 22 * sz);
+
+        // Head
+        ctx.fillStyle = u.hitFlash > 0 ? '#ffffff' : (isAlly ? '#fde68a' : '#3f3f46');
+        ctx.fillRect(-8 * sz, -40 * sz + bob, 16 * sz, 14 * sz);
+        ctx.strokeRect(-8 * sz, -40 * sz + bob, 16 * sz, 14 * sz);
+
+        // Eyes
+        ctx.fillStyle = isAlly ? '#0b101b' : '#facc15';
+        const ex = isAlly ? 2 * sz : -5 * sz;
+        ctx.fillRect(ex, -35 * sz + bob, 3 * sz, 3 * sz);
+
+        // Weapon accent
+        ctx.fillStyle = isAlly ? '#e2e8f0' : '#fca5a5';
+        ctx.fillRect(isAlly ? 11 * sz : -17 * sz, -22 * sz + bob, 6 * sz, 16 * sz);
+
+        // HP Bar
+        const bw = 36 * sz;
+        const pct = Math.max(0, u.hp / u.maxHp);
+        ctx.fillStyle = '#0b101b';
+        ctx.fillRect(-bw / 2, -52 * sz, bw, 5);
+        ctx.fillStyle = isAlly ? '#4ade80' : '#fb7185';
+        ctx.fillRect(-bw / 2, -52 * sz, bw * pct, 5);
+
+        ctx.restore();
+      }
+
+      function renderBattle() {
+        const theme = FLOOR_THEMES[(game.selectedFloor - 1) % FLOOR_THEMES.length];
+        ctx.save();
+        if (battle.shake > 0) {
+          ctx.translate((Math.random() - 0.5) * battle.shake, (Math.random() - 0.5) * battle.shake);
+        }
+
+        // Sky gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, CH);
+        grad.addColorStop(0, theme.bgTop);
+        grad.addColorStop(1, theme.bgBot);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, CW, CH);
+
+        // Distant tower silhouettes
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        for (let i = 0; i < 8; i++) {
+          ctx.fillRect(i * 105 + 10, 95 + (i % 3) * 28, 60, 190);
+        }
+
+        // Ground
+        ctx.fillStyle = theme.ground;
+        ctx.fillRect(0, 272, CW, CH - 272);
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.fillRect(0, 272, CW, 4);
+
+        // Units
+        const drawList = [
+          ...battle.allies.map(u => ({ u, isAlly: true })),
+          ...battle.enemies.map(u => ({ u, isAlly: false }))
+        ].sort((a, b) => a.u.y - b.u.y);
+        drawList.forEach(({ u, isAlly }) => drawUnit(u, isAlly));
+
+        // Projectiles
+        battle.projectiles.forEach(p => {
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x - 5, p.y - 3, 10, 6);
+        });
+
+        // Skill VFX Animations
+        battle.fx.forEach(fx => {
+          const prog = 1 - Math.max(0, fx.life / fx.maxLife);
+          const alpha = Math.max(0, fx.life / fx.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          if (fx.type === 'ring') {
+            const rad = 18 + (fx.r || 160) * prog;
+            ctx.strokeStyle = fx.color;
+            ctx.lineWidth = 6 * alpha + 2;
+            ctx.beginPath();
+            ctx.arc(fx.x, fx.y, rad, 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (fx.type === 'slash') {
+            const d = fx.dir || 1;
+            ctx.translate(fx.x + d * prog * 45, fx.y);
+            ctx.strokeStyle = fx.color;
+            ctx.lineWidth = 10 * alpha + 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 38 + prog * 24, d > 0 ? -1.1 : Math.PI - 1.1, d > 0 ? 1.1 : Math.PI + 1.1);
+            ctx.stroke();
+          } else if (fx.type === 'beam') {
+            const startX = fx.x;
+            const curX = startX + ((fx.tx || 580) - startX) * Math.min(1, prog * 1.4);
+            ctx.fillStyle = fx.color;
+            const bh = 26 * alpha + 8;
+            ctx.fillRect(Math.min(startX, curX), fx.y - bh / 2, Math.abs(curX - startX), bh);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(Math.min(startX, curX), fx.y - bh / 4, Math.abs(curX - startX), bh / 2);
+          } else if (fx.type === 'rain') {
+            const cnt = fx.count || 8;
+            for (let k = 0; k < cnt; k++) {
+              const rx = fx.x - 110 + (k * 220 / Math.max(1, cnt - 1));
+              const ry = -20 + ((prog * 1.3 + k * 0.08) % 1) * (fx.y + 30);
+              ctx.fillStyle = fx.color;
+              ctx.fillRect(rx - 4, ry - 24, 8, 32);
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(rx - 1.5, ry - 20, 3, 22);
+            }
+          }
+          ctx.restore();
+        });
+        if (battle.flash) {
+          ctx.save();
+          ctx.globalAlpha = 0.22 * (battle.flash.life / battle.flash.maxLife);
+          ctx.fillStyle = battle.flash.color;
+          ctx.fillRect(0, 0, CW, CH);
+          ctx.restore();
+        }
+
+        // Particles
+        battle.particles.forEach(p => {
+          ctx.globalAlpha = Math.max(0, p.life * 2);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        });
+        ctx.globalAlpha = 1;
+
+        // Floating damage text
+        battle.texts.forEach(t => {
+          ctx.globalAlpha = Math.min(1, t.life * 1.4);
+          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#0b101b';
+          ctx.lineWidth = 3.5;
+          ctx.strokeText(t.text, t.x, t.y);
+          ctx.fillStyle = t.color;
+          ctx.fillText(t.text, t.x, t.y);
+        });
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      }
+
+      // Animation Loop
+      let lastTs = 0;
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        updateBattle(dt);
+        renderBattle();
+        requestAnimationFrame(loop);
+      }
+
+      // Event Listeners
+      document.getElementById('tab-tower').addEventListener('click', () => switchTab('tower'));
+      document.getElementById('tab-summon').addEventListener('click', () => switchTab('summon'));
+      document.getElementById('tab-hero').addEventListener('click', () => switchTab('hero'));
+      const FREE_GEM_CD_MS = 5 * 60 * 1000;
+      function updateFreeGemUI() {
+        if (!game) return;
+        const now = Date.now();
+        const nextAt = Number(game.freeGemNextAt || 0);
+        const rem = Math.max(0, nextAt - now);
+        const btn = document.getElementById('btn-claim-free-gems');
+        const sub = document.getElementById('free-gem-sub');
+        const dot = document.getElementById('shop-dot');
+        const isEn = game.lang !== 'id';
+        const rsEl = document.getElementById('shop-restock-timer');
+        if (rsEl) {
+          const rRem = Math.max(0, Number(game.shopRestockAt || 0) - now);
+          if (rRem <= 0 && game.shopRestockAt > 0) { renderAllUI(); return; }
+          const rSec = Math.ceil(rRem / 1000);
+          const rhh = String(Math.floor(rSec / 3600)).padStart(2, '0');
+          const rmm = String(Math.floor((rSec % 3600) / 60)).padStart(2, '0');
+          const rss = String(rSec % 60).padStart(2, '0');
+          rsEl.textContent = `${isEn ? 'Restock' : 'Stok'} ${rhh}:${rmm}:${rss}`;
+        }
+        if (rem <= 0) {
+          btn.disabled = false;
+          btn.textContent = isEn ? 'CLAIM +100 💎' : 'KLAIM +100 💎';
+          sub.textContent = isEn ? 'Ready now! (Max 1 claim, does not stack)' : 'Siap diklaim! (Maks 1x, tidak menumpuk)';
+          dot.classList.remove('hidden');
+        } else {
+          const sec = Math.ceil(rem / 1000);
+          const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+          const ss = String(sec % 60).padStart(2, '0');
+          btn.disabled = true;
+          btn.textContent = `${mm}:${ss}`;
+          sub.textContent = isEn ? `Next free gems in ${mm}:${ss}` : `Bonus berikutnya dalam ${mm}:${ss}`;
+          dot.classList.add('hidden');
+        }
+      }
+      document.getElementById('btn-claim-free-gems').addEventListener('click', () => {
+        const now = Date.now();
+        if (now < Number(game.freeGemNextAt || 0)) return;
+        game.gems += 100;
+        game.freeGemNextAt = now + FREE_GEM_CD_MS;
+        sfx.summon(4);
+        saveGame();
+        renderAllUI();
+        showToast(game.lang === 'id' ? 'Klaim berhasil: +100 Gems!' : 'Claimed: +100 Free Gems!');
+      });
+      setInterval(updateFreeGemUI, 1000);
+      document.getElementById('tab-inv').addEventListener('click', () => switchTab('inv'));
+      document.getElementById('tab-shop').addEventListener('click', () => switchTab('shop'));
+      document.getElementById('craft-tab-weapon').addEventListener('click', () => { activeCraftTab = 'weapon'; renderAllUI(); });
+      document.getElementById('craft-tab-armor').addEventListener('click', () => { activeCraftTab = 'armor'; renderAllUI(); });
+      document.getElementById('tab-base').addEventListener('click', () => switchTab('base'));
+
+      document.getElementById('hdr-profile-btn').addEventListener('click', () => switchTab('base'));
+      document.getElementById('profile-name-save').addEventListener('click', () => {
+        const val = document.getElementById('profile-name-input').value.trim();
+        game.profileName = (val || 'MENARA GACHA').slice(0, 22);
+        saveGame();
+        renderAllUI();
+        showToast(game.lang === 'id' ? `Nama akun diubah: ${game.profileName}` : `Account name updated: ${game.profileName}`);
+      });
+      document.querySelectorAll('.pcol-swatch').forEach(sw => {
+        sw.addEventListener('click', () => {
+          game.profileColor = sw.dataset.pcol;
+          saveGame();
+          renderAllUI();
+        });
+      });
+      document.getElementById('profile-color-picker').addEventListener('input', (ev) => {
+        game.profileColor = ev.target.value;
+        saveGame();
+        renderAllUI();
+      });
+      document.getElementById('lang-id').addEventListener('click', () => {
+        game.lang = 'id'; saveGame(); renderAllUI();
+      });
+      document.getElementById('lang-en').addEventListener('click', () => {
+        game.lang = 'en'; saveGame(); renderAllUI();
+      });
+      document.getElementById('btn-mute').addEventListener('click', () => {
+        muted = !muted;
+        document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊';
+      });
+
+      document.getElementById('btn-summon-1').addEventListener('click', () => doSummon(1, 100));
+      document.getElementById('btn-summon-5').addEventListener('click', () => doSummon(5, 450));
+
+      document.getElementById('btn-start-floor').addEventListener('click', startBattle);
+      document.getElementById('btn-prev-floor').addEventListener('click', () => {
+        if (game.selectedFloor > 1) { game.selectedFloor--; delete document.getElementById('overlay-floor-desc').dataset.resultMsg; renderAllUI(); }
+      });
+      document.getElementById('btn-next-floor').addEventListener('click', () => {
+        if (game.selectedFloor < game.maxFloor) { game.selectedFloor++; delete document.getElementById('overlay-floor-desc').dataset.resultMsg; renderAllUI(); }
+      });
+
+      document.getElementById('cmd-attack').addEventListener('click', () => {
+        battle.stance = 'attack';
+        document.getElementById('cmd-attack').className = 'btn-tap px-2.5 py-1.5 rounded-lg border border-amber-400/70 bg-amber-500/20 text-amber-300 text-xs font-bold cursor-pointer';
+        document.getElementById('cmd-defend').className = 'btn-tap px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-bold cursor-pointer';
+      });
+      document.getElementById('cmd-defend').addEventListener('click', () => {
+        battle.stance = 'defend';
+        document.getElementById('cmd-defend').className = 'btn-tap px-2.5 py-1.5 rounded-lg border border-sky-400/70 bg-sky-500/20 text-sky-300 text-xs font-bold cursor-pointer';
+        document.getElementById('cmd-attack').className = 'btn-tap px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-bold cursor-pointer';
+      });
+      document.getElementById('cmd-speed').addEventListener('click', () => {
+        battle.speed = battle.speed === 1 ? 2 : 1;
+        document.getElementById('cmd-speed').textContent = `${battle.speed}x`;
+      });
+
+      document.getElementById('btn-heal-all').addEventListener('click', () => {
+        if (battle.active) { showToast('Tidak bisa pulihkan saat bertarung!'); return; }
+        const cost = getPartyHealCost();
+        if (cost === 0) { showToast('Semua hero di tim sudah sehat!'); return; }
+        if (game.gold < cost) { showToast(`Emas tidak cukup! Butuh 🪙${cost}.`); return; }
+        game.gold -= cost;
+        game.party.forEach(id => {
+          const h = game.heroes.find(x => x.id === id);
+          if (h) h.hp = h.maxHp;
+        });
+        sfx.heal();
+        saveGame();
+        renderAllUI();
+        showToast('Tim aktif pulih sepenuhnya!');
+      });
+
+      document.getElementById('btn-auto-team').addEventListener('click', () => {
+        if (battle.active) { showToast('Tidak bisa ubah tim saat bertarung!'); return; }
+        const top = game.heroes.slice().sort((a, b) => (b.stars * 100 + b.atk + b.maxHp) - (a.stars * 100 + a.atk + a.maxHp)).slice(0, 4);
+        game.party = top.map(h => h.id);
+        saveGame();
+        renderAllUI();
+        showToast('Formasi tim terbaik terpasang!');
+      });
+
+      document.getElementById('btn-manual-save').addEventListener('click', () => {
+        if (saveGame(true)) showToast('Progress berhasil disimpan!');
+        else showToast('Gagal simpan di browser — gunakan tombol Export!');
+      });
+
+      document.getElementById('btn-export-save').addEventListener('click', () => {
+        saveGame(false);
+        const box = document.getElementById('save-code-box');
+        const ta = document.getElementById('save-code-input');
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(game))));
+        document.getElementById('save-code-label').textContent = 'Export Kode Backup Save';
+        document.getElementById('btn-copy-save').classList.remove('hidden');
+        document.getElementById('btn-apply-import').classList.add('hidden');
+        ta.value = encoded;
+        box.classList.remove('hidden');
+        ta.select();
+      });
+
+      document.getElementById('btn-import-save').addEventListener('click', () => {
+        const box = document.getElementById('save-code-box');
+        const ta = document.getElementById('save-code-input');
+        document.getElementById('save-code-label').textContent = 'Import Kode Backup Save';
+        document.getElementById('btn-copy-save').classList.add('hidden');
+        document.getElementById('btn-apply-import').classList.remove('hidden');
+        ta.value = '';
+        box.classList.remove('hidden');
+        ta.focus();
+      });
+
+      document.getElementById('btn-close-save-box').addEventListener('click', () => {
+        document.getElementById('save-code-box').classList.add('hidden');
+      });
+
+      document.getElementById('btn-copy-save').addEventListener('click', () => {
+        const ta = document.getElementById('save-code-input');
+        ta.select();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ta.value).catch(() => document.execCommand('copy'));
+          } else {
+            document.execCommand('copy');
+          }
+          showToast('Kode save disalin! Simpan di catatan.');
+        } catch (e) {
+          showToast('Salin manual dari kotak teks.');
+        }
+      });
+
+      document.getElementById('btn-apply-import').addEventListener('click', () => {
+        const raw = document.getElementById('save-code-input').value.trim();
+        if (!raw) { showToast('Tempel kode save terlebih dahulu!'); return; }
+        try {
+          const decoded = raw.startsWith('{') ? raw : decodeURIComponent(escape(atob(raw)));
+          const parsed = JSON.parse(decoded);
+          if (!parsed || !Array.isArray(parsed.heroes)) throw new Error('invalid');
+          if (battle.active) battle.active = false;
+          game = Object.assign(defaultState(), parsed);
+          game.upgrades = Object.assign({ forge: 0, clinic: 0, altar: 0 }, parsed.upgrades || {});
+          game.materials = Object.assign({ fang: 0, bone: 0, ice: 0, iron: 0, scale: 0, astral: 0, divine: 0 }, parsed.materials || {});
+          game.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
+          game.heroes.forEach(h => {
+            if (!h.equip) h.equip = { weapon: null, armor: null };
+            recalcHeroStats(h, false);
+          });
+          selectedHeroId = game.heroes[0]?.id || null;
+          saveGame(true);
+          document.getElementById('save-code-box').classList.add('hidden');
+          renderAllUI();
+          showToast('Progress berhasil dipulihkan!');
+        } catch (e) {
+          showToast('Kode save tidak valid!');
+        }
+      });
+
+      document.getElementById('btn-reset-save').addEventListener('click', () => {
+        if (battle.active) battle.active = false;
+        game = defaultState();
+        try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+        document.getElementById('summon-results').innerHTML = '';
+        renderAllUI();
+        showToast('Data permainan direset!');
+      });
+
+      // Google Cloud Save button bindings
+      document.getElementById('btn-google-login').addEventListener('click', () => { signInWithGoogle(); });
+      document.getElementById('btn-google-logout').addEventListener('click', () => { signOutGoogle(); });
+      document.getElementById('btn-cloud-push').addEventListener('click', () => { pushToCloud(true); });
+      document.getElementById('btn-cloud-pull').addEventListener('click', () => { pullFromCloud(false); });
+
+      // Boot
+      window.addEventListener('load', () => {
+        loadGame();
+        selectedHeroId = game.heroes[0]?.id || null;
+        renderAllUI();
+        if (cloudState.configured) initFirebaseCloud();
+        lastTs = performance.now();
+        requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+  <script src="firebase-bridge.js"></script>
+</body>
+</html>
