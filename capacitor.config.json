@@ -1,0 +1,15 @@
+{
+  "appId": "com.menaragacha.app",
+  "appName": "Menara Gacha",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "GoogleAuth": {
+      "scopes": ["profile", "email"],
+      "serverClientId": "522196306864-ocjgoi832ha62720bjmvabk6ng8qo05b.apps.googleusercontent.com",
+      "forceCodeForRefreshToken": true
+    }
+  }
+}
