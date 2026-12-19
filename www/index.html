@@ -197,7 +197,7 @@
         <!-- Active Party Strip -->
         <div>
           <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5 px-0.5">
-            <span class="font-semibold">Tim Aktif (<span id="party-count" class="font-mono-num text-white">1</span>/4)</span>
+            <span class="font-semibold">Tim Aktif (<span id="party-count" class="font-mono-num text-white">1</span>/<span id="party-cap" class="font-mono-num text-amber-300">4</span>)</span>
             <button id="btn-heal-all" type="button" class="btn-tap text-emerald-300 hover:text-emerald-200 font-bold cursor-pointer">
               Pulihkan Tim (🪙 <span id="heal-cost" class="font-mono-num">20</span>)
             </button>
@@ -341,7 +341,7 @@
           </div>
           <span id="shop-restock-timer" class="text-[10px] font-mono-num px-2 py-0.5 rounded bg-[#0b101b] border border-[#2a3859] text-cyan-300 shrink-0">24:00:00</span>
         </div>
-        <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+        <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-1.5"></div>
       </div>
     </section>
 
@@ -472,15 +472,15 @@
         </div>
         <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2.5">
           <div class="font-extrabold text-purple-300 mb-1">✨ Gacha &amp; Skill Unik Hero (★1–★7)</div>
-          <p class="text-[11px] text-slate-300">Pity <strong>50 pull</strong> menjamin minimal ★4+. Hero ★1–★3 belum punya skill. Semakin tinggi bintang, semakin banyak skill (aktif bergantian tiap serangan ke-4): <strong>★4 = 1</strong>, <strong>★5 = 2</strong>, <strong>★6 = 3</strong>, <strong>★7 = 4</strong> (termasuk jurus pamungkas 👑).</p>
+          <p class="text-[11px] text-slate-300">Pity <strong>50 pull</strong> menjamin minimal ★4+. Hero ★1–★3 belum punya skill. Semakin tinggi bintang, semakin banyak skill (aktif bergantian tiap serangan ke-4): <strong>★4 = 1</strong>, <strong>★5 = 2</strong>, <strong>★6 = 3</strong>, <strong>★7 = 4</strong> (termasuk jurus pamungkas 👑). Kapasitas slot hero awal <strong>20</strong> dan bertambah <strong>+5 tiap menyelesaikan 10 lantai</strong> (L10 → 25, L20 → 30, dst.). Batas slot tim tempur di lantai tinggi: <strong>L40 = 4</strong>, <strong>L50 = 3</strong>, <strong>L60 = 2</strong>, <strong>L70+ = 1 slot</strong>.</p>
         </div>
         <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2.5">
           <div class="font-extrabold text-orange-300 mb-1">⚒️ Crafting &amp; Drop Material</div>
-          <p class="text-[11px] text-slate-300">Equipment hanya didapat dari <strong>Crafting</strong> (peluang sukses Epic <strong>45%</strong>, Legend <strong>25%</strong>, Mythic <strong>10%</strong>, Divine <strong>2%</strong> — gagal tetap menghabiskan bahan). Material <em>Legend</em> ke atas (<strong>0.01%</strong>, <strong>0.002%</strong>, <strong>0.0005%</strong>) hanya drop dari <strong>Boss</strong>.</p>
+          <p class="text-[11px] text-slate-300">Equipment hanya didapat dari <strong>Crafting</strong> (peluang sukses Epic <strong>45%</strong>, Legend <strong>25%</strong>, Mythic <strong>10%</strong>, Divine <strong>2%</strong> — gagal tetap menghabiskan bahan &amp; biaya Gold). Material <em>Legend</em> ke atas (<strong>0.01%</strong>, <strong>0.002%</strong>, <strong>0.0005%</strong>) hanya drop dari <strong>Boss</strong>.</p>
         </div>
         <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2.5">
           <div class="font-extrabold text-cyan-300 mb-1">🛒 Toko &amp; Google Cloud Save</div>
-          <p class="text-[11px] text-slate-300">Klaim <strong>100 Gems gratis tiap 5 menit</strong> (tidak menumpuk). <em>Supply Shop</em> hanya menjual 2 material dasar dan restock tiap <strong>1 jam</strong>. Masuk dengan akun Google di tab <strong>Base</strong> agar progres tersimpan otomatis di cloud.</p>
+          <p class="text-[11px] text-slate-300">Klaim <strong>100 Gems gratis tiap 5 menit</strong> (tidak menumpuk). <em>Supply Shop</em> menyediakan <strong>3 material acak</strong> tiap <strong>1 jam</strong> (makin langka makin mahal; Legend ke atas pakai <strong>Gems</strong>). Masuk dengan akun Google di tab <strong>Base</strong> agar progres tersimpan otomatis di cloud.</p>
         </div>
       </div>
     </div>
@@ -539,6 +539,16 @@
         pushTimer: null
       };
       const MAX_ROSTER = 20;
+      function getMaxRoster() {
+        const cleared = Math.max(0, (game && game.maxFloor ? game.maxFloor : 1) - 1);
+        return MAX_ROSTER + Math.floor(cleared / 10) * 5;
+      }
+      function getPartyCapForFloor(floor = (game && game.selectedFloor ? game.selectedFloor : 1)) {
+        if (floor >= 70) return 1;
+        if (floor >= 60) return 2;
+        if (floor >= 50) return 3;
+        return 4;
+      }
 
       // Web Audio API Synthesizer
       let audioCtx = null;
@@ -634,7 +644,7 @@
           upg: {
             forge: { name: 'Tempaan Senjata', desc: '+8% ATK seluruh hero per level' },
             clinic: { name: 'Tenda Medis', desc: '+10% Max HP & diskon biaya pulih' },
-            altar: { name: 'Altar Townia', desc: '+15% Emas & +2 Gem tiap lantai' }
+            altar: { name: 'Altar Townia', desc: '+15% Emas & +2 Gem tiap lantai (Maks Lv.15)' }
           }
         },
         en: {
@@ -818,6 +828,32 @@
       };
       const MAT_KEYS = Object.keys(MATERIALS);
       const BASE_MAT_KEYS = ['fang', 'bone', 'ice', 'iron'];
+      const SHOP_MAT_CONFIG = {
+        fang:   { cur: 'gold', cost: 200,    max: 5, weight: 48330 },
+        bone:   { cur: 'gold', cost: 400,    max: 5, weight: 37240 },
+        ice:    { cur: 'gold', cost: 893,    max: 2, weight: 9500 },
+        iron:   { cur: 'gold', cost: 1680,   max: 2, weight: 4500 },
+        scale:  { cur: 'gems', cost: 2100,   max: 1, weight: 400 },
+        astral: { cur: 'gems', cost: 52500,  max: 1, weight: 27 },
+        divine: { cur: 'gems', cost: 131250, max: 1, weight: 3 }
+      };
+      function rollRandomShopOffers(count = 3) {
+        const pool = MAT_KEYS.slice();
+        const offers = [];
+        for (let i = 0; i < count && pool.length > 0; i++) {
+          const totalW = pool.reduce((s, k) => s + (SHOP_MAT_CONFIG[k] ? SHOP_MAT_CONFIG[k].weight : 1), 0);
+          let r = Math.random() * totalW;
+          let pickedIdx = 0;
+          for (let j = 0; j < pool.length; j++) {
+            r -= (SHOP_MAT_CONFIG[pool[j]] ? SHOP_MAT_CONFIG[pool[j]].weight : 1);
+            if (r <= 0) { pickedIdx = j; break; }
+          }
+          const matKey = pool.splice(pickedIdx, 1)[0];
+          const cfg = SHOP_MAT_CONFIG[matKey];
+          offers.push({ id: `slot_${i}`, matKey, cur: cfg.cur, cost: cfg.cost, max: cfg.max, left: cfg.max });
+        }
+        return offers;
+      }
       const MOB_MAT_MAP = {
         'Goblin': 'fang',
         'Kerangka': 'bone',
@@ -854,6 +890,7 @@
         { id: 'a_mythic', name: 'Mantel Astral', slot: 'armor', icon: '🔮', rarity: 6, atk: 14, hp: 280, def: 32, cost: { astral: 2, scale: 4, ice: 8, iron: 6 } },
         { id: 'a_divine', name: 'Zirah Ilahi', slot: 'armor', icon: '👑', rarity: 7, atk: 24, hp: 420, def: 48, cost: { divine: 1, astral: 3, scale: 6, bone: 8 } }
       ];
+      const CRAFT_GOLD_COST = { 1: 50, 2: 120, 3: 300, 4: 700, 5: 1500, 6: 3500, 7: 8000 };
       let activeCraftTab = 'weapon';
 
       // Persistent State
@@ -870,7 +907,7 @@
           profileColor: '#fcd34d',
           freeGemNextAt: 0,
           shopRestockAt: 0,
-          shopStock: { buy_fang: 2, buy_bone: 1 },
+          shopOffers: null,
           gems: 100,
           gold: 0,
           pity: 0,
@@ -951,6 +988,7 @@
         if (!parsed || !Array.isArray(parsed.heroes)) return false;
         game = Object.assign(defaultState(), parsed);
         game.upgrades = Object.assign({ forge: 0, clinic: 0, altar: 0 }, parsed.upgrades || {});
+        game.upgrades.altar = Math.min(15, Math.max(0, Number(game.upgrades.altar) || 0));
         game.materials = Object.assign({ fang: 0, bone: 0, ice: 0, iron: 0, scale: 0, astral: 0, divine: 0 }, parsed.materials || {});
         game.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
         game.bossCooldowns = (parsed.bossCooldowns && typeof parsed.bossCooldowns === 'object') ? parsed.bossCooldowns : {};
@@ -1257,8 +1295,9 @@
           showToast(`Gem tidak cukup! Butuh 💎${cost}.`);
           return;
         }
-        if (game.heroes.length + count > MAX_ROSTER) {
-          showToast(`Slot hero penuh (${game.heroes.length}/${MAX_ROSTER})! Lakukan Sintesis dulu.`);
+        const maxRoster = getMaxRoster();
+        if (game.heroes.length + count > maxRoster) {
+          showToast(`Slot hero penuh (${game.heroes.length}/${maxRoster})! Lakukan Sintesis dulu atau selesaikan kelipatan 10 lantai.`);
           return;
         }
         game.gems -= cost;
@@ -1272,7 +1311,7 @@
           recalcHeroStats(h, true);
           game.heroes.push(h);
           pulled.push(h);
-          if (game.party.length < 4) game.party.push(h.id);
+          if (game.party.length < getPartyCapForFloor(game.selectedFloor)) game.party.push(h.id);
         }
         sfx.summon(maxR);
         saveGame();
@@ -1312,6 +1351,7 @@
         const missing = game.party
           .map(id => game.heroes.find(h => h.id === id))
           .filter(Boolean)
+          .slice(0, getPartyCapForFloor(game.selectedFloor))
           .reduce((acc, h) => acc + Math.max(0, h.maxHp - h.hp), 0);
         if (missing === 0) return 0;
         const discount = Math.max(0.4, 1 - game.upgrades.clinic * 0.12);
@@ -1508,7 +1548,7 @@
           if (inParty) {
             game.party = game.party.filter(id => id !== h.id);
           } else {
-            if (game.party.length >= 4) { showToast('Tim sudah penuh (maks 4 hero)!'); return; }
+            const fCap = getPartyCapForFloor(game.selectedFloor); if (game.party.length >= fCap) { showToast(`Tim sudah penuh untuk Lantai ${game.selectedFloor} (maks ${fCap} hero)!`); return; }
             game.party.push(h.id);
           }
           saveGame();
@@ -1669,9 +1709,7 @@
         document.getElementById('free-gem-badge').textContent = isEnShop ? 'No Stack' : 'Tak Numpuk';
         document.getElementById('free-gem-title').textContent = isEnShop ? '💎 +100 Free Gems' : '💎 +100 Gems Gratis';
         document.getElementById('shop-items-title').textContent = isEnShop ? 'Limited Supply Shop' : 'Supply Shop Terbatas';
-        document.getElementById('shop-items-sub').textContent = isEnShop
-          ? 'Strict stock • Grind the tower for Rare–Divine materials.'
-          : 'Stok ketat • Grinding menara untuk material Rare–Divine.';
+        document.getElementById('shop-items-sub').textContent = '3 material acak tiap 1 jam • Legend+ pakai Gems.';
         document.getElementById('cmd-attack').textContent = t.attack;
         document.getElementById('cmd-defend').textContent = t.defend;
         document.getElementById('btn-auto-team').textContent = t.bestTeam;
@@ -1750,7 +1788,7 @@
         if (pTitle) pTitle.textContent = game.lang === 'id' ? 'Nama Akun & Warna Font' : 'Account Name & Font Color';
         document.getElementById('hdr-gems').textContent = String(game.gems);
         document.getElementById('hdr-gold').textContent = String(game.gold);
-        document.getElementById('hdr-roster').textContent = `${game.heroes.length}/${MAX_ROSTER}`;
+        document.getElementById('hdr-roster').textContent = `${game.heroes.length}/${getMaxRoster()}`;
         document.getElementById('hdr-max-floor').textContent = String(game.maxFloor);
 
         document.getElementById('pity-count').textContent = String(game.pity);
@@ -1760,16 +1798,25 @@
         const theme = FLOOR_THEMES[(game.selectedFloor - 1) % FLOOR_THEMES.length];
         const isBoss10 = game.selectedFloor % 10 === 0;
         const isBoss = game.selectedFloor % 5 === 0;
-        const bossTag = isBoss10 ? ' ★BOSS x3' : (isBoss ? ' ★BOSS x2' : '');
+        const mobMultUi = getMobFloorMult(game.selectedFloor);
+        const bossMultUi = getBossFloorMult(game.selectedFloor);
+        const bossTag = isBoss ? ` ★BOSS x${bossMultUi}` : (mobMultUi > 1 ? ` • Mob x${mobMultUi}` : '');
         const tFloorName = (t.floors && t.floors[theme.name]) || theme.name;
         document.getElementById('floor-badge').textContent = `${t.floorWord} ${game.selectedFloor}${bossTag}`;
         document.getElementById('floor-name').textContent = tFloorName;
-        document.getElementById('overlay-floor-title').textContent = `${t.floorWord} ${game.selectedFloor} — ${tFloorName}${isBoss10 ? ' (BOSS HP/ATK x3)' : (isBoss ? ' (BOSS HP/ATK x2)' : '')}`;
+        const multTitleNote = isBoss ? ` (BOSS HP/ATK x${bossMultUi})` : (mobMultUi > 1 ? ` (Mob HP/ATK x${mobMultUi})` : '');
+        document.getElementById('overlay-floor-title').textContent = `${t.floorWord} ${game.selectedFloor} — ${tFloorName}${multTitleNote}`;
+        const overlayCap = getPartyCapForFloor(game.selectedFloor);
+        const capWarnHtml = overlayCap < 4
+          ? `<div class="mt-1 text-[10px] text-amber-300 font-bold">⚠️ Batas Tim Lantai ${game.selectedFloor}: maks ${overlayCap} hero</div>`
+          : '';
         if (isBoss && !battle.active) {
           const bSkills = getBossSkillsForFloor(game.selectedFloor);
-          document.getElementById('overlay-floor-desc').innerHTML = game.lang === 'id'
+          document.getElementById('overlay-floor-desc').innerHTML = (game.lang === 'id'
             ? `Boss memiliki <strong class="text-rose-300">${bSkills.length} Skill Unik</strong>: <span class="text-amber-200">${bSkills.map(x => bossSkillName(x)).join(', ')}</span>. Hero ★4+ otomatis memakai skill unik!`
-            : `Boss has <strong class="text-rose-300">${bSkills.length} Unique Skills</strong>: <span class="text-amber-200">${bSkills.map(x => x.name).join(', ')}</span>. ★4+ heroes trigger unique skills!`;
+            : `Boss has <strong class="text-rose-300">${bSkills.length} Unique Skills</strong>: <span class="text-amber-200">${bSkills.map(x => x.name).join(', ')}</span>. ★4+ heroes trigger unique skills!`) + capWarnHtml;
+        } else if (!battle.active && overlayCap < 4 && !document.getElementById('overlay-floor-desc').dataset.resultMsg) {
+          document.getElementById('overlay-floor-desc').innerHTML = t.floorDesc + capWarnHtml;
         }
         updateBossCooldownUI();
         renderAutoRunBtn();
@@ -1778,14 +1825,24 @@
 
         // Party strip
         const strip = document.getElementById('party-strip');
-        const partyHeroes = game.party.map(id => game.heroes.find(h => h.id === id)).filter(Boolean);
-        document.getElementById('party-count').textContent = String(partyHeroes.length);
+        const floorCap = getPartyCapForFloor(game.selectedFloor);
+        const partyHeroes = game.party.map(id => game.heroes.find(h => h.id === id)).filter(Boolean).slice(0, getPartyCapForFloor(game.selectedFloor));
+        const activePartyCount = Math.min(partyHeroes.length, floorCap);
+        document.getElementById('party-count').textContent = String(activePartyCount);
+        const partyCapEl = document.getElementById('party-cap');
+        if (partyCapEl) partyCapEl.textContent = String(floorCap);
         document.getElementById('heal-cost').textContent = String(getPartyHealCost());
 
         strip.innerHTML = '';
         for (let i = 0; i < 4; i++) {
-          const h = partyHeroes[i];
           const el = document.createElement('div');
+          if (i >= floorCap) {
+            el.className = 'rounded-xl border border-dashed border-rose-900/60 bg-[#0b101b]/35 p-2 flex items-center justify-center text-[10px] font-bold text-rose-400/70';
+            el.textContent = `🔒 Terkunci (L${game.selectedFloor})`;
+            strip.appendChild(el);
+            continue;
+          }
+          const h = partyHeroes[i];
           if (!h) {
             el.className = 'rounded-xl border border-dashed border-[#334155] bg-[#0b101b]/50 p-2 flex items-center justify-center text-[11px] text-slate-500';
             el.textContent = t.emptySlot;
@@ -1885,8 +1942,9 @@
         const recBox = document.getElementById('recipes-list');
         recBox.innerHTML = RECIPES.filter(r => r.slot === activeCraftTab).map(r => {
           const tier = ITEM_TIERS[r.rarity] || ITEM_TIERS[1];
-          const canCraft = Object.entries(r.cost).every(([k, v]) => (game.materials[k] || 0) >= v);
-          const costStr = Object.entries(r.cost).map(([k, v]) => `${MATERIALS[k].icon}${v}`).join(' ');
+          const goldCost = CRAFT_GOLD_COST[r.rarity] || 50;
+          const canCraft = game.gold >= goldCost && Object.entries(r.cost).every(([k, v]) => (game.materials[k] || 0) >= v);
+          const costStr = Object.entries(r.cost).map(([k, v]) => `${MATERIALS[k].icon}${v}`).join(' ') + ` • 🪙${goldCost}`;
           const statStr = [r.atk ? `ATK+${r.atk}` : '', r.hp ? `HP+${r.hp}` : '', r.def ? `DEF+${r.def}` : ''].filter(Boolean).join(' ');
           const rateBadge = tier.success < 100
             ? `<span class="px-1.5 py-0.5 rounded bg-rose-950/70 border border-rose-500/40 text-rose-300 text-[9px] font-mono-num">${t.success} ${tier.success}%</span>`
@@ -1904,7 +1962,7 @@
               </div>
             </div>
             ${(() => {
-              const maxAff = Math.min(...Object.entries(r.cost).map(([k, v]) => Math.floor((game.materials[k] || 0) / v)));
+              const maxAff = Math.min(Math.floor(game.gold / goldCost), ...Object.entries(r.cost).map(([k, v]) => Math.floor((game.materials[k] || 0) / v)));
               const runs = craftQty === 'MAX' ? maxAff : Math.min(Number(craftQty) || 1, maxAff);
               return `<button data-craft="${r.id}" type="button" ${canCraft ? '' : 'disabled'} class="btn-tap px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-[11px] shrink-0 cursor-pointer">${runs > 1 ? `Craft ×${runs}` : 'Craft'}</button>`;
             })()}
@@ -1926,13 +1984,17 @@
           btn.addEventListener('click', () => {
             const rec = RECIPES.find(x => x.id === btn.dataset.craft);
             if (!rec) return;
-            const maxAff = Math.min(...Object.entries(rec.cost).map(([k, v]) => Math.floor((game.materials[k] || 0) / v)));
-            if (maxAff <= 0) return;
+            const goldCost = CRAFT_GOLD_COST[rec.rarity] || 50;
+            const matMax = Math.min(...Object.entries(rec.cost).map(([k, v]) => Math.floor((game.materials[k] || 0) / v)));
+            if (matMax <= 0) return;
+            const maxAff = Math.min(matMax, Math.floor(game.gold / goldCost));
+            if (maxAff <= 0) { showToast(`Gold tidak cukup untuk craft! Butuh 🪙${goldCost}.`); return; }
             const attempts = craftQty === 'MAX' ? maxAff : Math.min(Number(craftQty) || 1, maxAff);
             const tier = ITEM_TIERS[rec.rarity] || ITEM_TIERS[1];
             let okCount = 0;
             let failCount = 0;
             for (let i = 0; i < attempts; i++) {
+              game.gold -= goldCost;
               Object.entries(rec.cost).forEach(([k, v]) => { game.materials[k] -= v; });
               if (Math.random() * 100 >= tier.success) {
                 failCount++;
@@ -1947,65 +2009,79 @@
             if (attempts === 1) {
               showToast(okCount > 0
                 ? `Craft berhasil: ${rec.name} [${tier.name}]!`
-                : `Craft GAGAL (${rec.name} - ${tier.name})! Bahan hangus.`);
+                : `Craft GAGAL (${rec.name} - ${tier.name})! Bahan & Gold hangus.`);
             } else {
               showToast(`Craft ${attempts}× ${rec.name}: ${okCount} Berhasil, ${failCount} Gagal!`);
             }
           });
         });
 
-        // Ultra-Limited Supply Shop (restocks every 10 min)
+        // Random Material Supply Shop (3 slots, restocks every 1 hour; Legend+ uses Gems)
         const RESTOCK_MS = 60 * 60 * 1000;
-        if (!game.shopStock) game.shopStock = { buy_fang: 2, buy_bone: 1 };
-        if (!game.shopRestockAt || Date.now() >= game.shopRestockAt || (game.shopRestockAt - Date.now()) > RESTOCK_MS) {
-          game.shopStock = { buy_fang: 2, buy_bone: 1 };
+        let shopRestocked = false;
+        if (!Array.isArray(game.shopOffers) || game.shopOffers.length !== 3 || game.shopOffers.some(o => !o || !MATERIALS[o.matKey])) {
+          game.shopOffers = rollRandomShopOffers(3);
           game.shopRestockAt = Date.now() + RESTOCK_MS;
+          shopRestocked = true;
+        } else if (!game.shopRestockAt || Date.now() >= game.shopRestockAt || (game.shopRestockAt - Date.now()) > RESTOCK_MS) {
+          game.shopOffers = rollRandomShopOffers(3);
+          game.shopRestockAt = Date.now() + RESTOCK_MS;
+          shopRestocked = true;
         }
-        const isEnS = game.lang !== 'id';
-        const shopCatalog = [
-          { id: 'buy_fang', icon: '🦷', name: 'Goblin Fang x1', max: 2, cur: 'gold', cost: 120, run: () => { game.materials.fang = (game.materials.fang || 0) + 1; } },
-          { id: 'buy_bone', icon: '🦴', name: 'Ancient Bone x1', max: 1, cur: 'gold', cost: 240, run: () => { game.materials.bone = (game.materials.bone || 0) + 1; } }
-        ];
+        if (shopRestocked) saveGame();
         const shopGrid = document.getElementById('shop-items-grid');
-        shopGrid.innerHTML = shopCatalog.map(it => {
-          const iconCur = it.cur === 'gold' ? '🪙' : '💎';
-          const left = Number(game.shopStock[it.id] || 0);
-          const canBuy = left > 0 && (it.cur === 'gold' ? game.gold : game.gems) >= it.cost;
-          return `<div class="bg-[#0b101b] border border-[#273452] rounded-xl p-2 flex flex-col gap-1.5 justify-between">
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-extrabold text-white truncate">${it.icon} ${it.name}</span>
-              <span class="text-[9px] font-mono-num px-1.5 py-0.5 rounded ${left > 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-950/60 text-rose-300'}">${left}/${it.max}</span>
+        shopGrid.innerHTML = game.shopOffers.map(it => {
+          const mat = MATERIALS[it.matKey];
+          const isGem = it.cur === 'gems';
+          const iconCur = isGem ? '💎' : '🪙';
+          const left = Number(it.left || 0);
+          const canBuy = left > 0 && (isGem ? game.gems : game.gold) >= it.cost;
+          const btnClass = isGem
+            ? 'btn-tap w-full py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-[#0b101b] font-extrabold text-[11px] font-mono-num cursor-pointer'
+            : 'btn-tap w-full py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-[11px] font-mono-num cursor-pointer';
+          return `<div class="bg-[#0b101b] border rounded-xl p-2 flex flex-col gap-1.5 justify-between" style="border-color:${mat.color}55">
+            <div class="flex items-start justify-between gap-1">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">${mat.icon} ${mat.name}</div>
+                <div class="text-[9px] font-bold uppercase tracking-wide" style="color:${mat.color}">${mat.tierName}${isGem ? ' • GEMS' : ''}</div>
+              </div>
+              <span class="text-[9px] font-mono-num px-1.5 py-0.5 rounded shrink-0 ${left > 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-950/60 text-rose-300'}">${left}/${it.max}</span>
             </div>
-            <button data-shop="${it.id}" type="button" ${canBuy ? '' : 'disabled'} class="btn-tap w-full py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-[11px] font-mono-num cursor-pointer">${left > 0 ? `${iconCur}${it.cost}` : (isEnS ? 'SOLD OUT' : 'HABIS')}</button>
+            <button data-shop="${it.id}" type="button" ${canBuy ? '' : 'disabled'} class="${btnClass}">${left > 0 ? `${iconCur}${it.cost}` : 'HABIS'}</button>
           </div>`;
         }).join('');
         shopGrid.querySelectorAll('button[data-shop]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const it = shopCatalog.find(x => x.id === btn.dataset.shop);
-            if (!it || Number(game.shopStock[it.id] || 0) <= 0) return;
-            if (it.cur === 'gold' && game.gold < it.cost) return;
-            if (it.cur === 'gems' && game.gems < it.cost) return;
-            if (it.cur === 'gold') game.gold -= it.cost; else game.gems -= it.cost;
-            game.shopStock[it.id] -= 1;
-            it.run();
+            const it = (game.shopOffers || []).find(x => x.id === btn.dataset.shop);
+            if (!it || Number(it.left || 0) <= 0) return;
+            const mat = MATERIALS[it.matKey];
+            if (!mat) return;
+            const isGem = it.cur === 'gems';
+            if (isGem && game.gems < it.cost) return;
+            if (!isGem && game.gold < it.cost) return;
+            if (isGem) game.gems -= it.cost; else game.gold -= it.cost;
+            it.left -= 1;
+            game.materials[it.matKey] = (game.materials[it.matKey] || 0) + 1;
             sfx.upgrade();
             saveGame();
             renderAllUI();
-            showToast(`${isEnS ? 'Purchased' : 'Dibeli'}: ${it.name}!`);
+            showToast(`Dibeli: ${mat.icon} ${mat.name} x1!`);
           });
         });
         updateFreeGemUI();
 
         // Base Upgrades
+        const ALTAR_MAX_LV = 15;
         const upgList = [
           { key: 'forge', icon: '⚒️', name: t.upg.forge.name, desc: t.upg.forge.desc, baseCost: 120 },
           { key: 'clinic', icon: '🏥', name: t.upg.clinic.name, desc: t.upg.clinic.desc, baseCost: 100 },
-          { key: 'altar', icon: '✨', name: t.upg.altar.name, desc: t.upg.altar.desc, baseCost: 150 }
+          { key: 'altar', icon: '✨', name: t.upg.altar.name, desc: t.upg.altar.desc, baseCost: 150, maxLv: ALTAR_MAX_LV }
         ];
         const upgBox = document.getElementById('base-upgrades');
         upgBox.innerHTML = '';
         upgList.forEach(u => {
           const lv = game.upgrades[u.key] || 0;
+          const isMax = Boolean(u.maxLv && lv >= u.maxLv);
           const cost = Math.round(u.baseCost * Math.pow(1.55, lv));
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between gap-2 bg-[#0b101b] border border-[#273452] rounded-xl p-2.5';
@@ -2013,12 +2089,12 @@
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="text-xl">${u.icon}</span>
               <div class="min-w-0">
-                <div class="text-xs font-extrabold text-white">${u.name} <span class="text-amber-300 font-mono-num">Lv.${lv}</span></div>
+                <div class="text-xs font-extrabold text-white">${u.name} <span class="text-amber-300 font-mono-num">Lv.${lv}${u.maxLv ? `/${u.maxLv}` : ''}</span></div>
                 <div class="text-[11px] text-slate-400">${u.desc}</div>
               </div>
             </div>
-            <button data-upg="${u.key}" data-cost="${cost}" type="button" class="btn-tap px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-xs font-mono-num shrink-0 cursor-pointer">
-              🪙${cost}
+            <button data-upg="${u.key}" data-cost="${cost}" type="button" ${isMax ? 'disabled' : ''} class="btn-tap px-3 py-1.5 rounded-lg ${isMax ? 'bg-slate-700 border border-slate-500 text-slate-300 cursor-not-allowed' : 'bg-amber-400 hover:bg-amber-300 text-[#0b101b] cursor-pointer'} font-extrabold text-xs font-mono-num shrink-0">
+              ${isMax ? 'MAKS' : `🪙${cost}`}
             </button>
           `;
           upgBox.appendChild(row);
@@ -2026,6 +2102,11 @@
         upgBox.querySelectorAll('button[data-upg]').forEach(btn => {
           btn.addEventListener('click', () => {
             const key = btn.dataset.upg;
+            const cfg = upgList.find(x => x.key === key);
+            if (cfg && cfg.maxLv && (game.upgrades[key] || 0) >= cfg.maxLv) {
+              showToast(`${cfg.name} sudah mencapai batas maksimal (Lv.${cfg.maxLv})!`);
+              return;
+            }
             const cost = Number(btn.dataset.cost);
             if (game.gold < cost) { showToast(`Emas tidak cukup! Butuh 🪙${cost}.`); return; }
             game.gold -= cost;
@@ -2081,6 +2162,14 @@
         shake: 0
       };
 
+      function getMobFloorMult(floor) {
+        if (floor < 50) return 1;
+        return 2 + Math.floor((floor - 50) / 10);
+      }
+      function getBossFloorMult(floor) {
+        if (floor < 50) return floor % 10 === 0 ? 3 : 2;
+        return 5 * (1 + Math.floor((floor - 50) / 10));
+      }
       function spawnWave(floor, wave) {
         const isBoss = floor % 5 === 0 && wave === battle.maxWaves;
         const theme = FLOOR_THEMES[(floor - 1) % FLOOR_THEMES.length];
@@ -2090,9 +2179,9 @@
         for (let i = 0; i < count; i++) {
           const bossUnit = isBoss && i === 0;
           const scale = 1 + (floor - 1) * 0.28 + (wave - 1) * 0.14;
-          const bossMult = bossUnit ? (floor % 10 === 0 ? 3 : 2) : 1;
-          const maxHp = Math.round((bossUnit ? 260 : 78) * scale * bossMult);
-          const atk = Math.round((bossUnit ? 28 : 13) * scale * bossMult);
+          const unitMult = bossUnit ? getBossFloorMult(floor) : getMobFloorMult(floor);
+          const maxHp = Math.round((bossUnit ? 260 : 78) * scale * unitMult);
+          const atk = Math.round((bossUnit ? 28 : 13) * scale * unitMult);
           const def = Math.round((bossUnit ? 9 : 3) * scale);
           battle.enemies.push({
             id: `e_${wave}_${i}`,
@@ -2120,7 +2209,7 @@
         const statusBadge = document.getElementById('battle-status-badge');
         if (isBoss) {
           const boss = battle.enemies[0];
-          const mult = floor % 10 === 0 ? 3 : 2;
+          const mult = getBossFloorMult(floor);
           const skNames = (boss.skills || []).map(x => bossSkillName(x)).join(' • ');
           document.getElementById('boss-alert-title').textContent = `${game.lang === 'id' ? '⚠ BOSS MUNCUL' : '⚠ BOSS SPAWNED'}: ${boss.name} (x${mult})`;
           document.getElementById('boss-alert-stats').textContent = `HP ${boss.maxHp} • ATK ${boss.atk} • ${boss.skills.length} ${game.lang === 'id' ? 'Skill Unik' : 'Unique Skills'}`;
@@ -2185,7 +2274,7 @@
       }
 
       function tryAutoHealParty() {
-        const partyHeroes = game.party.map(id => game.heroes.find(h => h.id === id)).filter(Boolean);
+        const partyHeroes = game.party.map(id => game.heroes.find(h => h.id === id)).filter(Boolean).slice(0, getPartyCapForFloor(game.selectedFloor));
         if (!partyHeroes.length) return false;
         const cost = getPartyHealCost();
         if (cost <= 0) return true;
@@ -2298,19 +2387,34 @@
 
         if (result === 'win') {
           sfx.win();
-          const bonusMult = 1 + game.upgrades.altar * 0.15;
-          const rewardGold = Math.round((20 + battle.floor * 12) * bonusMult);
-          const rewardGems = (battle.floor % 5 === 0 ? 50 : 15) + game.upgrades.altar * 2;
+          const altarLv = Math.min(15, Math.max(0, game.upgrades.altar || 0));
+          const bonusMult = 1 + altarLv * 0.15;
+          const progressFloor = Math.max(battle.floor, game.maxFloor || 1);
+          const isFirstClear = battle.floor >= (game.maxFloor || 1);
+          const floorGap = Math.max(0, (game.maxFloor || 1) - battle.floor);
+          const effFloor = battle.floor >= 50 ? 50 : battle.floor;
+          const econScarcity = progressFloor >= 80 ? 0.05 : (progressFloor >= 70 ? 0.1 : (progressFloor >= 60 ? 0.15 : (progressFloor >= 50 ? 0.2 : 1)));
+          const lowFloorGoldMult = floorGap >= 5 ? 0.25 : 1;
+          const repeatGoldMult = isFirstClear ? 1 : 0.5;
+          const rewardGold = Math.max(10, Math.round((20 + effFloor * 12) * bonusMult * econScarcity * repeatGoldMult * lowFloorGoldMult));
+          const rawGems = (battle.floor % 5 === 0 ? 50 : 15) + altarLv * 2;
+          const firstClearGems = Math.max(1, Math.round(rawGems * econScarcity));
+          const rewardGems = isFirstClear ? firstClearGems : Math.max(1, Math.round(firstClearGems * 0.25));
           const rewardExp = 45 + battle.floor * 22;
           game.gold += rewardGold;
           game.gems += rewardGems;
           battle.allies.forEach(a => {
             if (a.hp > 0) grantHeroExp(a.ref, rewardExp);
           });
+          const prevMaxRoster = getMaxRoster();
           if (battle.floor >= game.maxFloor) {
             game.maxFloor = battle.floor + 1;
             if (!battle.autoRun) game.selectedFloor = game.maxFloor;
           }
+          const newMaxRoster = getMaxRoster();
+          const slotNote = newMaxRoster > prevMaxRoster
+            ? `<div class="mt-1 text-[10px] text-cyan-300 font-bold">👥 Slot Hero +${newMaxRoster - prevMaxRoster}! (Maks ${newMaxRoster})</div>`
+            : '';
           const bossCdMs = getBossCooldownMs(battle.floor);
           let bossCdNote = '';
           if (bossCdMs > 0) {
@@ -2330,8 +2434,8 @@
           descEl.dataset.resultMsg = '1';
           document.getElementById('battle-status-badge').textContent = isEn ? 'Victory!' : 'Menang!';
           descEl.innerHTML =
-            `<span class="text-emerald-300 font-bold">Lantai ${battle.floor} Berhasil!</span><br/>Hadiah: 🪙${rewardGold} • 💎${rewardGems} • +${rewardExp} EXP<div class="mt-1.5 flex flex-wrap justify-center gap-1">${dropTextHtml}</div>${bossCdNote}`;
-          showToast(`${isEn ? `Floor ${battle.floor} Clear!` : `Lantai ${battle.floor} Selesai!`} 🪙${rewardGold} 💎${rewardGems} | ${dropToast}`);
+            `<span class="text-emerald-300 font-bold">Lantai ${battle.floor} Berhasil!</span><br/>Hadiah: 🪙${rewardGold} • 💎${rewardGems} • +${rewardExp} EXP${progressFloor >= 50 ? ' <span class="text-rose-300 font-bold text-[10px]">(Ekonomi Ketat)</span>' : ''}${!isFirstClear ? ' <span class="text-amber-300 font-bold text-[10px]">(Ulang: Gold -50%, Gems -75%)</span>' : ''}${floorGap >= 5 ? ' <span class="text-orange-300 font-bold text-[10px]">(Lantai Rendah: Gold -75%)</span>' : ''}<div class="mt-1.5 flex flex-wrap justify-center gap-1">${dropTextHtml}</div>${slotNote}${bossCdNote}`;
+          showToast(`${isEn ? `Floor ${battle.floor} Clear!` : `Lantai ${battle.floor} Selesai!`} 🪙${rewardGold} 💎${rewardGems} | ${dropToast}${newMaxRoster > prevMaxRoster ? ` | 👥 Slot +${newMaxRoster - prevMaxRoster}` : ''}`);
         } else {
           sfx.lose();
           stopAutoRun('Auto Run dihentikan: seluruh tim gugur!');
@@ -3113,11 +3217,12 @@
 
       document.getElementById('btn-auto-team').addEventListener('click', () => {
         if (battle.active) { showToast('Tidak bisa ubah tim saat bertarung!'); return; }
-        const top = game.heroes.slice().sort((a, b) => (b.stars * 100 + b.atk + b.maxHp) - (a.stars * 100 + a.atk + a.maxHp)).slice(0, 4);
+        const cap = getPartyCapForFloor(game.selectedFloor);
+        const top = game.heroes.slice().sort((a, b) => (b.stars * 100 + b.atk + b.maxHp) - (a.stars * 100 + a.atk + a.maxHp)).slice(0, cap);
         game.party = top.map(h => h.id);
         saveGame();
         renderAllUI();
-        showToast('Formasi tim terbaik terpasang!');
+        showToast(`Formasi tim terbaik terpasang (${top.length}/${cap} slot)!`);
       });
 
       document.getElementById('btn-manual-save').addEventListener('click', () => {
@@ -3178,6 +3283,7 @@
           if (battle.active) battle.active = false;
           game = Object.assign(defaultState(), parsed);
           game.upgrades = Object.assign({ forge: 0, clinic: 0, altar: 0 }, parsed.upgrades || {});
+        game.upgrades.altar = Math.min(15, Math.max(0, Number(game.upgrades.altar) || 0));
           game.materials = Object.assign({ fang: 0, bone: 0, ice: 0, iron: 0, scale: 0, astral: 0, divine: 0 }, parsed.materials || {});
           game.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
         game.bossCooldowns = (parsed.bossCooldowns && typeof parsed.bossCooldowns === 'object') ? parsed.bossCooldowns : {};
@@ -3222,6 +3328,5 @@
       });
     })();
   </script>
-  <script src="firebase-bridge.js"></script>
 </body>
 </html>
