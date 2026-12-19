@@ -2,6 +2,9 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Menara Gacha: RPG Strategi</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -204,6 +207,10 @@
           </div>
           <div id="party-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
+
+        <!-- Tower Anomaly + Daily Bounty -->
+        <div id="floor-anomaly-bar" class="hidden rounded-xl border border-[#2c3b5c] bg-[#0b101b]/90 px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]"></div>
+        <div id="daily-bounty-box" class="rounded-xl border border-[#273452] bg-[#0b101b]/80 p-2.5 flex flex-col gap-1.5"></div>
       </div>
     </section>
 
@@ -508,6 +515,19 @@
   </div>
 
   <!-- Toast Notification -->
+  <!-- Modal Notifikasi Update Otomatis -->
+  <div id="update-modal" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-xs bg-[#131b2e] border border-amber-400/50 rounded-2xl shadow-2xl p-4 flex flex-col gap-2.5 pop-in text-center">
+      <div class="text-2xl">🚀</div>
+      <h3 class="text-sm font-extrabold text-amber-300">Update Baru Tersedia!</h3>
+      <div id="update-modal-ver" class="text-[11px] font-mono-num text-cyan-300 font-bold">v1.2.0</div>
+      <p id="update-modal-notes" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div class="flex gap-2 mt-1">
+        <button id="btn-update-later" type="button" class="btn-tap flex-1 py-2 rounded-xl bg-[#1f2c47] border border-[#3a4f7a] text-slate-200 font-bold text-xs cursor-pointer">Nanti</button>
+        <button id="btn-update-reload" type="button" class="btn-tap flex-1 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-xs cursor-pointer">Muat Ulang</button>
+      </div>
+    </div>
+  </div>
   <div id="toast" class="toast-msg hidden px-4 py-2 rounded-xl bg-[#0b101b]/95 border border-amber-400/70 text-amber-200 text-xs font-bold shadow-2xl"></div>
 
   <script>
@@ -1124,6 +1144,8 @@
         const ok = await initFirebaseCloud();
         if (!ok || !cloudState.auth) return;
         try {
+          const cap = window.Capacitor;
+          const isNativeApk = Boolean(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
           // Hook for Capacitor Android APK native Google Auth plugin
           if (window.MG_CLOUD_HOOKS && typeof window.MG_CLOUD_HOOKS.nativeSignIn === 'function') {
             const res = await window.MG_CLOUD_HOOKS.nativeSignIn();
@@ -1134,18 +1156,13 @@
               return;
             }
           }
+          if (isNativeApk) {
+            throw new Error('NATIVE_GOOGLE_LOGIN_NOT_READY');
+          }
           const provider = new firebase.auth.GoogleAuthProvider();
           provider.setCustomParameters({ prompt: 'select_account' });
-          try {
-            await cloudState.auth.signInWithPopup(provider);
-            showToast(T().cloudToastSignedIn);
-          } catch (popErr) {
-            if (popErr && popErr.code === 'auth/popup-blocked') {
-              await cloudState.auth.signInWithRedirect(provider);
-            } else {
-              throw popErr;
-            }
-          }
+          await cloudState.auth.signInWithPopup(provider);
+          showToast(T().cloudToastSignedIn);
         } catch (err) {
           console.error('Google sign-in error:', err);
           const errDetail = err && (err.code || err.message) ? (err.code || err.message) : String(err || 'unknown');
@@ -1819,6 +1836,18 @@
           document.getElementById('overlay-floor-desc').innerHTML = t.floorDesc + capWarnHtml;
         }
         updateBossCooldownUI();
+        const anBar = document.getElementById('floor-anomaly-bar');
+        const an = getFloorAnomaly(game.selectedFloor);
+        if (anBar) {
+          if (an) {
+            anBar.classList.remove('hidden');
+            anBar.style.borderColor = `${an.color}66`;
+            anBar.innerHTML = `<span class="font-extrabold shrink-0" style="color:${an.color}">${an.icon} ${an.name}</span><span class="text-slate-300 text-[10px] text-right">${an.desc}</span>`;
+          } else {
+            anBar.classList.add('hidden');
+          }
+        }
+        renderDailyBounty();
         renderAutoRunBtn();
         document.getElementById('btn-prev-floor').disabled = game.selectedFloor <= 1;
         document.getElementById('btn-next-floor').disabled = game.selectedFloor >= game.maxFloor;
@@ -2003,6 +2032,8 @@
                 game.inventory.push({ id: game.nextEquipId++, recipeId: rec.id, name: rec.name, slot: rec.slot, icon: rec.icon, rarity: rec.rarity, atk: rec.atk, hp: rec.hp, def: rec.def, equippedBy: null });
               }
             }
+            const dbC = ensureDailyBounty();
+            dbC.crafts = (dbC.crafts || 0) + attempts;
             if (okCount > 0) sfx.upgrade(); else sfx.lose();
             saveGame();
             renderAllUI();
@@ -2162,6 +2193,75 @@
         shake: 0
       };
 
+      const FLOOR_ANOMALIES = [
+        { id: 'blood', name: 'Arena Darah', icon: '🩸', color: '#fb7185', desc: 'ATK semua +25% • DEF -20%', atkMult: 1.25, defMult: 0.8, cdMult: 1, enemyHpMult: 1, allyHpMult: 1, goldMult: 1, dropBonus: 1 },
+        { id: 'frost', name: 'Badai Es', icon: '❄️', color: '#38bdf8', desc: 'Serangan lebih lambat • Skill terasa lebih kuat', atkMult: 1.12, defMult: 1, cdMult: 1.18, enemyHpMult: 1, allyHpMult: 1, goldMult: 1, dropBonus: 1 },
+        { id: 'treasure', name: 'Ruang Harta', icon: '💰', color: '#facc15', desc: 'Gold +25% • HP Musuh +15%', atkMult: 1, defMult: 1, cdMult: 1, enemyHpMult: 1.15, allyHpMult: 1, goldMult: 1.25, dropBonus: 1.5 },
+        { id: 'sanctuary', name: 'Tanah Suci', icon: '🕊️', color: '#4ade80', desc: 'HP Hero +10% • Pemulihan alami +10%', atkMult: 1, defMult: 1.08, cdMult: 1, enemyHpMult: 1, allyHpMult: 1.1, goldMult: 1, dropBonus: 1 },
+        { id: 'fog', name: 'Kabut Gelap', icon: '🌫️', color: '#c084fc', desc: 'DEF semua -15% • Gold +20%', atkMult: 1.08, defMult: 0.85, cdMult: 1, enemyHpMult: 1, allyHpMult: 1, goldMult: 1.2, dropBonus: 1 }
+      ];
+      function getFloorAnomaly(floor) {
+        if (!floor || floor <= 2) return null;
+        const idx = ((floor * 7 + 3) % FLOOR_ANOMALIES.length);
+        return FLOOR_ANOMALIES[idx];
+      }
+      function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      }
+      const BOUNTY_DEFS = [
+        { id: 'wins', label: 'Menang 5 Lantai', target: 5, rewardText: '🪙350 • 💎40', give: () => { game.gold += 350; game.gems += 40; } },
+        { id: 'crafts', label: 'Craft 2 Equipment', target: 2, rewardText: '🪙250 • 🦷×3', give: () => { game.gold += 250; game.materials.fang = (game.materials.fang || 0) + 3; } },
+        { id: 'bosses', label: 'Kalahkan 1 Boss', target: 1, rewardText: '🪙500 • 💎80', give: () => { game.gold += 500; game.gems += 80; } }
+      ];
+      function ensureDailyBounty() {
+        const today = todayKey();
+        if (!game.dailyBounty || game.dailyBounty.date !== today) {
+          game.dailyBounty = { date: today, wins: 0, crafts: 0, bosses: 0, claimed: {} };
+        }
+        if (!game.dailyBounty.claimed) game.dailyBounty.claimed = {};
+        return game.dailyBounty;
+      }
+      function renderDailyBounty() {
+        const box = document.getElementById('daily-bounty-box');
+        if (!box) return;
+        const b = ensureDailyBounty();
+        box.innerHTML = `<div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold text-amber-300">🎯 Misi Harian (Reset Harian)</span>
+          <span class="text-[10px] font-mono-num text-slate-400">${b.date}</span>
+        </div>` + BOUNTY_DEFS.map(def => {
+          const cur = Math.min(def.target, Number(b[def.id] || 0));
+          const done = cur >= def.target;
+          const claimed = Boolean(b.claimed[def.id]);
+          const pct = Math.round((cur / def.target) * 100);
+          const btnHtml = claimed
+            ? `<span class="px-2 py-1 rounded-lg bg-slate-800 text-slate-400 text-[10px] font-bold shrink-0">Selesai</span>`
+            : `<button data-bounty="${def.id}" type="button" ${done ? '' : 'disabled'} class="btn-tap px-2.5 py-1 rounded-lg ${done ? 'bg-emerald-400 hover:bg-emerald-300 text-[#0b101b] cursor-pointer' : 'bg-[#17223a] text-slate-500 cursor-not-allowed'} font-extrabold text-[10px] shrink-0">${done ? 'Klaim' : `${cur}/${def.target}`}</button>`;
+          return `<div class="flex items-center justify-between gap-2 bg-[#131b2e]/90 border border-[#24324f] rounded-lg px-2 py-1.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1 text-[10px]">
+                <span class="font-bold text-slate-200 truncate">${def.label}</span>
+                <span class="font-mono-num text-amber-200 shrink-0">${def.rewardText}</span>
+              </div>
+              <div class="mt-1 h-1 rounded-full bg-[#0b101b] overflow-hidden"><div class="h-full bg-amber-400" style="width:${pct}%"></div></div>
+            </div>
+            ${btnHtml}
+          </div>`;
+        }).join('');
+        box.querySelectorAll('button[data-bounty]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const def = BOUNTY_DEFS.find(x => x.id === btn.dataset.bounty);
+            const st = ensureDailyBounty();
+            if (!def || st.claimed[def.id] || Number(st[def.id] || 0) < def.target) return;
+            st.claimed[def.id] = true;
+            def.give();
+            sfx.win();
+            saveGame();
+            renderAllUI();
+            showToast(`Misi selesai: ${def.label}! (${def.rewardText})`);
+          });
+        });
+      }
       function getMobFloorMult(floor) {
         if (floor < 50) return 1;
         return 2 + Math.floor((floor - 50) / 10);
@@ -2180,9 +2280,10 @@
           const bossUnit = isBoss && i === 0;
           const scale = 1 + (floor - 1) * 0.28 + (wave - 1) * 0.14;
           const unitMult = bossUnit ? getBossFloorMult(floor) : getMobFloorMult(floor);
-          const maxHp = Math.round((bossUnit ? 260 : 78) * scale * unitMult);
-          const atk = Math.round((bossUnit ? 28 : 13) * scale * unitMult);
-          const def = Math.round((bossUnit ? 9 : 3) * scale);
+          const an = getFloorAnomaly(floor);
+          const maxHp = Math.round((bossUnit ? 260 : 78) * scale * unitMult * (an ? an.enemyHpMult : 1));
+          const atk = Math.round((bossUnit ? 28 : 13) * scale * unitMult * (an ? an.atkMult : 1));
+          const def = Math.round((bossUnit ? 9 : 3) * scale * (an ? an.defMult : 1));
           battle.enemies.push({
             id: `e_${wave}_${i}`,
             name: bossUnit ? `BOSS ${theme.mob}` : `${theme.mob} ${i + 1}`,
@@ -2194,7 +2295,7 @@
             atk,
             def,
             range: bossUnit ? 68 : 48,
-            cd: bossUnit ? 1.15 : 1.25,
+            cd: (bossUnit ? 1.15 : 1.25) * (an ? an.cdMult : 1),
             timer: 0.4 + Math.random() * 0.5,
             hitFlash: 0,
             bob: Math.random() * 6,
@@ -2346,8 +2447,10 @@
         battle.fx = [];
         battle.flash = null;
 
+        const battleAn = getFloorAnomaly(battle.floor);
         battle.allies = partyHeroes.filter(h => h.hp > 0).map((h, i) => {
           const c = CLASSES[h.classId];
+          const aHpMult = battleAn ? battleAn.allyHpMult : 1;
           return {
             ref: h,
             name: h.name,
@@ -2356,12 +2459,12 @@
             stars: h.stars,
             x: 195 - i * 44,
             y: 234 + (i % 2) * 42,
-            hp: h.hp,
-            maxHp: h.maxHp,
-            atk: h.atk,
-            def: h.def,
+            hp: Math.round(h.hp * aHpMult),
+            maxHp: Math.round(h.maxHp * aHpMult),
+            atk: Math.round(h.atk * (battleAn ? battleAn.atkMult : 1)),
+            def: Math.round(h.def * (battleAn ? battleAn.defMult : 1)),
             range: c.range,
-            cd: c.cd,
+            cd: c.cd * (battleAn ? battleAn.cdMult : 1),
             timer: 0.25 + i * 0.12,
             hitFlash: 0,
             bob: i * 1.3,
@@ -2393,13 +2496,16 @@
           const isFirstClear = battle.floor >= (game.maxFloor || 1);
           const floorGap = Math.max(0, (game.maxFloor || 1) - battle.floor);
           const effFloor = battle.floor >= 50 ? 50 : battle.floor;
-          const econScarcity = progressFloor >= 80 ? 0.05 : (progressFloor >= 70 ? 0.1 : (progressFloor >= 60 ? 0.15 : (progressFloor >= 50 ? 0.2 : 1)));
-          const lowFloorGoldMult = floorGap >= 5 ? 0.25 : 1;
-          const repeatGoldMult = isFirstClear ? 1 : 0.5;
-          const rewardGold = Math.max(10, Math.round((20 + effFloor * 12) * bonusMult * econScarcity * repeatGoldMult * lowFloorGoldMult));
+          const winAn = getFloorAnomaly(battle.floor);
+          const econScarcity = progressFloor >= 80 ? 0.15 : (progressFloor >= 70 ? 0.25 : (progressFloor >= 60 ? 0.35 : (progressFloor >= 50 ? 0.45 : 1)));
+          const repeatGoldMult = isFirstClear ? (battle.floor % 5 === 0 ? 1.5 : 1.4) : (floorGap >= 5 ? 0.5 : 0.75);
+          const repeatGemMult = isFirstClear ? (battle.floor % 5 === 0 ? 1.5 : 1.4) : (floorGap >= 5 ? 0.35 : 0.5);
+          const rewardGold = Math.max(25, Math.round((20 + effFloor * 12) * bonusMult * econScarcity * repeatGoldMult * (winAn ? winAn.goldMult : 1)));
           const rawGems = (battle.floor % 5 === 0 ? 50 : 15) + altarLv * 2;
-          const firstClearGems = Math.max(1, Math.round(rawGems * econScarcity));
-          const rewardGems = isFirstClear ? firstClearGems : Math.max(1, Math.round(firstClearGems * 0.25));
+          const rewardGems = Math.max(2, Math.round(rawGems * econScarcity * repeatGemMult));
+          const db = ensureDailyBounty();
+          db.wins = (db.wins || 0) + 1;
+          if (battle.floor % 5 === 0) db.bosses = (db.bosses || 0) + 1;
           const rewardExp = 45 + battle.floor * 22;
           game.gold += rewardGold;
           game.gems += rewardGems;
@@ -2434,7 +2540,7 @@
           descEl.dataset.resultMsg = '1';
           document.getElementById('battle-status-badge').textContent = isEn ? 'Victory!' : 'Menang!';
           descEl.innerHTML =
-            `<span class="text-emerald-300 font-bold">Lantai ${battle.floor} Berhasil!</span><br/>Hadiah: 🪙${rewardGold} • 💎${rewardGems} • +${rewardExp} EXP${progressFloor >= 50 ? ' <span class="text-rose-300 font-bold text-[10px]">(Ekonomi Ketat)</span>' : ''}${!isFirstClear ? ' <span class="text-amber-300 font-bold text-[10px]">(Ulang: Gold -50%, Gems -75%)</span>' : ''}${floorGap >= 5 ? ' <span class="text-orange-300 font-bold text-[10px]">(Lantai Rendah: Gold -75%)</span>' : ''}<div class="mt-1.5 flex flex-wrap justify-center gap-1">${dropTextHtml}</div>${slotNote}${bossCdNote}`;
+            `<span class="text-emerald-300 font-bold">Lantai ${battle.floor} Berhasil!</span><br/>Hadiah: 🪙${rewardGold} • 💎${rewardGems} • +${rewardExp} EXP${progressFloor >= 50 ? ' <span class="text-rose-300 font-bold text-[10px]">(Ekonomi Ketat)</span>' : ''}${!isFirstClear ? ' <span class="text-amber-300 font-bold text-[10px]">(Ulang: Gold -25%, Gems -50%)</span>' : ''}${floorGap >= 5 ? ' <span class="text-orange-300 font-bold text-[10px]">(Lantai Rendah: Gold -50%)</span>' : ''}<div class="mt-1.5 flex flex-wrap justify-center gap-1">${dropTextHtml}</div>${slotNote}${bossCdNote}`;
           showToast(`${isEn ? `Floor ${battle.floor} Clear!` : `Lantai ${battle.floor} Selesai!`} 🪙${rewardGold} 💎${rewardGems} | ${dropToast}${newMaxRoster > prevMaxRoster ? ` | 👥 Slot +${newMaxRoster - prevMaxRoster}` : ''}`);
         } else {
           sfx.lose();
@@ -3326,6 +3432,31 @@
         lastTs = performance.now();
         requestAnimationFrame(loop);
       });
+
+      // Auto-update notification checker (silent if offline / version.json missing)
+      const APP_VERSION = '1.3.0';
+      function checkAppUpdate() {
+        if (!/^https?:$/i.test(location.protocol)) return;
+        fetch('https://balun19.github.io/menara-gacha/version.json?_=' + Date.now(), { cache: 'no-store' })
+          .then(r => (r.ok ? r.json() : null))
+          .then(data => {
+            if (!data || !data.version || String(data.version) === APP_VERSION) return;
+            const m = document.getElementById('update-modal');
+            const vEl = document.getElementById('update-modal-ver');
+            const nEl = document.getElementById('update-modal-notes');
+            if (!m || !vEl || !nEl) return;
+            vEl.textContent = `Versi ${APP_VERSION} → ${data.version}`;
+            nEl.textContent = data.notes || 'Perbaikan dan peningkatan terbaru telah tersedia.';
+            m.classList.remove('hidden');
+            const laterBtn = document.getElementById('btn-update-later');
+            const reloadBtn = document.getElementById('btn-update-reload');
+            if (laterBtn) laterBtn.onclick = () => m.classList.add('hidden');
+            if (reloadBtn) reloadBtn.onclick = () => location.reload();
+          })
+          .catch(() => {});
+      }
+      setTimeout(checkAppUpdate, 2500);
+
     })();
   </script>
 </body>
