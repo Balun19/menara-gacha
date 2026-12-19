@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -97,12 +97,15 @@
         <div class="flex items-center gap-1 bg-[#0b101b] border border-[#2a3859] rounded-lg px-2 py-1">
           <span>👥</span><span id="hdr-roster" class="font-mono-num font-bold text-white">1/20</span>
         </div>
-        <div class="flex rounded-lg overflow-hidden border border-[#3a4f7a] bg-[#0b101b]" role="tablist" aria-label="Language">
-          <button id="lang-id" type="button" class="btn-tap px-2 py-1 text-[10px] font-bold text-slate-300 hover:text-white cursor-pointer">ID</button>
-          <button id="lang-en" type="button" class="btn-tap px-2 py-1 text-[10px] font-extrabold bg-amber-400 text-[#0b101b] cursor-pointer">EN</button>
-        </div>
+
+        <button id="cmd-guide" type="button" class="btn-tap bg-[#1f2c47] hover:bg-[#2a3b5e] border border-cyan-400/50 rounded-lg px-2 py-1 text-xs font-bold cursor-pointer" title="Panduan">
+          📖
+        </button>
         <button id="btn-mute" type="button" class="btn-tap bg-[#1f2c47] hover:bg-[#2a3b5e] border border-[#3a4f7a] rounded-lg px-2 py-1 text-xs font-bold cursor-pointer" title="Suara">
           🔊
+        </button>
+        <button id="cmd-leaderboard" type="button" class="btn-tap bg-[#1f2c47] hover:bg-[#2a3b5e] border border-amber-400/60 rounded-lg px-2 py-1 text-xs font-bold cursor-pointer" title="Leaderboard">
+          🏆
         </button>
       </div>
     </header>
@@ -182,6 +185,9 @@
             </button>
           </div>
           <div class="flex items-center gap-1.5">
+            <button id="cmd-autorun" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-bold cursor-pointer">
+              🔁 Auto Run: OFF
+            </button>
             <button id="cmd-speed" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-mono-num font-bold cursor-pointer">
               1x
             </button>
@@ -278,7 +284,7 @@
 
     <!-- TAB 4: TAS (INVENTORY & CRAFTING) -->
     <section id="view-inv" class="hidden flex flex-col gap-2.5">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+      <div class="grid grid-cols-1 gap-2.5">
         <!-- Materials & Crafting -->
         <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-col gap-3">
           <div>
@@ -295,19 +301,19 @@
               </div>
             </div>
             <p class="text-[10px] text-slate-400">Mulai tier <strong class="text-purple-300">Epic</strong> hingga <strong class="text-cyan-300">Divine</strong>, craft memiliki peluang gagal (bahan hangus).</p>
-            <div id="recipes-list" class="flex flex-col gap-2 max-h-[270px] overflow-y-auto pr-1"></div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Jumlah Craft</span>
+            <div id="craft-qty-bar" class="flex gap-1">
+              <button data-cqty="1" type="button" class="cqty-btn btn-tap px-2 py-0.5 rounded bg-amber-400 text-[#0b101b] text-[10px] font-extrabold cursor-pointer">1x</button>
+              <button data-cqty="5" type="button" class="cqty-btn btn-tap px-2 py-0.5 rounded bg-[#0b101b] border border-[#334155] text-slate-300 text-[10px] font-bold cursor-pointer">5x</button>
+              <button data-cqty="10" type="button" class="cqty-btn btn-tap px-2 py-0.5 rounded bg-[#0b101b] border border-[#334155] text-slate-300 text-[10px] font-bold cursor-pointer">10x</button>
+              <button data-cqty="MAX" type="button" class="cqty-btn btn-tap px-2 py-0.5 rounded bg-[#0b101b] border border-[#334155] text-slate-300 text-[10px] font-bold cursor-pointer">MAX</button>
+            </div>
+          </div>
+          <div id="recipes-list" class="flex flex-col gap-2 max-h-[270px] overflow-y-auto pr-1"></div>
           </div>
         </div>
 
-        <!-- Inventory List -->
-        <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-3.5 sm:p-4 shadow-xl flex flex-col gap-2.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-extrabold text-white">Inventory Equipment</h2>
-            <span id="inv-count" class="text-xs font-mono-num text-cyan-300 font-bold">0 Item</span>
-          </div>
-          <p class="text-[11px] text-slate-400">Pasang equipment lewat tab <strong class="text-amber-300">Hero</strong> atau bongkar menjadi bahan kembali.</p>
-          <div id="inventory-list" class="flex flex-col gap-1.5 max-h-[340px] overflow-y-auto pr-1"></div>
-        </div>
       </div>
     </section>
 
@@ -444,6 +450,63 @@
     </section>
   </div>
 
+  <!-- Modal Panduan Mekanik Game -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-md max-h-[82vh] bg-[#131b2e] border border-[#2f4268] rounded-2xl shadow-2xl flex flex-col overflow-hidden pop-in">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#24324f] bg-[#0b101b]">
+        <h3 class="text-sm font-extrabold text-amber-300">📖 Panduan Menara Gacha</h3>
+        <button id="btn-close-guide" type="button" class="btn-tap px-2.5 py-1 rounded-lg bg-[#1f2c47] hover:bg-[#2a3b5e] border border-[#3a4f7a] text-xs font-bold text-slate-200 cursor-pointer">Tutup</button>
+      </div>
+      <div class="p-3.5 overflow-y-auto flex flex-col gap-2.5 text-xs text-slate-200 leading-relaxed">
+        <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2.5">
+          <div class="font-extrabold text-amber-300 mb-1">⚔️ Serang vs 🛡️ Bertahan</div>
+          <p class="text-[11px] text-slate-300"><strong>Serang</strong> memberi damage hero <strong>+10%</strong> dengan kecepatan normal. <strong>Bertahan</strong> mengurangi damage yang diterima dari musuh &amp; boss sebesar <strong>35%</strong>, tetapi damage hero turun <strong>15%</strong> dan gerak melambat.</p>
+        </div>
+        <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2.5">
+          <div class="font-extrabold text-emerald-300 mb-1">🔁 Auto Run &amp; Auto Heal</div>
+          <p class="text-[11px] text-slate-300">Mengulang otomatis <strong>lantai yang sedang dipilih</strong> tiap selesai bertarung. Sebelum putaran dimulai, tim otomatis dipulihkan (<strong>Auto Heal</strong>) memakai Gold. Jika Gold tidak cukup, tim kalah, atau lantai boss masuk cooldown, Auto Run berhenti otomatis.</p>
+        </div>
+        <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2.5">
+          <div class="font-extrabold text-rose-300 mb-1">💀 Permadeath (Hardcore)</div>
+          <p class="text-[11px] text-slate-300">Hero yang gugur saat bertarung <strong>terhapus permanen</strong> (tercatat di <em>Aula Kenangan</em>) dan <strong>senjata serta armor yang dipakai ikut hancur permanen</strong>. Selalu cek HP sebelum masuk lantai.</p>
+        </div>
+        <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2.5">
+          <div class="font-extrabold text-purple-300 mb-1">✨ Gacha &amp; Skill Unik Hero (★1–★7)</div>
+          <p class="text-[11px] text-slate-300">Pity <strong>50 pull</strong> menjamin minimal ★4+. Hero ★1–★3 belum punya skill. Semakin tinggi bintang, semakin banyak skill (aktif bergantian tiap serangan ke-4): <strong>★4 = 1</strong>, <strong>★5 = 2</strong>, <strong>★6 = 3</strong>, <strong>★7 = 4</strong> (termasuk jurus pamungkas 👑).</p>
+        </div>
+        <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2.5">
+          <div class="font-extrabold text-orange-300 mb-1">⚒️ Crafting &amp; Drop Material</div>
+          <p class="text-[11px] text-slate-300">Equipment hanya didapat dari <strong>Crafting</strong> (peluang sukses Epic <strong>45%</strong>, Legend <strong>25%</strong>, Mythic <strong>10%</strong>, Divine <strong>2%</strong> — gagal tetap menghabiskan bahan). Material <em>Legend</em> ke atas (<strong>0.01%</strong>, <strong>0.002%</strong>, <strong>0.0005%</strong>) hanya drop dari <strong>Boss</strong>.</p>
+        </div>
+        <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2.5">
+          <div class="font-extrabold text-cyan-300 mb-1">🛒 Toko &amp; Google Cloud Save</div>
+          <p class="text-[11px] text-slate-300">Klaim <strong>100 Gems gratis tiap 5 menit</strong> (tidak menumpuk). <em>Supply Shop</em> hanya menjual 2 material dasar dan restock tiap <strong>1 jam</strong>. Masuk dengan akun Google di tab <strong>Base</strong> agar progres tersimpan otomatis di cloud.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cepat Pasang / Lepas Equipment Hero -->
+  <div id="hero-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div id="hero-modal-body" class="w-full max-w-sm max-h-[86vh] overflow-y-auto bg-[#131b2e] border border-[#2f4268] rounded-2xl shadow-2xl p-4 flex flex-col gap-2.5 pop-in"></div>
+  </div>
+
+  <!-- Modal Leaderboard Global (hanya untuk pemain login) -->
+  <div id="leaderboard-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-sm max-h-[82vh] bg-[#131b2e] border border-[#2f4268] rounded-2xl shadow-2xl flex flex-col overflow-hidden pop-in">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#24324f] bg-[#0b101b]">
+        <h3 class="text-sm font-extrabold text-amber-300">🏆 Leaderboard Menara</h3>
+        <div class="flex gap-1.5">
+          <button id="btn-refresh-lb" type="button" class="btn-tap px-2 py-1 rounded-lg bg-[#1f2c47] hover:bg-[#2a3b5e] border border-[#3a4f7a] text-[11px] font-bold text-cyan-200 cursor-pointer">↻</button>
+          <button id="btn-close-lb" type="button" class="btn-tap px-2.5 py-1 rounded-lg bg-[#1f2c47] hover:bg-[#2a3b5e] border border-[#3a4f7a] text-xs font-bold text-slate-200 cursor-pointer">Tutup</button>
+        </div>
+      </div>
+      <div id="leaderboard-list" class="p-3 overflow-y-auto flex flex-col gap-1.5 text-xs text-slate-200">
+        <div class="text-center text-slate-400 py-6">Memuat peringkat...</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast-msg hidden px-4 py-2 rounded-xl bg-[#0b101b]/95 border border-amber-400/70 text-amber-200 text-xs font-bold shadow-2xl"></div>
 
@@ -464,6 +527,7 @@
         appId: '1:522196306864:web:8c9b9a254dad6bb60c2475'
       };
       const CLOUD_COLLECTION = 'menara_gacha_saves';
+      const LEADERBOARD_COLLECTION = 'menara_gacha_leaderboard';
       const cloudState = {
         configured: Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId),
         sdkReady: false,
@@ -527,7 +591,7 @@
       const I18N = {
         id: {
           bestFloor: 'Lantai Tertinggi',
-          tabTower: '🗼 Menara', tabSummon: '✨ Summon', tabHero: '⚔️ Hero', tabInv: '🎒 Tas', tabShop: '🛒 Shop', tabBase: '🏰 Markas',
+          tabTower: '🗼 Menara', tabSummon: '✨ Summon', tabHero: '⚔️ Hero', tabInv: '⚒️ Buat', tabShop: '🛒 Shop', tabBase: '🏰 Markas',
           attack: '⚔️ Serang', defend: '🛡️ Bertahan', partyTitle: 'Tim Aktif', healBtn: 'Pulihkan Tim',
           emptySlot: 'Slot Kosong', ready: 'Siap', fighting: 'Bertarung',
           enterFloor: (n) => `MASUKI LANTAI ${n}`,
@@ -622,7 +686,7 @@
           }
         }
       };
-      function T() { return I18N[(game && game.lang === 'id') ? 'id' : 'en']; }
+      function T() { return I18N.id; }
       function classNameOf(id) { return T().classes[id] || (CLASSES[id] && CLASSES[id].name) || id; }
 
       // Data Tables
@@ -633,10 +697,47 @@
         healer: { id: 'healer', name: 'Tabib', icon: '✚', color: '#2dd4bf', hp: 92, atk: 14, def: 5, range: 160, cd: 1.35, skill: 'Cahaya Pulih', skillEn: 'Healing Light' },
         assassin: { id: 'assassin', name: 'Pembunuh', icon: '🗡️', color: '#fb7185', hp: 84, atk: 28, def: 3, range: 56, cd: 0.72, skill: 'Tusuk Bayangan', skillEn: 'Shadow Strike' }
       };
+      const HERO_SKILL_POOLS = {
+        knight: [
+          { id: 'steel_slash', name: 'Tebasan Baja', fx: 'slash', color: '#60a5fa', kind: 'single', mult: 2.1 },
+          { id: 'holy_guard', name: 'Perisai Suci', fx: 'ring', color: '#38bdf8', kind: 'heal_team', mult: 0.9 },
+          { id: 'spear_wave', name: 'Gelombang Tombak', fx: 'beam', color: '#93c5fd', kind: 'aoe', mult: 1.5 },
+          { id: 'star_blade', name: 'Pedang Bintang', fx: 'rain', color: '#facc15', kind: 'aoe', mult: 2.35, ult: true }
+        ],
+        archer: [
+          { id: 'arrow_rain', name: 'Hujan Panah', fx: 'rain', color: '#4ade80', kind: 'multi2', mult: 1.55 },
+          { id: 'pierce_shot', name: 'Tembakan Tembus', fx: 'beam', color: '#86efac', kind: 'pierce', mult: 2.3 },
+          { id: 'poison_volley', name: 'Panah Racun', fx: 'slash', color: '#a3e635', kind: 'aoe', mult: 1.25 },
+          { id: 'sky_storm', name: 'Badai Panah Langit', fx: 'rain', color: '#facc15', kind: 'aoe', mult: 2.15, ult: true }
+        ],
+        mage: [
+          { id: 'fireball', name: 'Bola Api', fx: 'beam', color: '#fb923c', kind: 'aoe', mult: 1.55 },
+          { id: 'lightning', name: 'Petir Langit', fx: 'rain', color: '#c084fc', kind: 'single', mult: 2.55 },
+          { id: 'ice_nova', name: 'Nova Es', fx: 'ring', color: '#38bdf8', kind: 'aoe', mult: 1.7 },
+          { id: 'astral_meteor', name: 'Meteor Astral', fx: 'rain', color: '#facc15', kind: 'aoe', mult: 2.5, ult: true }
+        ],
+        healer: [
+          { id: 'heal_light', name: 'Cahaya Pulih', fx: 'ring', color: '#4ade80', kind: 'heal_team', mult: 1.75 },
+          { id: 'light_lance', name: 'Tombak Cahaya', fx: 'beam', color: '#2dd4bf', kind: 'smite_heal', mult: 1.8 },
+          { id: 'blessing_aura', name: 'Aura Berkah', fx: 'ring', color: '#67e8f9', kind: 'heal_team', mult: 2.15 },
+          { id: 'divine_revive', name: 'Kebangkitan Ilahi', fx: 'ring', color: '#facc15', kind: 'ult_healer', mult: 3.0, ult: true }
+        ],
+        assassin: [
+          { id: 'shadow_strike', name: 'Tusuk Bayangan', fx: 'slash', color: '#fb7185', kind: 'single', mult: 2.1 },
+          { id: 'twin_slash', name: 'Tebasan Ganda', fx: 'slash', color: '#f43f5e', kind: 'double', mult: 1.45 },
+          { id: 'flash_step', name: 'Langkah Kilat', fx: 'beam', color: '#c084fc', kind: 'exec', mult: 2.65 },
+          { id: 'eclipse_exec', name: 'Eksekusi Gerhana', fx: 'rain', color: '#facc15', kind: 'aoe', mult: 2.2, ult: true }
+        ]
+      };
+      function getHeroSkills(classId, stars) {
+        if (!stars || stars < 4) return [];
+        const pool = HERO_SKILL_POOLS[classId] || [];
+        const count = Math.min(4, Math.max(1, stars - 3)); // ★4=1, ★5=2, ★6=3, ★7=4
+        return pool.slice(0, count);
+      }
       function heroSkillName(id) {
         const c = CLASSES[id];
-        if (!c) return '';
-        return (game && game.lang === 'id') ? c.skill : c.skillEn;
+        return c ? c.skill : '';
       }
       const CLASS_KEYS = Object.keys(CLASSES);
 
@@ -763,7 +864,8 @@
         const starter = createHero(1);
         starter.hp = starter.maxHp;
         return {
-          lang: 'en',
+          lang: 'id',
+          bossCooldowns: {},
           profileName: 'MENARA GACHA',
           profileColor: '#fcd34d',
           freeGemNextAt: 0,
@@ -851,6 +953,8 @@
         game.upgrades = Object.assign({ forge: 0, clinic: 0, altar: 0 }, parsed.upgrades || {});
         game.materials = Object.assign({ fang: 0, bone: 0, ice: 0, iron: 0, scale: 0, astral: 0, divine: 0 }, parsed.materials || {});
         game.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
+        game.bossCooldowns = (parsed.bossCooldowns && typeof parsed.bossCooldowns === 'object') ? parsed.bossCooldowns : {};
+        game.lang = 'id';
         game.heroes.forEach(h => {
           if (!h.equip) h.equip = { weapon: null, armor: null };
           recalcHeroStats(h, false);
@@ -1035,8 +1139,15 @@
             state: JSON.stringify(game),
             updatedAt: now,
             profileName: game.profileName || '',
-            floor: game.highestFloor || game.floor || 1
+            floor: game.maxFloor || 1
           });
+          // Public summary doc for global leaderboard (no email or private save data)
+          cloudState.db.collection(LEADERBOARD_COLLECTION).doc(cloudState.user.uid).set({
+            name: (game.profileName || 'MENARA GACHA').slice(0, 22),
+            color: game.profileColor || '#fcd34d',
+            floor: Number(game.maxFloor || 1),
+            updatedAt: now
+          }).catch(() => {});
           cloudState.lastSyncAt = now;
           cloudState.syncing = false;
           renderCloudUI();
@@ -1194,6 +1305,8 @@
 
       // Hero Inspector & Synthesis
       let selectedHeroId = null;
+      let synthSelected = new Set();
+      let craftQty = 1;
 
       function getPartyHealCost() {
         const missing = game.party
@@ -1203,6 +1316,205 @@
         if (missing === 0) return 0;
         const discount = Math.max(0.4, 1 - game.upgrades.clinic * 0.12);
         return Math.max(10, Math.round(missing * 0.18 * discount));
+      }
+
+      function applyHeroEquip(hero, slot, itemIdStr) {
+        if (battle.active) { showToast('Selesaikan pertarungan dulu!'); return false; }
+        if (!hero.equip) hero.equip = { weapon: null, armor: null };
+        const prevId = hero.equip[slot];
+        if (prevId) {
+          const prevIt = game.inventory.find(x => String(x.id) === String(prevId));
+          if (prevIt) prevIt.equippedBy = null;
+          hero.equip[slot] = null;
+        }
+        if (itemIdStr) {
+          const newIt = game.inventory.find(x => String(x.id) === String(itemIdStr));
+          if (newIt && !newIt.equippedBy) {
+            newIt.equippedBy = hero.id;
+            hero.equip[slot] = newIt.id;
+          }
+        }
+        recalcHeroStats(hero, true);
+        sfx.upgrade();
+        saveGame();
+        renderAllUI();
+        return true;
+      }
+
+      function closeHeroModal() {
+        const m = document.getElementById('hero-modal');
+        if (m) m.classList.add('hidden');
+      }
+
+      function openHeroModal(heroId) {
+        const h = game.heroes.find(x => x.id === heroId);
+        if (!h) return;
+        selectedHeroId = h.id;
+        const c = CLASSES[h.classId];
+        const inParty = game.party.includes(h.id);
+        const modal = document.getElementById('hero-modal');
+        const body = document.getElementById('hero-modal-body');
+        if (!modal || !body) return;
+
+        const sks = getHeroSkills(h.classId, h.stars);
+        const skillHtml = sks.length
+          ? sks.map(s => `<span class="inline-block px-1.5 py-0.5 rounded bg-[#0b101b] border ${s.ult ? 'border-amber-400/70 text-amber-300' : 'border-purple-400/40 text-purple-200'} text-[10px] font-bold">${s.ult ? '👑 ' : ''}${s.name}</span>`).join(' ')
+          : `<span class="text-slate-400 text-[10px]">Terkunci (Min. ★4)</span>`;
+
+        const slotHtml = ['weapon', 'armor'].map(slot => {
+          const curId = h.equip?.[slot] || '';
+          const options = game.inventory.filter(it => it.slot === slot && (!it.equippedBy || it.equippedBy === h.id));
+          const label = slot === 'weapon' ? '⚔️ Senjata' : '🛡️ Armor';
+          return `<div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between text-[11px] text-slate-300 font-bold">
+              <span>${label}</span>
+              ${curId ? `<button data-munequip="${slot}" type="button" class="btn-tap px-1.5 py-0.5 rounded bg-rose-950/70 border border-rose-500/40 text-rose-300 text-[10px] font-bold cursor-pointer">Lepas</button>` : ''}
+            </div>
+            <select data-meq-slot="${slot}" class="w-full px-2 py-1.5 rounded-lg bg-[#0b101b] border border-[#334155] text-xs text-white cursor-pointer">
+              <option value="">— Kosong —</option>
+              ${options.map(it => {
+                const st = [it.atk ? `ATK+${it.atk}` : '', it.hp ? `HP+${it.hp}` : '', it.def ? `DEF+${it.def}` : ''].filter(Boolean).join(' ');
+                return `<option value="${it.id}" ${String(curId) === String(it.id) ? 'selected' : ''}>${it.icon} ${it.name}${st ? ` (${st})` : ''}</option>`;
+              }).join('')}
+            </select>
+          </div>`;
+        }).join('');
+
+        body.innerHTML = `
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#24324f]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-11 h-11 rounded-xl border-2 rarity-${h.stars} flex items-center justify-center text-2xl shrink-0" style="background:${h.color || c.color}33">${c.icon}</div>
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold text-r${h.stars}">${'★'.repeat(h.stars)}</div>
+                <div class="text-sm font-extrabold text-white truncate">${h.name}</div>
+                <div class="text-[10px] text-slate-400">${classNameOf(h.classId)} • Lv.${h.level}</div>
+              </div>
+            </div>
+            <button id="hm-close" type="button" class="btn-tap px-2.5 py-1 rounded-lg bg-[#1f2c47] hover:bg-[#2a3b5e] border border-[#3a4f7a] text-xs font-bold text-slate-200 cursor-pointer">Tutup</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-center font-mono-num text-[11px]">
+            <div class="bg-[#0b101b] border border-[#24324f] rounded-lg py-1.5"><div class="text-[9px] text-slate-400">HP</div><div class="font-bold text-emerald-300">${h.hp}/${h.maxHp}</div></div>
+            <div class="bg-[#0b101b] border border-[#24324f] rounded-lg py-1.5"><div class="text-[9px] text-slate-400">ATK</div><div class="font-bold text-amber-300">${h.atk}</div></div>
+            <div class="bg-[#0b101b] border border-[#24324f] rounded-lg py-1.5"><div class="text-[9px] text-slate-400">DEF</div><div class="font-bold text-sky-300">${h.def}</div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-[10px] text-slate-400 font-mono-num mb-0.5">
+              <span>EXP</span><span>${h.exp}/${h.maxExp}</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-400" style="width:${Math.min(100, (h.exp / h.maxExp) * 100)}%"></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1">${skillHtml}</div>
+          <div class="bg-[#0b101b]/60 border border-[#24324f] rounded-xl p-2.5 flex flex-col gap-2">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Pasang / Lepas Equipment</div>
+            ${slotHtml}
+          </div>
+          <div class="flex gap-1.5">
+            <button id="hm-toggle-party" type="button" class="btn-tap flex-1 py-2 rounded-xl font-extrabold text-xs cursor-pointer ${inParty ? 'bg-rose-950/70 border border-rose-500/50 text-rose-200' : 'bg-emerald-500 text-[#0b101b]'}">
+              ${inParty ? 'Keluarkan dari Tim' : 'Masukkan ke Tim'}
+            </button>
+            <button id="hm-dismiss" type="button" class="btn-tap px-3 py-2 rounded-xl bg-[#0b101b] hover:bg-rose-950/60 border border-[#334155] text-rose-300 text-xs font-bold cursor-pointer" title="Lepas / Hapus Hero">🗑️</button>
+          </div>
+          <div class="bg-[#0b101b]/60 border border-[#24324f] rounded-xl p-2.5 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">Inventory (Hasil Craft)</span>
+              <span class="text-[10px] font-mono-num text-cyan-300 font-bold">${game.inventory.filter(it => !it.equippedBy).length} Item</span>
+            </div>
+            <div class="flex flex-col gap-1 max-h-[155px] overflow-y-auto pr-0.5">
+              ${(() => {
+                const unused = game.inventory.filter(it => !it.equippedBy);
+                if (!unused.length) return `<div class="text-[11px] text-slate-500 text-center py-4">Tidak ada equipment tersedia. Buat dulu di tab <strong>Buat</strong>!</div>`;
+                return unused.map(it => {
+                  const statStr = [it.atk ? `ATK+${it.atk}` : '', it.hp ? `HP+${it.hp}` : '', it.def ? `DEF+${it.def}` : ''].filter(Boolean).join(' • ');
+                  const tierName = (ITEM_TIERS[it.rarity] || ITEM_TIERS[1]).name;
+                  return `<div class="flex items-center justify-between gap-1.5 bg-[#131b2e] border rarity-${it.rarity} rounded-lg px-2 py-1.5">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="text-base shrink-0">${it.icon}</span>
+                      <div class="min-w-0">
+                        <div class="text-[11px] font-bold text-r${it.rarity} truncate">${it.name} <span class="text-[9px] uppercase opacity-80">${tierName}</span></div>
+                        <div class="text-[9px] text-slate-400 font-mono-num">${it.slot === 'weapon' ? 'Senjata' : 'Armor'} • ${statStr}</div>
+                      </div>
+                    </div>
+                    <div class="flex gap-1 shrink-0">
+                      <button data-hm-equip="${it.id}" data-hm-slot="${it.slot}" type="button" class="btn-tap px-2 py-0.5 rounded bg-emerald-500 hover:bg-emerald-400 text-[#0b101b] text-[10px] font-extrabold cursor-pointer">Pasang</button>
+                      <button data-hm-salvage="${it.id}" type="button" class="btn-tap px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-950/70 border border-slate-600 text-rose-300 text-[10px] font-bold cursor-pointer" title="Bongkar">♻</button>
+                    </div>
+                  </div>`;
+                }).join('');
+              })()}
+            </div>
+          </div>
+        `;
+
+        modal.classList.remove('hidden');
+        document.getElementById('hm-close').addEventListener('click', closeHeroModal);
+        body.querySelectorAll('button[data-hm-equip]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (applyHeroEquip(h, btn.dataset.hmSlot, btn.dataset.hmEquip)) openHeroModal(h.id);
+          });
+        });
+        body.querySelectorAll('button[data-hm-salvage]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.dataset.hmSalvage);
+            const idx = game.inventory.findIndex(x => x.id === id && !x.equippedBy);
+            if (idx === -1) return;
+            const it = game.inventory[idx];
+            const rec = RECIPES.find(r => r.id === it.recipeId);
+            if (rec) {
+              const firstKey = Object.keys(rec.cost)[0];
+              if (firstKey) game.materials[firstKey] = (game.materials[firstKey] || 0) + 1;
+            }
+            game.inventory.splice(idx, 1);
+            sfx.hit();
+            saveGame();
+            renderAllUI();
+            openHeroModal(h.id);
+            showToast(`${it.name} dibongkar menjadi +1 bahan!`);
+          });
+        });
+        document.getElementById('hm-dismiss').addEventListener('click', () => {
+          if (battle.active) { showToast('Selesaikan pertarungan dulu!'); return; }
+          if (game.heroes.length <= 1) { showToast('Minimal harus ada 1 hero tersisa!'); return; }
+          ['weapon', 'armor'].forEach(slot => {
+            const eqId = h.equip && h.equip[slot];
+            if (eqId) {
+              const it = game.inventory.find(x => String(x.id) === String(eqId));
+              if (it) it.equippedBy = null;
+            }
+          });
+          game.party = game.party.filter(id => id !== h.id);
+          const idx = game.heroes.findIndex(x => x.id === h.id);
+          if (idx !== -1) game.heroes.splice(idx, 1);
+          selectedHeroId = game.heroes[0]?.id || null;
+          closeHeroModal();
+          saveGame();
+          renderAllUI();
+          showToast(`${h.name} telah dihapus.`);
+        });
+        body.querySelectorAll('select[data-meq-slot]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            if (applyHeroEquip(h, sel.dataset.meqSlot, sel.value)) openHeroModal(h.id);
+            else sel.value = h.equip?.[sel.dataset.meqSlot] || '';
+          });
+        });
+        body.querySelectorAll('button[data-munequip]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (applyHeroEquip(h, btn.dataset.munequip, '')) openHeroModal(h.id);
+          });
+        });
+        document.getElementById('hm-toggle-party').addEventListener('click', () => {
+          if (battle.active) { showToast('Tidak bisa ubah tim saat bertarung!'); return; }
+          if (inParty) {
+            game.party = game.party.filter(id => id !== h.id);
+          } else {
+            if (game.party.length >= 4) { showToast('Tim sudah penuh (maks 4 hero)!'); return; }
+            game.party.push(h.id);
+          }
+          saveGame();
+          renderAllUI();
+          openHeroModal(h.id);
+        });
       }
 
       function renderHeroInspector() {
@@ -1218,214 +1530,116 @@
         const fodder = game.heroes.filter(x => x.id !== h.id && !game.party.includes(x.id));
 
         panel.innerHTML = `
-          <div class="flex items-center gap-2.5">
-            <div class="w-12 h-12 rounded-xl border-2 rarity-${h.stars} flex items-center justify-center text-2xl" style="background:${h.color || c.color}33">${c.icon}</div>
-            <div class="min-w-0 flex-1">
-              <div class="text-xs font-bold text-r${h.stars}">${'★'.repeat(h.stars)}</div>
-              <div class="text-sm font-extrabold text-white truncate">${h.name}</div>
-              <div class="text-[11px] text-slate-400">${classNameOf(h.classId)} • Lv.${h.level}</div>
+          <div class="flex items-center justify-between gap-2 text-xs pb-1 border-b border-[#24324f]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-base px-1 rounded" style="background:${h.color || c.color}28">${c.icon}</span>
+              <span class="font-extrabold text-white truncate">${h.name}</span>
+              <span class="text-[11px] font-bold text-r${h.stars}">★${h.stars}</span>
+              <span class="text-[10px] text-slate-400 font-mono-num">Lv.${h.level}</span>
             </div>
+            <button id="insp-open-modal" type="button" class="btn-tap px-2 py-0.5 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-[10px] font-bold cursor-pointer shrink-0">Detail</button>
           </div>
-
-          <div class="bg-[#131b2e] border border-[#24324f] rounded-xl p-2 flex flex-col gap-1.5">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">${T().editHero}</div>
-            <div class="flex gap-1">
-              <input id="insp-name-input" type="text" maxlength="18" value="${h.name.replace(/"/g, '&quot;')}" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[#0b101b] border border-[#334155] text-xs text-white focus:outline-none focus:border-amber-400" />
-              <button id="insp-name-save" type="button" class="btn-tap px-2 py-1 rounded-lg bg-cyan-500 text-[#0b101b] text-[11px] font-extrabold cursor-pointer">OK</button>
+          <div class="pt-1 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <div class="text-[11px] font-bold text-amber-300">${T().synthTitle}</div>
+              ${fodder.length > 0 ? `<div class="flex gap-1">
+                <button id="synth-sel-low" type="button" class="btn-tap px-1.5 py-0.5 rounded bg-[#0b101b] border border-[#334155] text-[9px] text-slate-300 font-bold cursor-pointer">★1–2</button>
+                <button id="synth-sel-all" type="button" class="btn-tap px-1.5 py-0.5 rounded bg-[#0b101b] border border-[#334155] text-[9px] text-slate-300 font-bold cursor-pointer">Semua</button>
+                <button id="synth-sel-clr" type="button" class="btn-tap px-1.5 py-0.5 rounded bg-[#0b101b] border border-[#334155] text-[9px] text-slate-400 font-bold cursor-pointer">Reset</button>
+              </div>` : ''}
             </div>
-            <select id="insp-class-select" class="w-full px-2 py-1 rounded-lg bg-[#0b101b] border border-[#334155] text-xs text-white focus:outline-none focus:border-amber-400 cursor-pointer">
-              ${CLASS_KEYS.map(k => `<option value="${k}" ${h.classId === k ? 'selected' : ''}>${CLASSES[k].icon} ${CLASSES[k].name}</option>`).join('')}
-            </select>
-            <div class="flex items-center justify-between pt-0.5">
-              <span class="text-[10px] text-slate-400">${T().colorLabel}</span>
-              <div class="flex gap-1.5">
-                ${['#60a5fa','#4ade80','#c084fc','#facc15','#fb7185','#2dd4bf'].map(col => `<button data-color="${col}" type="button" class="color-swatch btn-tap w-4 h-4 rounded-full border cursor-pointer ${(h.color || c.color) === col ? 'border-white scale-110' : 'border-slate-600'}" style="background:${col}" aria-label="Warna"></button>`).join('')}
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-1.5 text-center font-mono-num text-[11px]">
-            <div class="bg-[#131b2e] border border-[#273452] rounded-lg p-1.5">
-              <div class="text-[9px] text-slate-400">HP</div>
-              <div class="font-bold text-emerald-300">${h.hp}/${h.maxHp}</div>
-            </div>
-            <div class="bg-[#131b2e] border border-[#273452] rounded-lg p-1.5">
-              <div class="text-[9px] text-slate-400">ATK</div>
-              <div class="font-bold text-amber-300">${h.atk}</div>
-            </div>
-            <div class="bg-[#131b2e] border border-[#273452] rounded-lg p-1.5">
-              <div class="text-[9px] text-slate-400">DEF</div>
-              <div class="font-bold text-sky-300">${h.def}</div>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex justify-between text-[10px] text-slate-400 font-mono-num mb-0.5">
-              <span>EXP</span><span>${h.exp}/${h.maxExp}</span>
-            </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-              <div class="h-full bg-amber-400" style="width:${Math.min(100, (h.exp / h.maxExp) * 100)}%"></div>
-            </div>
-          </div>
-
-          <div class="text-[11px] bg-[#131b2e] border ${h.stars >= 4 ? 'border-purple-400/50 text-slate-200' : 'border-[#24324f] text-slate-400'} rounded-lg px-2 py-1.5">
-            ${h.stars >= 4
-              ? `${T().skillLbl}: <strong class="text-purple-300">${heroSkillName(h.classId)}</strong> <span class="text-[10px] text-emerald-300">${T().activeTag}</span>`
-              : `${T().skillLbl}: <span class="text-slate-400">${T().lockedTag}</span>`}
-          </div>
-
-          <div class="flex gap-1.5">
-            <button id="insp-toggle-party" type="button" class="btn-tap flex-1 py-2 rounded-xl font-extrabold text-xs cursor-pointer ${
-              inParty
-                ? 'bg-rose-500/20 border border-rose-500/60 text-rose-300'
-                : 'bg-emerald-500 text-[#0b101b]'
-            }">
-              ${inParty ? T().remParty : T().addParty}
-            </button>
-            <button id="insp-dismiss" type="button" class="btn-tap px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/70 border border-slate-600 text-rose-300 text-xs font-bold cursor-pointer" title="Lepas Hero">
-              🗑️
-            </button>
-          </div>
-
-          <div class="bg-[#131b2e] border border-[#24324f] rounded-xl p-2 flex flex-col gap-1.5">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">${T().eqLabel}</div>
-            ${['weapon', 'armor'].map(slot => {
-              const curId = h.equip?.[slot] || '';
-              const options = game.inventory.filter(it => it.slot === slot && (!it.equippedBy || it.equippedBy === h.id));
-              const label = slot === 'weapon' ? T().weapon : T().armor;
-              return `<label class="flex items-center justify-between gap-2 text-[11px] text-slate-300">
-                <span>${label}</span>
-                <select data-eq-slot="${slot}" class="eq-select flex-1 max-w-[155px] px-1.5 py-1 rounded bg-[#0b101b] border border-[#334155] text-[11px] text-white cursor-pointer">
-                  <option value="">${T().empty}</option>
-                  ${options.map(it => `<option value="${it.id}" ${String(curId) === String(it.id) ? 'selected' : ''}>${it.icon} ${it.name}</option>`).join('')}
-                </select>
-              </label>`;
-            }).join('')}
-          </div>
-
-          <div class="pt-2 border-t border-[#24324f]">
-            <div class="text-[11px] font-bold text-amber-300 mb-1.5">${T().synthTitle}</div>
             ${fodder.length === 0
               ? '<div class="text-[11px] text-slate-500">Tidak ada hero cadangan. Keluarkan hero dari tim atau Summon dulu.</div>'
-              : `<div class="flex flex-col gap-1 max-h-[120px] overflow-y-auto">
-                  ${fodder.map(f => `
-                    <button data-sac="${f.id}" type="button" class="sac-btn btn-tap flex items-center justify-between px-2 py-1.5 rounded-lg bg-[#131b2e] hover:bg-purple-950/50 border border-[#2a3859] text-[11px] cursor-pointer">
-                      <span class="truncate"><span class="text-r${f.stars}">★${f.stars}</span> ${f.name} (Lv.${f.level})</span>
-                      <span class="text-purple-300 font-mono-num font-bold">+${f.stars * 65 + f.level * 20} EXP</span>
-                    </button>
-                  `).join('')}
-                </div>`
+              : (() => {
+                  // Clean stale IDs
+                  const validIds = new Set(fodder.map(f => f.id));
+                  synthSelected = new Set([...synthSelected].filter(id => validIds.has(id)));
+                  const totalExp = fodder.filter(f => synthSelected.has(f.id)).reduce((s, f) => s + f.stars * 65 + f.level * 20, 0);
+                  return `<div class="flex flex-col gap-1 max-h-[135px] overflow-y-auto pr-0.5">
+                    ${fodder.map(f => {
+                      const checked = synthSelected.has(f.id);
+                      return `<label class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg ${checked ? 'bg-purple-950/60 border-purple-400/70' : 'bg-[#131b2e] border-[#2a3859]'} border text-[11px] cursor-pointer">
+                        <span class="flex items-center gap-1.5 min-w-0">
+                          <input type="checkbox" data-synth-chk="${f.id}" ${checked ? 'checked' : ''} class="accent-purple-400 cursor-pointer" />
+                          <span class="truncate"><span class="text-r${f.stars}">★${f.stars}</span> ${f.name} (Lv.${f.level})</span>
+                        </span>
+                        <span class="text-purple-300 font-mono-num font-bold shrink-0">+${f.stars * 65 + f.level * 20}</span>
+                      </label>`;
+                    }).join('')}
+                  </div>
+                  <button id="btn-bulk-synth" type="button" ${synthSelected.size ? '' : 'disabled'} class="btn-tap w-full py-1.5 rounded-lg ${synthSelected.size ? 'bg-purple-500 hover:bg-purple-400 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} text-[11px] font-extrabold cursor-pointer">
+                    ⚡ Sintesis ${synthSelected.size} Hero ${synthSelected.size ? `(+${totalExp} EXP)` : ''}
+                  </button>`;
+                })()
             }
           </div>
         `;
 
-        document.getElementById('insp-name-save').addEventListener('click', () => {
-          const v = document.getElementById('insp-name-input').value.trim();
-          if (!v) return;
-          h.name = v.slice(0, 18);
-          saveGame();
-          renderAllUI();
-          showToast(`Nama hero diubah jadi ${h.name}!`);
-        });
-        document.getElementById('insp-class-select').addEventListener('change', (ev) => {
-          if (battle.active) { showToast('Selesaikan pertarungan dulu!'); ev.target.value = h.classId; return; }
-          const nextC = CLASSES[ev.target.value];
-          if (!nextC) return;
-          const mult = 1 + (h.stars - 1) * 0.34;
-          h.classId = nextC.id;
-          h.baseHp = Math.round(nextC.hp * mult);
-          h.baseAtk = Math.round(nextC.atk * mult);
-          h.baseDef = Math.round(nextC.def * mult);
-          recalcHeroStats(h, true);
-          sfx.upgrade();
-          saveGame();
-          renderAllUI();
-          showToast(`${h.name} berubah menjadi ${nextC.name}!`);
-        });
-        panel.querySelectorAll('.color-swatch').forEach(sw => {
-          sw.addEventListener('click', () => {
-            h.color = sw.dataset.color;
-            saveGame();
-            renderAllUI();
-          });
-        });
-        document.getElementById('insp-dismiss').addEventListener('click', () => {
-          if (battle.active) { showToast('Selesaikan pertarungan dulu!'); return; }
-          const idx = game.heroes.findIndex(x => x.id === h.id);
-          if (idx === -1) return;
-          const removedName = h.name;
-          if (h.equip) {
-            ['weapon', 'armor'].forEach(slot => {
-              const it = game.inventory.find(x => x.id === h.equip[slot]);
-              if (it) it.equippedBy = null;
-            });
-          }
-          game.heroes.splice(idx, 1);
-          game.party = game.party.filter(id => id !== h.id);
-          selectedHeroId = game.heroes[0]?.id || null;
-          saveGame();
-          renderAllUI();
-          showToast(`${removedName} dilepas dari daftar.`);
-        });
-        panel.querySelectorAll('.eq-select').forEach(sel => {
-          sel.addEventListener('change', (ev) => {
-            if (battle.active) { showToast('Selesaikan pertarungan dulu!'); renderHeroInspector(); return; }
-            const slot = sel.dataset.eqSlot;
-            if (!h.equip) h.equip = { weapon: null, armor: null };
-            const oldItem = game.inventory.find(x => x.id === h.equip[slot]);
-            if (oldItem) oldItem.equippedBy = null;
-            const nextId = ev.target.value ? Number(ev.target.value) : null;
-            if (nextId) {
-              const newItem = game.inventory.find(x => x.id === nextId);
-              if (newItem) newItem.equippedBy = h.id;
-            }
-            h.equip[slot] = nextId;
-            recalcHeroStats(h, false);
-            sfx.upgrade();
-            saveGame();
-            renderAllUI();
-          });
-        });
-        document.getElementById('insp-toggle-party').addEventListener('click', () => {
-          if (inParty) {
-            if (battle.active) { showToast('Tidak bisa ubah tim saat bertarung!'); return; }
-            game.party = game.party.filter(id => id !== h.id);
-          } else {
-            if (battle.active) { showToast('Tidak bisa ubah tim saat bertarung!'); return; }
-            if (game.party.length >= 4) { showToast('Tim sudah penuh (maks 4 hero)!'); return; }
-            game.party.push(h.id);
-          }
-          saveGame();
-          renderAllUI();
-        });
+        const openModalBtn = document.getElementById('insp-open-modal');
+        if (openModalBtn) openModalBtn.addEventListener('click', () => openHeroModal(h.id));
 
-        panel.querySelectorAll('.sac-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            if (battle.active) { showToast('Selesaikan pertarungan dulu!'); return; }
-            const fid = Number(btn.dataset.sac);
-            const idx = game.heroes.findIndex(x => x.id === fid);
-            if (idx === -1) return;
-            const food = game.heroes[idx];
-            const gainExp = food.stars * 65 + food.level * 20;
-            const starBoost = food.stars >= h.stars && h.stars < 7;
-            game.heroes.splice(idx, 1);
-            grantHeroExp(h, gainExp);
-            if (starBoost) {
+        panel.querySelectorAll('input[data-synth-chk]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const fid = Number(chk.dataset.synthChk);
+            if (chk.checked) synthSelected.add(fid);
+            else synthSelected.delete(fid);
+            renderHeroInspector();
+          });
+        });
+        const selLow = document.getElementById('synth-sel-low');
+        if (selLow) selLow.addEventListener('click', () => {
+          fodder.forEach(f => { if (f.stars <= 2) synthSelected.add(f.id); });
+          renderHeroInspector();
+        });
+        const selAll = document.getElementById('synth-sel-all');
+        if (selAll) selAll.addEventListener('click', () => {
+          fodder.forEach(f => synthSelected.add(f.id));
+          renderHeroInspector();
+        });
+        const selClr = document.getElementById('synth-sel-clr');
+        if (selClr) selClr.addEventListener('click', () => {
+          synthSelected.clear();
+          renderHeroInspector();
+        });
+        const bulkBtn = document.getElementById('btn-bulk-synth');
+        if (bulkBtn) bulkBtn.addEventListener('click', () => {
+          if (battle.active) { showToast('Selesaikan pertarungan dulu!'); return; }
+          const targets = fodder.filter(f => synthSelected.has(f.id));
+          if (!targets.length) return;
+          let totalExp = 0;
+          let evolved = 0;
+          targets.forEach(food => {
+            // Safely unequip fodder gear back to bag before removing fodder hero
+            ['weapon', 'armor'].forEach(slot => {
+              const eqId = food.equip && food.equip[slot];
+              if (eqId) {
+                const it = game.inventory.find(x => String(x.id) === String(eqId));
+                if (it) it.equippedBy = null;
+              }
+            });
+            const idx = game.heroes.findIndex(x => x.id === food.id);
+            if (idx !== -1) game.heroes.splice(idx, 1);
+            totalExp += food.stars * 65 + food.level * 20;
+            if (food.stars >= h.stars && h.stars < 7) {
               h.stars += 1;
               h.baseHp = Math.round(h.baseHp * 1.24);
               h.baseAtk = Math.round(h.baseAtk * 1.24);
               h.baseDef = Math.round(h.baseDef * 1.2);
-              recalcHeroStats(h, true);
-              sfx.summon(h.stars);
-              showToast(`EVOLUSI! ${h.name} naik ke ★${h.stars}!`);
-            } else {
-              recalcHeroStats(h, true);
-              sfx.upgrade();
-              showToast(`${h.name} menyerap ${food.name} (+${gainExp} EXP)!`);
+              evolved += 1;
             }
-            saveGame();
-            renderAllUI();
           });
+          synthSelected.clear();
+          grantHeroExp(h, totalExp);
+          recalcHeroStats(h, true);
+          if (evolved > 0) {
+            sfx.summon(h.stars);
+            showToast(`EVOLUSI! ${h.name} menyerap ${targets.length} hero (+${totalExp} EXP) & naik ke ★${h.stars}!`);
+          } else {
+            sfx.upgrade();
+            showToast(`${h.name} menyerap ${targets.length} hero (+${totalExp} EXP)!`);
+          }
+          saveGame();
+          renderAllUI();
         });
       }
 
@@ -1443,12 +1657,7 @@
       function applyLanguage() {
         const t = T();
         const isEn = game.lang === 'en';
-        document.getElementById('lang-id').className = !isEn
-          ? 'btn-tap px-2 py-1 text-[10px] font-extrabold bg-amber-400 text-[#0b101b] cursor-pointer'
-          : 'btn-tap px-2 py-1 text-[10px] font-bold text-slate-300 hover:text-white cursor-pointer';
-        document.getElementById('lang-en').className = isEn
-          ? 'btn-tap px-2 py-1 text-[10px] font-extrabold bg-amber-400 text-[#0b101b] cursor-pointer'
-          : 'btn-tap px-2 py-1 text-[10px] font-bold text-slate-300 hover:text-white cursor-pointer';
+        game.lang = 'id';
         document.getElementById('tab-tower').textContent = t.tabTower;
         document.getElementById('tab-summon').textContent = t.tabSummon;
         document.getElementById('tab-hero').textContent = t.tabHero;
@@ -1562,7 +1771,8 @@
             ? `Boss memiliki <strong class="text-rose-300">${bSkills.length} Skill Unik</strong>: <span class="text-amber-200">${bSkills.map(x => bossSkillName(x)).join(', ')}</span>. Hero ★4+ otomatis memakai skill unik!`
             : `Boss has <strong class="text-rose-300">${bSkills.length} Unique Skills</strong>: <span class="text-amber-200">${bSkills.map(x => x.name).join(', ')}</span>. ★4+ heroes trigger unique skills!`;
         }
-        document.getElementById('btn-start-floor').textContent = t.enterFloor(game.selectedFloor);
+        updateBossCooldownUI();
+        renderAutoRunBtn();
         document.getElementById('btn-prev-floor').disabled = game.selectedFloor <= 1;
         document.getElementById('btn-next-floor').disabled = game.selectedFloor >= game.maxFloor;
 
@@ -1643,7 +1853,9 @@
           `;
           card.addEventListener('click', () => {
             selectedHeroId = h.id;
+            synthSelected.clear();
             renderAllUI();
+            openHeroModal(h.id);
           });
           rg.appendChild(card);
         });
@@ -1691,77 +1903,61 @@
                 <div class="text-[10px] text-slate-300 font-mono-num">${statStr} • ${costStr}</div>
               </div>
             </div>
-            <button data-craft="${r.id}" type="button" ${canCraft ? '' : 'disabled'} class="btn-tap px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-[11px] shrink-0 cursor-pointer">Craft</button>
+            ${(() => {
+              const maxAff = Math.min(...Object.entries(r.cost).map(([k, v]) => Math.floor((game.materials[k] || 0) / v)));
+              const runs = craftQty === 'MAX' ? maxAff : Math.min(Number(craftQty) || 1, maxAff);
+              return `<button data-craft="${r.id}" type="button" ${canCraft ? '' : 'disabled'} class="btn-tap px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-[11px] shrink-0 cursor-pointer">${runs > 1 ? `Craft ×${runs}` : 'Craft'}</button>`;
+            })()}
           </div>`;
         }).join('');
+        // Sync craft quantity pills
+        document.querySelectorAll('.cqty-btn').forEach(qb => {
+          const val = qb.dataset.cqty;
+          const active = String(craftQty) === String(val);
+          qb.className = active
+            ? 'cqty-btn btn-tap px-2 py-0.5 rounded bg-amber-400 text-[#0b101b] text-[10px] font-extrabold cursor-pointer'
+            : 'cqty-btn btn-tap px-2 py-0.5 rounded bg-[#0b101b] border border-[#334155] text-slate-300 text-[10px] font-bold cursor-pointer';
+          qb.onclick = () => {
+            craftQty = val === 'MAX' ? 'MAX' : Number(val);
+            renderAllUI();
+          };
+        });
         recBox.querySelectorAll('button[data-craft]').forEach(btn => {
           btn.addEventListener('click', () => {
             const rec = RECIPES.find(x => x.id === btn.dataset.craft);
             if (!rec) return;
-            const ok = Object.entries(rec.cost).every(([k, v]) => (game.materials[k] || 0) >= v);
-            if (!ok) return;
-            Object.entries(rec.cost).forEach(([k, v]) => { game.materials[k] -= v; });
+            const maxAff = Math.min(...Object.entries(rec.cost).map(([k, v]) => Math.floor((game.materials[k] || 0) / v)));
+            if (maxAff <= 0) return;
+            const attempts = craftQty === 'MAX' ? maxAff : Math.min(Number(craftQty) || 1, maxAff);
             const tier = ITEM_TIERS[rec.rarity] || ITEM_TIERS[1];
-            if (Math.random() * 100 >= tier.success) {
-              sfx.lose();
-              saveGame();
-              renderAllUI();
-              showToast(`Craft GAGAL (${rec.name} - ${tier.name})! Bahan hangus.`);
-              return;
+            let okCount = 0;
+            let failCount = 0;
+            for (let i = 0; i < attempts; i++) {
+              Object.entries(rec.cost).forEach(([k, v]) => { game.materials[k] -= v; });
+              if (Math.random() * 100 >= tier.success) {
+                failCount++;
+              } else {
+                okCount++;
+                game.inventory.push({ id: game.nextEquipId++, recipeId: rec.id, name: rec.name, slot: rec.slot, icon: rec.icon, rarity: rec.rarity, atk: rec.atk, hp: rec.hp, def: rec.def, equippedBy: null });
+              }
             }
-            const item = { id: game.nextEquipId++, recipeId: rec.id, name: rec.name, slot: rec.slot, icon: rec.icon, rarity: rec.rarity, atk: rec.atk, hp: rec.hp, def: rec.def, equippedBy: null };
-            game.inventory.push(item);
-            sfx.upgrade();
+            if (okCount > 0) sfx.upgrade(); else sfx.lose();
             saveGame();
             renderAllUI();
-            showToast(`Craft berhasil: ${item.name} [${tier.name}]!`);
+            if (attempts === 1) {
+              showToast(okCount > 0
+                ? `Craft berhasil: ${rec.name} [${tier.name}]!`
+                : `Craft GAGAL (${rec.name} - ${tier.name})! Bahan hangus.`);
+            } else {
+              showToast(`Craft ${attempts}× ${rec.name}: ${okCount} Berhasil, ${failCount} Gagal!`);
+            }
           });
         });
 
-        document.getElementById('inv-count').textContent = `${game.inventory.length} ${t.itemWord}`;
-        const invList = document.getElementById('inventory-list');
-        if (game.inventory.length === 0) {
-          invList.innerHTML = `<div class="text-xs text-slate-500 text-center py-8">${t.noInv}</div>`;
-        } else {
-          invList.innerHTML = game.inventory.map(it => {
-            const wearer = it.equippedBy ? game.heroes.find(h => h.id === it.equippedBy) : null;
-            const statStr = [it.atk ? `ATK +${it.atk}` : '', it.hp ? `HP +${it.hp}` : '', it.def ? `DEF +${it.def}` : ''].filter(Boolean).join(' • ');
-            return `<div class="flex items-center justify-between gap-2 bg-[#0b101b] border rarity-${it.rarity} rounded-xl p-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="text-lg">${it.icon}</span>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1"><span class="text-xs font-bold text-r${it.rarity} truncate">${it.name}</span><span class="text-[9px] px-1 rounded bg-r${it.rarity}/70 text-r${it.rarity} font-bold uppercase">${(ITEM_TIERS[it.rarity] || ITEM_TIERS[1]).name}</span></div>
-                  <div class="text-[10px] text-slate-400 font-mono-num">${statStr} ${wearer ? `• ${t.usedBy}: ${wearer.name}` : `• ${t.avail}`}</div>
-                </div>
-              </div>
-              ${wearer
-                ? `<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold shrink-0">${t.equippedTag}</span>`
-                : `<button data-salvage="${it.id}" type="button" class="btn-tap px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-950/70 border border-slate-600 text-rose-300 text-[10px] font-bold shrink-0 cursor-pointer">${t.salvageBtn}</button>`}
-            </div>`;
-          }).join('');
-          invList.querySelectorAll('button[data-salvage]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              const id = Number(btn.dataset.salvage);
-              const idx = game.inventory.findIndex(x => x.id === id);
-              if (idx === -1) return;
-              const it = game.inventory[idx];
-              const rec = RECIPES.find(r => r.id === it.recipeId);
-              if (rec) {
-                const firstMat = Object.keys(rec.cost)[0];
-                game.materials[firstMat] = (game.materials[firstMat] || 0) + 1;
-              }
-              game.inventory.splice(idx, 1);
-              saveGame();
-              renderAllUI();
-              showToast(`${it.name} dibongkar menjadi +1 bahan.`);
-            });
-          });
-        }
-
         // Ultra-Limited Supply Shop (restocks every 10 min)
-        const RESTOCK_MS = 24 * 60 * 60 * 1000;
+        const RESTOCK_MS = 60 * 60 * 1000;
         if (!game.shopStock) game.shopStock = { buy_fang: 2, buy_bone: 1 };
-        if (!game.shopRestockAt || Date.now() >= game.shopRestockAt) {
+        if (!game.shopRestockAt || Date.now() >= game.shopRestockAt || (game.shopRestockAt - Date.now()) > RESTOCK_MS) {
           game.shopStock = { buy_fang: 2, buy_bone: 1 };
           game.shopRestockAt = Date.now() + RESTOCK_MS;
         }
@@ -1876,6 +2072,8 @@
         particles: [],
         texts: [],
         stance: 'attack', // attack | defend
+        autoRun: false,
+        autoRunTimer: null,
         speed: 1,
         floorDrops: {},
         fx: [],
@@ -1943,8 +2141,99 @@
         }
       }
 
+      function getBossCooldownMs(floor) {
+        if (floor % 5 !== 0) return 0;
+        return Math.max(1, Math.floor(floor / 5)) * 10 * 60 * 1000;
+      }
+
+      function getBossCooldownLeft(floor) {
+        if (floor % 5 !== 0) return 0;
+        const exp = (game.bossCooldowns && Number(game.bossCooldowns[floor])) || 0;
+        return Math.max(0, exp - Date.now());
+      }
+
+      function formatDuration(ms) {
+        const total = Math.max(0, Math.ceil(ms / 1000));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        const mm = String(m).padStart(2, '0');
+        const ss = String(s).padStart(2, '0');
+        return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+      }
+
+      function renderAutoRunBtn() {
+        const btn = document.getElementById('cmd-autorun');
+        if (!btn) return;
+        if (battle.autoRun) {
+          btn.textContent = '🔁 Auto Run: ON';
+          btn.className = 'btn-tap px-2.5 py-1.5 rounded-lg border border-emerald-400/70 bg-emerald-500/20 text-emerald-300 text-xs font-bold cursor-pointer';
+        } else {
+          btn.textContent = '🔁 Auto Run: OFF';
+          btn.className = 'btn-tap px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-bold cursor-pointer';
+        }
+      }
+
+      function stopAutoRun(reason = '') {
+        clearTimeout(battle.autoRunTimer);
+        battle.autoRunTimer = null;
+        if (battle.autoRun) {
+          battle.autoRun = false;
+          renderAutoRunBtn();
+          if (reason) showToast(reason);
+        }
+      }
+
+      function tryAutoHealParty() {
+        const partyHeroes = game.party.map(id => game.heroes.find(h => h.id === id)).filter(Boolean);
+        if (!partyHeroes.length) return false;
+        const cost = getPartyHealCost();
+        if (cost <= 0) return true;
+        if (game.gold < cost) {
+          stopAutoRun(`Auto Run berhenti: Gold kurang untuk pulihkan tim (butuh 🪙${cost})!`);
+          return false;
+        }
+        game.gold -= cost;
+        partyHeroes.forEach(h => { h.hp = h.maxHp; });
+        sfx.heal();
+        showToast(`Auto Heal tim: -🪙${cost}`);
+        saveGame();
+        renderAllUI();
+        return true;
+      }
+
+      function updateBossCooldownUI() {
+        const f = game.selectedFloor;
+        const btn = document.getElementById('btn-start-floor');
+        if (!btn) return;
+        const cdLeft = getBossCooldownLeft(f);
+        if (cdLeft > 0) {
+          btn.disabled = true;
+          btn.textContent = `⏳ COOLDOWN ${formatDuration(cdLeft)}`;
+          btn.className = 'btn-tap px-5 py-2 rounded-xl bg-slate-700 border border-slate-500 text-slate-300 font-extrabold text-xs sm:text-sm tracking-wide cursor-not-allowed';
+          if (!battle.active) {
+            const descEl = document.getElementById('overlay-floor-desc');
+            if (descEl && !descEl.dataset.resultMsg) {
+              const cdMin = Math.round(getBossCooldownMs(f) / 60000);
+              descEl.innerHTML = `<span class="text-amber-300 font-bold">⏳ Raid Boss Lantai ${f} sedang Cooldown (${formatDuration(cdLeft)})</span><br/><span class="text-[11px] text-slate-400">Batas raid lantai ini: 1x setiap ${cdMin} menit agar material craft tetap langka.</span>`;
+            }
+          }
+        } else {
+          btn.disabled = false;
+          btn.textContent = T().enterFloor(f);
+          btn.className = 'btn-tap px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-xs sm:text-sm tracking-wide shadow cursor-pointer';
+        }
+      }
+
       function startBattle() {
         ensureAudio();
+        const cdLeft = getBossCooldownLeft(game.selectedFloor);
+        if (cdLeft > 0) {
+          stopAutoRun();
+          showToast(`Lantai Boss ${game.selectedFloor} sedang cooldown (${formatDuration(cdLeft)})!`);
+          updateBossCooldownUI();
+          return;
+        }
         const partyHeroes = game.party.map(id => game.heroes.find(h => h.id === id)).filter(Boolean);
         if (partyHeroes.length === 0) {
           showToast('Pilih minimal 1 hero di menu Hero untuk masuk menara!');
@@ -1987,7 +2276,8 @@
             timer: 0.25 + i * 0.12,
             hitFlash: 0,
             bob: i * 1.3,
-            atkCount: 0
+            atkCount: 0,
+            skillIdx: 0
           };
         });
 
@@ -2019,7 +2309,14 @@
           });
           if (battle.floor >= game.maxFloor) {
             game.maxFloor = battle.floor + 1;
-            game.selectedFloor = game.maxFloor;
+            if (!battle.autoRun) game.selectedFloor = game.maxFloor;
+          }
+          const bossCdMs = getBossCooldownMs(battle.floor);
+          let bossCdNote = '';
+          if (bossCdMs > 0) {
+            game.bossCooldowns = game.bossCooldowns || {};
+            game.bossCooldowns[battle.floor] = Date.now() + bossCdMs;
+            bossCdNote = `<div class="mt-1 text-[10px] text-amber-300 font-bold">⏳ Cooldown Raid Boss Lantai ${battle.floor}: ${Math.round(bossCdMs / 60000)} menit</div>`;
           }
           const isEn = game.lang !== 'id';
           const dropEntries = Object.entries(battle.floorDrops || {}).filter(([, v]) => v > 0);
@@ -2033,10 +2330,11 @@
           descEl.dataset.resultMsg = '1';
           document.getElementById('battle-status-badge').textContent = isEn ? 'Victory!' : 'Menang!';
           descEl.innerHTML =
-            `<span class="text-emerald-300 font-bold">${isEn ? `Floor ${battle.floor} Cleared!` : `Lantai ${battle.floor} Berhasil!`}</span><br/>${isEn ? 'Rewards' : 'Hadiah'}: 🪙${rewardGold} • 💎${rewardGems} • +${rewardExp} EXP<div class="mt-1.5 flex flex-wrap justify-center gap-1">${dropTextHtml}</div>`;
+            `<span class="text-emerald-300 font-bold">Lantai ${battle.floor} Berhasil!</span><br/>Hadiah: 🪙${rewardGold} • 💎${rewardGems} • +${rewardExp} EXP<div class="mt-1.5 flex flex-wrap justify-center gap-1">${dropTextHtml}</div>${bossCdNote}`;
           showToast(`${isEn ? `Floor ${battle.floor} Clear!` : `Lantai ${battle.floor} Selesai!`} 🪙${rewardGold} 💎${rewardGems} | ${dropToast}`);
         } else {
           sfx.lose();
+          stopAutoRun('Auto Run dihentikan: seluruh tim gugur!');
           document.getElementById('battle-status-badge').textContent = 'Kalah';
           document.getElementById('overlay-floor-desc').innerHTML =
             '<span class="text-rose-400 font-bold">Seluruh tim gugur!</span> Panggil hero baru di menu Summon.';
@@ -2045,6 +2343,19 @@
         document.getElementById('canvas-overlay').classList.remove('hidden');
         saveGame();
         renderAllUI();
+
+        if (result === 'win' && battle.autoRun) {
+          if (getBossCooldownLeft(game.selectedFloor) > 0) {
+            stopAutoRun(`Auto Run berhenti: Lantai Boss ${game.selectedFloor} masuk cooldown!`);
+          } else {
+            clearTimeout(battle.autoRunTimer);
+            battle.autoRunTimer = setTimeout(() => {
+              if (battle.autoRun && !battle.active) {
+                if (tryAutoHealParty()) startBattle();
+              }
+            }, 1200);
+          }
+        }
       }
 
       function addText(x, y, text, color = '#fde047') {
@@ -2141,43 +2452,73 @@
       }
 
       function triggerHeroUniqueSkill(hero, livingAllies, livingEnemies) {
-        const c = CLASSES[hero.classId];
-        addText(hero.x, hero.y - 46, `★${heroSkillName(hero.classId)}!`, '#c084fc');
-        addParticles(hero.x, hero.y - 16, '#c084fc', 14);
-        battle.flash = { color: hero.classId === 'healer' ? '#4ade80' : '#c084fc', life: 0.22, maxLife: 0.22 };
-        if (hero.classId === 'healer') addSkillFx('ring', hero.x, hero.y - 16, '#4ade80', 0.65, { r: 190 });
-        else if (hero.classId === 'mage') addSkillFx('beam', hero.x + 12, hero.y - 18, '#fb923c', 0.45, { tx: 600 });
-        else if (hero.classId === 'archer') addSkillFx('rain', 560, 260, '#4ade80', 0.58, { count: 9 });
-        else addSkillFx('slash', hero.x + 28, hero.y - 18, hero.color || '#facc15', 0.42, { dir: 1 });
+        const skills = getHeroSkills(hero.classId, hero.stars);
+        if (!skills.length) return;
+        const sk = skills[(hero.skillIdx || 0) % skills.length];
+        hero.skillIdx = (hero.skillIdx || 0) + 1;
+
+        addText(hero.x, hero.y - 48, `${sk.ult ? '👑 ' : '★'}${sk.name}!`, sk.color);
+        addParticles(hero.x, hero.y - 16, sk.color, sk.ult ? 20 : 14);
+        battle.flash = { color: sk.color, life: sk.ult ? 0.3 : 0.22, maxLife: sk.ult ? 0.3 : 0.22 };
+        if (sk.ult) battle.shake = 8;
+
+        if (sk.fx === 'ring') addSkillFx('ring', hero.x, hero.y - 16, sk.color, 0.65, { r: sk.ult ? 230 : 190 });
+        else if (sk.fx === 'beam') addSkillFx('beam', hero.x + 12, hero.y - 18, sk.color, 0.45, { tx: 600 });
+        else if (sk.fx === 'rain') addSkillFx('rain', 560, 260, sk.color, 0.58, { count: sk.ult ? 12 : 9 });
+        else addSkillFx('slash', hero.x + 28, hero.y - 18, sk.color, 0.42, { dir: 1 });
         sfx.crit();
-        if (hero.classId === 'healer') {
+
+        const dealHit = (en, mult, defFactor = 0.38) => {
+          if (!en || en.hp <= 0) return;
+          const dmg = Math.max(8, Math.round(hero.atk * mult - en.def * defFactor));
+          en.hp -= dmg;
+          en.hitFlash = 0.25;
+          addParticles(en.x, en.y - 12, sk.color, 10);
+          addText(en.x, en.y - 32, `${dmg}!`, sk.ult ? '#facc15' : '#fde047');
+          if (en.hp <= 0) handleUnitDeath(en, false);
+        };
+
+        const nearest = livingEnemies.slice().sort((x, y) => Math.abs(x.x - hero.x) - Math.abs(y.x - hero.x))[0];
+        const lowestEnemy = livingEnemies.slice().sort((x, y) => x.hp - y.hp)[0];
+        const lowestAlly = livingAllies.slice().sort((x, y) => (x.hp / x.maxHp) - (y.hp / y.maxHp))[0];
+
+        if (sk.kind === 'heal_team') {
           livingAllies.forEach(ally => {
-            const heal = Math.round(hero.atk * 1.75);
+            const heal = Math.round(hero.atk * sk.mult);
             ally.hp = Math.min(ally.maxHp, ally.hp + heal);
             addText(ally.x, ally.y - 28, `+${heal}`, '#4ade80');
           });
-        } else if (hero.classId === 'mage' || hero.classId === 'archer') {
-          const targets = hero.classId === 'mage' ? livingEnemies : livingEnemies.slice(0, 2);
-          targets.forEach(en => {
-            if (en.hp <= 0) return;
-            const dmg = Math.max(8, Math.round(hero.atk * 1.55 - en.def * 0.4));
-            en.hp -= dmg;
-            en.hitFlash = 0.25;
-            addParticles(en.x, en.y - 12, hero.color, 10);
-            addText(en.x, en.y - 32, `${dmg}!`, '#facc15');
-            if (en.hp <= 0) handleUnitDeath(en, false);
-          });
-        } else {
-          const target = livingEnemies.slice().sort((x, y) => Math.abs(x.x - hero.x) - Math.abs(y.x - hero.x))[0];
-          if (target && target.hp > 0) {
-            const dmg = Math.max(12, Math.round(hero.atk * 2.1 - target.def * 0.35));
-            target.hp -= dmg;
-            target.hitFlash = 0.26;
-            battle.shake = 5;
-            addParticles(target.x, target.y - 14, '#facc15', 12);
-            addText(target.x, target.y - 34, `${dmg}!`, '#facc15');
-            if (target.hp <= 0) handleUnitDeath(target, false);
+        } else if (sk.kind === 'smite_heal') {
+          dealHit(nearest, sk.mult, 0.35);
+          if (lowestAlly) {
+            const heal = Math.round(hero.atk * 1.15);
+            lowestAlly.hp = Math.min(lowestAlly.maxHp, lowestAlly.hp + heal);
+            addText(lowestAlly.x, lowestAlly.y - 28, `+${heal}`, '#4ade80');
           }
+        } else if (sk.kind === 'ult_healer') {
+          livingAllies.forEach(ally => {
+            const heal = Math.round(hero.atk * sk.mult);
+            ally.hp = Math.min(ally.maxHp, ally.hp + heal);
+            addText(ally.x, ally.y - 28, `+${heal}`, '#4ade80');
+          });
+          livingEnemies.forEach(en => dealHit(en, 1.5, 0.35));
+        } else if (sk.kind === 'aoe') {
+          livingEnemies.forEach(en => dealHit(en, sk.mult, 0.38));
+        } else if (sk.kind === 'multi2') {
+          livingEnemies.slice(0, 2).forEach(en => dealHit(en, sk.mult, 0.38));
+        } else if (sk.kind === 'pierce') {
+          dealHit(nearest, sk.mult, 0.15);
+          battle.shake = 5;
+        } else if (sk.kind === 'double') {
+          dealHit(nearest, sk.mult, 0.35);
+          dealHit(nearest, sk.mult, 0.35);
+          battle.shake = 5;
+        } else if (sk.kind === 'exec') {
+          dealHit(lowestEnemy, sk.mult, 0.25);
+          battle.shake = 6;
+        } else {
+          dealHit(nearest, sk.mult, 0.35);
+          battle.shake = 5;
         }
       }
 
@@ -2609,7 +2950,7 @@
         renderAllUI();
         showToast(game.lang === 'id' ? 'Klaim berhasil: +100 Gems!' : 'Claimed: +100 Free Gems!');
       });
-      setInterval(updateFreeGemUI, 1000);
+      setInterval(() => { updateFreeGemUI(); updateBossCooldownUI(); }, 1000);
       document.getElementById('tab-inv').addEventListener('click', () => switchTab('inv'));
       document.getElementById('tab-shop').addEventListener('click', () => switchTab('shop'));
       document.getElementById('craft-tab-weapon').addEventListener('click', () => { activeCraftTab = 'weapon'; renderAllUI(); });
@@ -2636,12 +2977,7 @@
         saveGame();
         renderAllUI();
       });
-      document.getElementById('lang-id').addEventListener('click', () => {
-        game.lang = 'id'; saveGame(); renderAllUI();
-      });
-      document.getElementById('lang-en').addEventListener('click', () => {
-        game.lang = 'en'; saveGame(); renderAllUI();
-      });
+
       document.getElementById('btn-mute').addEventListener('click', () => {
         muted = !muted;
         document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊';
@@ -2652,10 +2988,10 @@
 
       document.getElementById('btn-start-floor').addEventListener('click', startBattle);
       document.getElementById('btn-prev-floor').addEventListener('click', () => {
-        if (game.selectedFloor > 1) { game.selectedFloor--; delete document.getElementById('overlay-floor-desc').dataset.resultMsg; renderAllUI(); }
+        if (game.selectedFloor > 1) { stopAutoRun(); game.selectedFloor--; delete document.getElementById('overlay-floor-desc').dataset.resultMsg; renderAllUI(); }
       });
       document.getElementById('btn-next-floor').addEventListener('click', () => {
-        if (game.selectedFloor < game.maxFloor) { game.selectedFloor++; delete document.getElementById('overlay-floor-desc').dataset.resultMsg; renderAllUI(); }
+        if (game.selectedFloor < game.maxFloor) { stopAutoRun(); game.selectedFloor++; delete document.getElementById('overlay-floor-desc').dataset.resultMsg; renderAllUI(); }
       });
 
       document.getElementById('cmd-attack').addEventListener('click', () => {
@@ -2667,6 +3003,92 @@
         battle.stance = 'defend';
         document.getElementById('cmd-defend').className = 'btn-tap px-2.5 py-1.5 rounded-lg border border-sky-400/70 bg-sky-500/20 text-sky-300 text-xs font-bold cursor-pointer';
         document.getElementById('cmd-attack').className = 'btn-tap px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-bold cursor-pointer';
+      });
+      document.getElementById('cmd-autorun').addEventListener('click', () => {
+        if (battle.autoRun) {
+          stopAutoRun('Auto Run dimatikan.');
+        } else {
+          const cdLeft = getBossCooldownLeft(game.selectedFloor);
+          if (cdLeft > 0) {
+            showToast(`Lantai Boss ${game.selectedFloor} sedang cooldown (${formatDuration(cdLeft)})!`);
+            return;
+          }
+          battle.autoRun = true;
+          renderAutoRunBtn();
+          showToast(`Auto Run + Auto Heal aktif di Lantai ${game.selectedFloor}!`);
+          if (!battle.active && tryAutoHealParty()) startBattle();
+        }
+      });
+      const guideModal = document.getElementById('guide-modal');
+      document.getElementById('cmd-guide').addEventListener('click', () => {
+        guideModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-guide').addEventListener('click', () => {
+        guideModal.classList.add('hidden');
+      });
+      const heroModalEl = document.getElementById('hero-modal');
+      if (heroModalEl) heroModalEl.addEventListener('click', (ev) => {
+        if (ev.target === heroModalEl) closeHeroModal();
+      });
+      guideModal.addEventListener('click', (ev) => {
+        if (ev.target === guideModal) guideModal.classList.add('hidden');
+      });
+
+      async function loadLeaderboard() {
+        const listEl = document.getElementById('leaderboard-list');
+        if (!listEl) return;
+        if (!cloudState.user || !cloudState.db) {
+          listEl.innerHTML = `
+            <div class="text-center py-5 px-2 flex flex-col items-center gap-3">
+              <div class="text-3xl">🔒</div>
+              <div class="text-xs font-bold text-slate-200">Login Google diperlukan untuk melihat Leaderboard global.</div>
+              <button id="btn-lb-login" type="button" class="btn-tap w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold flex items-center justify-center gap-2 shadow cursor-pointer">
+                <span>Masuk dengan Google</span>
+              </button>
+            </div>
+          `;
+          const lbLoginBtn = document.getElementById('btn-lb-login');
+          if (lbLoginBtn) lbLoginBtn.addEventListener('click', () => { signInWithGoogle(); });
+          return;
+        }
+        listEl.innerHTML = '<div class="text-center text-slate-400 py-6">Memuat peringkat...</div>';
+        try {
+          const snap = await cloudState.db.collection(LEADERBOARD_COLLECTION).orderBy('floor', 'desc').limit(20).get();
+          if (snap.empty) {
+            listEl.innerHTML = '<div class="text-center text-slate-400 py-6">Belum ada data peringkat. Klik Sync di tab Markas dulu!</div>';
+            return;
+          }
+          const rows = [];
+          snap.forEach(doc => rows.push({ uid: doc.id, ...(doc.data() || {}) }));
+          listEl.innerHTML = rows.map((r, idx) => {
+            const rank = idx + 1;
+            const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+            const isMe = cloudState.user && r.uid === cloudState.user.uid;
+            const safeName = String(r.name || 'MENARA GACHA').replace(/[<>&"]/g, '');
+            const safeColor = /^#[0-9a-fA-F]{6}$/.test(String(r.color || '')) ? r.color : '#fcd34d';
+            return `<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border ${isMe ? 'bg-amber-500/15 border-amber-400/70' : 'bg-[#0b101b] border-[#24324f]'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 text-center font-mono-num font-extrabold ${rank <= 3 ? 'text-sm' : 'text-[11px] text-slate-400'} shrink-0">${medal}</span>
+                <span class="text-xs font-extrabold truncate" style="color:${safeColor}">${safeName}${isMe ? ' <span class="text-[9px] px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold ml-1">Kamu</span>' : ''}</span>
+              </div>
+              <span class="text-xs font-mono-num font-bold text-cyan-300 shrink-0">Lantai ${Number(r.floor || 1)}</span>
+            </div>`;
+          }).join('');
+        } catch (err) {
+          console.error('Leaderboard error:', err);
+          listEl.innerHTML = `<div class="text-center text-rose-300 py-5 text-[11px]">Gagal memuat leaderboard.<br/><span class="text-slate-400">Pastikan Rules Firestore untuk <code>menara_gacha_leaderboard</code> sudah dipublish.</span></div>`;
+        }
+      }
+
+      const lbModal = document.getElementById('leaderboard-modal');
+      document.getElementById('cmd-leaderboard').addEventListener('click', () => {
+        lbModal.classList.remove('hidden');
+        loadLeaderboard();
+      });
+      document.getElementById('btn-close-lb').addEventListener('click', () => lbModal.classList.add('hidden'));
+      document.getElementById('btn-refresh-lb').addEventListener('click', () => loadLeaderboard());
+      lbModal.addEventListener('click', (ev) => {
+        if (ev.target === lbModal) lbModal.classList.add('hidden');
       });
       document.getElementById('cmd-speed').addEventListener('click', () => {
         battle.speed = battle.speed === 1 ? 2 : 1;
@@ -2758,6 +3180,8 @@
           game.upgrades = Object.assign({ forge: 0, clinic: 0, altar: 0 }, parsed.upgrades || {});
           game.materials = Object.assign({ fang: 0, bone: 0, ice: 0, iron: 0, scale: 0, astral: 0, divine: 0 }, parsed.materials || {});
           game.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
+        game.bossCooldowns = (parsed.bossCooldowns && typeof parsed.bossCooldowns === 'object') ? parsed.bossCooldowns : {};
+        game.lang = 'id';
           game.heroes.forEach(h => {
             if (!h.equip) h.equip = { weapon: null, armor: null };
             recalcHeroStats(h, false);
