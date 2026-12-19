@@ -1,4 +1,4 @@
 {
-  "version": "1.3.2",
-  "notes": "Perbaikan tampilan Anomali Lantai: kini selalu aktif dan tampil di semua lantai (mulai L1) serta acak ulang tiap selesai run."
+  "version": "1.4.0",
+  "notes": "Fitur Chat Global real-time, kontrol & dropdown pilihan lantai di bawah layar battle, serta tampilan hero/boss & efek skill lebih besar dan meriah!"
 }
