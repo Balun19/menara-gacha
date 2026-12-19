@@ -155,6 +155,9 @@
           </div>
         </div>
 
+        <!-- Active Floor Anomaly Bar (above battle canvas for high visibility) -->
+        <div id="floor-anomaly-bar" class="rounded-xl border border-[#2c3b5c] bg-[#0b101b]/95 px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]"></div>
+
         <!-- 2D Pixel Battle Canvas (bigger & cleaner without blocking buttons) -->
         <div class="relative w-full border-2 border-[#2a3859] rounded-xl overflow-hidden shadow-lg">
           <canvas id="battleCanvas" width="760" height="400" class="w-full h-auto block"></canvas>
@@ -216,8 +219,7 @@
           <div id="party-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
 
-        <!-- Tower Anomaly + Daily Bounty -->
-        <div id="floor-anomaly-bar" class="rounded-xl border border-[#2c3b5c] bg-[#0b101b]/90 px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]"></div>
+        <!-- Daily Bounty -->
         <div id="daily-bounty-box" class="rounded-xl border border-[#273452] bg-[#0b101b]/80 p-2.5 flex flex-col gap-1.5"></div>
       </div>
     </section>
@@ -2226,17 +2228,24 @@
       };
 
       const FLOOR_ANOMALIES = [
-        { id: 'blood', name: 'Arena Darah', icon: '🩸', color: '#fb7185', desc: 'ATK semua +25% • DEF -20%', atkMult: 1.25, defMult: 0.8, cdMult: 1, enemyHpMult: 1, allyHpMult: 1, goldMult: 1, dropBonus: 1 },
-        { id: 'frost', name: 'Badai Es', icon: '❄️', color: '#38bdf8', desc: 'Serangan lebih lambat • Skill terasa lebih kuat', atkMult: 1.12, defMult: 1, cdMult: 1.18, enemyHpMult: 1, allyHpMult: 1, goldMult: 1, dropBonus: 1 },
-        { id: 'treasure', name: 'Ruang Harta', icon: '💰', color: '#facc15', desc: 'Gold +25% • HP Musuh +15%', atkMult: 1, defMult: 1, cdMult: 1, enemyHpMult: 1.15, allyHpMult: 1, goldMult: 1.25, dropBonus: 1.5 },
-        { id: 'sanctuary', name: 'Tanah Suci', icon: '🕊️', color: '#4ade80', desc: 'HP Hero +10% • Pemulihan alami +10%', atkMult: 1, defMult: 1.08, cdMult: 1, enemyHpMult: 1, allyHpMult: 1.1, goldMult: 1, dropBonus: 1 },
-        { id: 'fog', name: 'Kabut Gelap', icon: '🌫️', color: '#c084fc', desc: 'DEF semua -15% • Gold +20%', atkMult: 1.08, defMult: 0.85, cdMult: 1, enemyHpMult: 1, allyHpMult: 1, goldMult: 1.2, dropBonus: 1 }
+        { id: 'blood', name: 'Arena Darah', icon: '🩸', color: '#fb7185', weight: 196, desc: 'ATK semua +25% • DEF -20%', atkMult: 1.25, enemyAtkMult: 1, defMult: 0.8, cdMult: 1, enemyHpMult: 1, allyHpMult: 1, goldMult: 1, gemMult: 1, dropBonus: 1 },
+        { id: 'frost', name: 'Badai Es', icon: '❄️', color: '#38bdf8', weight: 196, desc: 'Serangan lebih lambat • ATK +12%', atkMult: 1.12, enemyAtkMult: 1, defMult: 1, cdMult: 1.18, enemyHpMult: 1, allyHpMult: 1, goldMult: 1, gemMult: 1, dropBonus: 1 },
+        { id: 'treasure', name: 'Ruang Harta', icon: '💰', color: '#facc15', weight: 196, desc: 'Gold +25% • HP Musuh +15%', atkMult: 1, enemyAtkMult: 1, defMult: 1, cdMult: 1, enemyHpMult: 1.15, allyHpMult: 1, goldMult: 1.25, gemMult: 1, dropBonus: 1.5 },
+        { id: 'sanctuary', name: 'Tanah Suci', icon: '🕊️', color: '#4ade80', weight: 196, desc: 'HP Hero +10% • DEF +8%', atkMult: 1, enemyAtkMult: 1, defMult: 1.08, cdMult: 1, enemyHpMult: 1, allyHpMult: 1.1, goldMult: 1, gemMult: 1, dropBonus: 1 },
+        { id: 'fog', name: 'Kabut Gelap', icon: '🌫️', color: '#c084fc', weight: 196, desc: 'DEF -15% • ATK +8% • Gold +20%', atkMult: 1.08, enemyAtkMult: 1, defMult: 0.85, cdMult: 1, enemyHpMult: 1, allyHpMult: 1, goldMult: 1.2, gemMult: 1, dropBonus: 1 },
+        { id: 'gem_vein', name: 'Urat Permata (Langka)', icon: '💎', color: '#22d3ee', weight: 20, desc: 'Gems +60% • ATK & HP Musuh +15% • Serangan lambat', atkMult: 1, enemyAtkMult: 1.15, defMult: 1, cdMult: 1.18, enemyHpMult: 1.15, allyHpMult: 1, goldMult: 1, gemMult: 1.6, dropBonus: 1 }
       ];
       let activeRunAnomaly = null;
       let nextFloorAnomalies = {};
       function rollRandomAnomaly(excludeId) {
         const pool = FLOOR_ANOMALIES.filter(a => a.id !== excludeId);
-        return pool[Math.floor(Math.random() * pool.length)] || FLOOR_ANOMALIES[0];
+        const totalW = pool.reduce((s, a) => s + (a.weight || 1), 0);
+        let r = Math.random() * totalW;
+        for (const a of pool) {
+          r -= (a.weight || 1);
+          if (r <= 0) return a;
+        }
+        return pool[0] || FLOOR_ANOMALIES[0];
       }
       function getFloorAnomaly(floor) {
         if (!floor || floor < 1) return null;
@@ -2325,7 +2334,7 @@
           const unitMult = bossUnit ? getBossFloorMult(floor) : getMobFloorMult(floor);
           const an = getFloorAnomaly(floor);
           const maxHp = Math.round((bossUnit ? 260 : 78) * scale * unitMult * (an ? an.enemyHpMult : 1));
-          const atk = Math.round((bossUnit ? 28 : 13) * scale * unitMult * (an ? an.atkMult : 1));
+          const atk = Math.round((bossUnit ? 28 : 13) * scale * unitMult * (an ? an.atkMult * (an.enemyAtkMult || 1) : 1));
           const def = Math.round((bossUnit ? 9 : 3) * scale * (an ? an.defMult : 1));
           battle.enemies.push({
             id: `e_${wave}_${i}`,
@@ -2546,7 +2555,7 @@
           const repeatGemMult = isFirstClear ? (battle.floor % 5 === 0 ? 1.5 : 1.4) : (floorGap >= 5 ? 0.35 : 0.5);
           const rewardGold = Math.max(25, Math.round((20 + effFloor * 12) * bonusMult * econScarcity * repeatGoldMult * (winAn ? winAn.goldMult : 1)));
           const rawGems = (battle.floor % 5 === 0 ? 50 : 15) + altarLv * 2;
-          const rewardGems = Math.max(2, Math.round(rawGems * econScarcity * repeatGemMult));
+          const rewardGems = Math.max(2, Math.round(rawGems * econScarcity * repeatGemMult * (winAn && winAn.gemMult ? winAn.gemMult : 1)));
           const db = ensureDailyBounty();
           db.wins = (db.wins || 0) + 1;
           if (battle.floor % 5 === 0) db.bosses = (db.bosses || 0) + 1;
@@ -2864,6 +2873,7 @@
         livingAllies.forEach(a => {
           a.bob += sdt * 7;
           a.hitFlash = Math.max(0, a.hitFlash - sdt);
+          a.atkAnim = Math.max(0, (a.atkAnim || 0) - sdt * 3.2);
           a.timer -= sdt;
 
           // Healer logic
@@ -2872,8 +2882,10 @@
             if (injured && injured.hp < injured.maxHp * 0.92 && a.timer <= 0) {
               const heal = Math.round(a.atk * 1.45);
               injured.hp = Math.min(injured.maxHp, injured.hp + heal);
+              a.atkAnim = 1;
               sfx.heal();
-              addParticles(injured.x, injured.y - 12, '#4ade80', 8);
+              battle.fx.push({ type: 'ring', x: injured.x, y: injured.y - 16, r: 44, color: '#4ade80', life: 0.35, maxLife: 0.35 });
+              addParticles(injured.x, injured.y - 12, '#4ade80', 10);
               addText(injured.x, injured.y - 30, `+${heal}`, '#4ade80');
               a.timer = a.cd;
               return;
@@ -2889,6 +2901,7 @@
             a.x += Math.sign(dx) * 85 * stanceSpeed * sdt;
           } else if (a.timer <= 0) {
             a.timer = a.cd;
+            a.atkAnim = 1;
             a.atkCount = (a.atkCount || 0) + 1;
             if (a.stars >= 4 && a.atkCount % 4 === 0) {
               triggerHeroUniqueSkill(a, livingAllies, livingEnemies);
@@ -2906,6 +2919,7 @@
             } else {
               target.hp -= dmg;
               target.hitFlash = 0.18;
+              battle.fx.push({ type: 'slash', x: target.x - 16, y: target.y - 20, dir: 1, color: crit ? '#facc15' : '#e2e8f0', life: 0.2, maxLife: 0.2 });
               if (crit) sfx.crit(); else sfx.hit();
               addParticles(target.x, target.y - 12, crit ? '#facc15' : '#e2e8f0', crit ? 9 : 5);
               addText(target.x, target.y - 30, crit ? `${dmg}!` : `${dmg}`, crit ? '#facc15' : '#ffffff');
@@ -2918,11 +2932,13 @@
         livingEnemies.forEach(e => {
           e.bob += sdt * 6;
           e.hitFlash = Math.max(0, e.hitFlash - sdt);
+          e.atkAnim = Math.max(0, (e.atkAnim || 0) - sdt * 3.0);
           e.timer -= sdt;
 
           if (e.isBoss && e.skills && e.skills.length > 0) {
             e.skillTimer -= sdt;
             if (e.skillTimer <= 0) {
+              e.atkAnim = 1;
               e.skillTimer = Math.max(2.6, 4.6 - Math.floor(battle.floor / 10) * 0.4);
               triggerBossUniqueSkill(e, livingAllies);
               return;
@@ -2935,6 +2951,7 @@
             e.x += Math.sign(dx) * (e.isBoss ? 54 : 68) * sdt;
           } else if (e.timer <= 0) {
             e.timer = e.cd;
+            e.atkAnim = 1;
             const defMult = battle.stance === 'defend' ? 0.65 : 1;
             const dmg = Math.max(3, Math.round((e.atk - target.def * 0.55) * defMult));
             target.hp -= dmg;
@@ -2995,45 +3012,201 @@
 
       function drawUnit(u, isAlly) {
         if (u.hp <= 0) return;
-        const bob = Math.sin(u.bob) * 2.5;
+        const bob = Math.sin(u.bob) * 2.2;
+        const step = Math.sin(u.bob * 1.4) * 2.6;
+        const atkP = Math.max(0, Math.min(1, u.atkAnim || 0));
+        const lunge = Math.sin(atkP * Math.PI) * (isAlly ? 12 : -12);
+        const recoil = u.hitFlash > 0 ? (isAlly ? -4 : 4) : 0;
         const sz = u.isBoss ? 1.95 : 1.32;
+        const p = 2 * sz; // pixel block unit
+        const flash = u.hitFlash > 0;
+        const cid = u.classId || 'warrior';
+        const px = (x, y, w, h, col) => {
+          ctx.fillStyle = flash ? '#ffffff' : col;
+          ctx.fillRect(Math.round(x * p), Math.round((y) * p + bob), Math.round(w * p), Math.round(h * p));
+        };
+
         ctx.save();
-        ctx.translate(u.x, u.y);
+        ctx.translate(u.x + lunge + recoil, u.y);
+
+        // Boss crimson pulse aura
+        if (u.isBoss) {
+          ctx.save();
+          const pulse = 0.25 + 0.14 * Math.sin(performance.now() * 0.006);
+          ctx.fillStyle = `rgba(239,68,68,${pulse})`;
+          ctx.beginPath();
+          ctx.ellipse(0, 5, 22 * sz, 7.5 * sz, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (isAlly && (u.stars || 1) >= 6) {
+          ctx.save();
+          ctx.fillStyle = u.stars >= 7 ? 'rgba(103,232,249,0.28)' : 'rgba(250,204,21,0.22)';
+          ctx.beginPath();
+          ctx.ellipse(0, 5, 19 * sz, 6 * sz, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
 
         // Shadow
-        ctx.fillStyle = 'rgba(0,0,0,0.38)';
+        ctx.fillStyle = 'rgba(0,0,0,0.42)';
         ctx.beginPath();
-        ctx.ellipse(0, 6, 16 * sz, 5 * sz, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 6, 15 * sz, 4.8 * sz, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Pixel-style body
-        ctx.fillStyle = u.hitFlash > 0 ? '#ffffff' : u.color;
-        ctx.fillRect(-10 * sz, -26 * sz + bob, 20 * sz, 22 * sz);
-        ctx.strokeStyle = '#0b101b';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(-10 * sz, -26 * sz + bob, 20 * sz, 22 * sz);
+        if (isAlly) {
+          // Animated cape / cloak behind body
+          const sway = Math.sin(u.bob * 0.9) * 0.7;
+          if (cid === 'mage' || cid === 'healer' || cid === 'warrior') {
+            px(-6.5 - sway * 0.4, -10.5, 3, 9, cid === 'healer' ? '#e2e8f0' : (cid === 'mage' ? '#4c1d95' : '#991b1b'));
+          }
+          // Legs / boots
+          px(-3.2, -3.2 + (step > 0 ? -0.5 : 0), 2.6, 3.2, '#1e293b');
+          px(0.8, -3.2 + (step < 0 ? -0.5 : 0), 2.6, 3.2, '#0f172a');
+          // Torso outline + armor/robe
+          px(-5, -12, 10, 9.2, '#0b101b');
+          px(-4.2, -11.2, 8.4, 7.6, u.color);
+          // Class chest accent
+          if (cid === 'warrior') {
+            px(-3.5, -11, 7, 2.5, '#cbd5e1'); // steel shoulder/chest plate
+            px(-4, -7.2, 8, 1.4, '#f59e0b'); // belt
+          } else if (cid === 'archer') {
+            px(-3.5, -10.5, 7, 6.2, '#365314');
+            px(-1, -11, 2.5, 7.2, '#b45309'); // leather strap
+            px(-6.5, -12, 2.2, 5.5, '#78350f'); // quiver
+            px(-6.3, -13.6, 0.9, 1.8, '#e2e8f0');
+          } else if (cid === 'mage') {
+            px(-4.6, -6, 9.2, 3.2, u.color); // long robe skirt
+            px(-0.8, -11, 1.6, 7.8, '#fde047'); // gold trim
+          } else if (cid === 'healer') {
+            px(-4.6, -6.2, 9.2, 3.4, '#f8fafc');
+            px(-1, -10.2, 2, 4.8, '#4ade80'); // cross emblem
+            px(-2.2, -8.8, 4.4, 1.6, '#4ade80');
+          }
 
-        // Head
-        ctx.fillStyle = u.hitFlash > 0 ? '#ffffff' : (isAlly ? '#fde68a' : '#3f3f46');
-        ctx.fillRect(-8 * sz, -40 * sz + bob, 16 * sz, 14 * sz);
-        ctx.strokeRect(-8 * sz, -40 * sz + bob, 16 * sz, 14 * sz);
+          // Head & Face
+          px(-4.6, -18.5, 9.2, 7.2, '#0b101b');
+          px(-3.8, -17.7, 7.6, 5.8, '#fde68a');
+          px(1.2, -15.4, 1.4, 1.6, '#0b101b'); // eye
 
-        // Eyes
-        ctx.fillStyle = isAlly ? '#0b101b' : '#facc15';
-        const ex = isAlly ? 2 * sz : -5 * sz;
-        ctx.fillRect(ex, -35 * sz + bob, 3 * sz, 3 * sz);
+          // Class Headgear
+          if (cid === 'warrior') {
+            px(-4.6, -19.8, 9.2, 3.8, '#94a3b8'); // helmet
+            px(-1.5, -21.8, 3.4, 2.2, '#ef4444'); // plume
+            px(0.8, -16.8, 3.6, 1.2, '#cbd5e1'); // visor
+          } else if (cid === 'archer') {
+            px(-4.8, -19.8, 9.4, 3.6, '#15803d'); // hood
+            px(-5.8, -18.2, 2.2, 3.4, '#166534');
+            px(-2.2, -21.8, 2.8, 2.2, '#facc15'); // feather
+          } else if (cid === 'mage') {
+            px(-5.6, -18.6, 11.2, 1.6, '#3b0764'); // brim
+            px(-3.8, -22.2, 7.6, 3.8, '#6d28d9'); // cone
+            px(-2.2, -24.5, 4.2, 2.6, '#7c3aed');
+            px(-3.8, -19.8, 7.6, 1.1, '#facc15'); // rune band
+          } else if (cid === 'healer') {
+            px(-4.6, -19.4, 9.2, 2.6, '#f8fafc'); // veil
+            px(-3, -21.6, 6, 1.1, '#facc15'); // halo
+          }
 
-        // Weapon accent
-        ctx.fillStyle = isAlly ? '#e2e8f0' : '#fca5a5';
-        ctx.fillRect(isAlly ? 11 * sz : -17 * sz, -22 * sz + bob, 6 * sz, 16 * sz);
+          // Animated Class Weapon
+          ctx.save();
+          ctx.translate(4.8 * p, -8 * p + bob);
+          if (cid === 'warrior') {
+            ctx.rotate((-0.35 + Math.sin(atkP * Math.PI) * 1.45));
+            // Shield on offhand drawn slightly left
+            ctx.fillStyle = flash ? '#fff' : '#64748b';
+            ctx.fillRect(-10.5 * p, -2 * p, 3.2 * p, 5.8 * p);
+            ctx.fillStyle = flash ? '#fff' : '#e2e8f0';
+            ctx.fillRect(-9.7 * p, -1.2 * p, 1.6 * p, 4.2 * p);
+            // Broadsword
+            ctx.fillStyle = flash ? '#fff' : '#78350f';
+            ctx.fillRect(-0.8 * p, 0, 1.6 * p, 3 * p);
+            ctx.fillStyle = flash ? '#fff' : '#facc15';
+            ctx.fillRect(-2.2 * p, -0.8 * p, 4.4 * p, 1.2 * p);
+            ctx.fillStyle = flash ? '#fff' : '#f1f5f9';
+            ctx.fillRect(-1 * p, -10.5 * p, 2 * p, 9.8 * p);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(-0.3 * p, -9.8 * p, 0.7 * p, 7.8 * p);
+          } else if (cid === 'archer') {
+            ctx.rotate(Math.sin(atkP * Math.PI) * -0.18);
+            ctx.fillStyle = flash ? '#fff' : '#92400e';
+            ctx.fillRect(0.6 * p, -7 * p, 1.4 * p, 11 * p); // bow arc
+            ctx.fillRect(-0.6 * p, -8 * p, 1.5 * p, 1.8 * p);
+            ctx.fillRect(-0.6 * p, 3.6 * p, 1.5 * p, 1.8 * p);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(-0.8 * p, -7 * p, 0.5 * p, 11 * p); // string
+            if (atkP > 0.1) {
+              ctx.fillStyle = '#86efac';
+              ctx.fillRect(-1.5 * p, -2 * p, 8 * p, 1.1 * p); // nocked arrow
+            }
+          } else if (cid === 'mage') {
+            ctx.rotate(0.15 + Math.sin(atkP * Math.PI) * 0.42);
+            ctx.fillStyle = flash ? '#fff' : '#78350f';
+            ctx.fillRect(-0.6 * p, -10 * p, 1.3 * p, 14 * p);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(-1.8 * p, -11.4 * p, 3.6 * p, 1.8 * p);
+            ctx.fillStyle = atkP > 0.1 ? '#ffffff' : '#38bdf8';
+            ctx.fillRect(-1.4 * p, -13.8 * p, 2.8 * p, 2.8 * p);
+          } else if (cid === 'healer') {
+            ctx.rotate(0.1 + Math.sin(atkP * Math.PI) * 0.35);
+            ctx.fillStyle = flash ? '#fff' : '#cbd5e1';
+            ctx.fillRect(-0.6 * p, -9.5 * p, 1.2 * p, 13.5 * p);
+            ctx.fillStyle = '#4ade80';
+            ctx.fillRect(-2 * p, -12.6 * p, 4 * p, 3.2 * p);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-0.8 * p, -12 * p, 1.6 * p, 2 * p);
+          }
+          ctx.restore();
+        } else {
+          // Monster / Boss pixel art
+          const bodyCol = u.isBoss ? '#991b1b' : u.color;
+          const darkCol = u.isBoss ? '#450a0a' : '#27272a';
+          // Cape/wings for boss
+          if (u.isBoss) {
+            px(4.5, -13, 3.6, 11, '#7f1d1d');
+            px(6, -15, 2.8, 5, '#dc2626');
+          }
+          // Legs
+          px(-3.6, -3.5 + (step < 0 ? -0.5 : 0), 2.8, 3.5, darkCol);
+          px(0.8, -3.5 + (step > 0 ? -0.5 : 0), 2.8, 3.5, darkCol);
+          // Torso
+          px(-5.6, -12.8, 11.2, 9.8, '#0b101b');
+          px(-4.8, -12, 9.6, 8.2, bodyCol);
+          // Spiked pauldrons
+          px(-6.4, -12.5, 2.5, 3, u.isBoss ? '#facc15' : '#71717a');
+          px(3.9, -12.5, 2.5, 3, u.isBoss ? '#facc15' : '#71717a');
+          // Head
+          px(-4.8, -19.2, 9.6, 7.2, '#0b101b');
+          px(-4, -18.4, 8, 5.8, darkCol);
+          // Horns
+          px(-4.6, -21.8, 2.2, 3.6, u.isBoss ? '#facc15' : '#d4d4d8');
+          px(2.4, -21.8, 2.2, 3.6, u.isBoss ? '#facc15' : '#d4d4d8');
+          // Glowing eyes
+          px(-2.8, -15.8, 1.8, 1.6, u.isBoss ? '#fef08a' : '#fb7185');
+          px(0.2, -15.8, 1.4, 1.6, u.isBoss ? '#fef08a' : '#fb7185');
+
+          // Enemy Weapon (swings left on attack)
+          ctx.save();
+          ctx.translate(-5 * p, -8 * p + bob);
+          ctx.rotate(0.35 - Math.sin(atkP * Math.PI) * 1.4);
+          ctx.fillStyle = flash ? '#fff' : '#44403c';
+          ctx.fillRect(-0.8 * p, 0, 1.6 * p, 3 * p);
+          ctx.fillStyle = flash ? '#fff' : (u.isBoss ? '#ef4444' : '#fca5a5');
+          ctx.fillRect(-1.5 * p, -10.5 * p, 3 * p, 10.5 * p);
+          if (u.isBoss) {
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(-0.5 * p, -9.8 * p, 1 * p, 8 * p);
+          }
+          ctx.restore();
+        }
 
         // HP Bar
-        const bw = 36 * sz;
+        const bw = (u.isBoss ? 44 : 34) * sz;
+        const hpY = (u.isBoss ? -52 : -52) * sz;
         const pct = Math.max(0, u.hp / u.maxHp);
         ctx.fillStyle = '#0b101b';
-        ctx.fillRect(-bw / 2, -52 * sz, bw, 5);
+        ctx.fillRect(-bw / 2 - 1, hpY - 1, bw + 2, 7);
         ctx.fillStyle = isAlly ? '#4ade80' : '#fb7185';
-        ctx.fillRect(-bw / 2, -52 * sz, bw * pct, 5);
+        ctx.fillRect(-bw / 2, hpY, bw * pct, 5);
 
         ctx.restore();
       }
@@ -3071,10 +3244,31 @@
         ].sort((a, b) => a.u.y - b.u.y);
         drawList.forEach(({ u, isAlly }) => drawUnit(u, isAlly));
 
-        // Projectiles
+        // Projectiles (class-styled arrows & glowing magic orbs)
         battle.projectiles.forEach(p => {
-          ctx.fillStyle = p.color;
-          ctx.fillRect(p.x - 5, p.y - 3, 10, 6);
+          ctx.save();
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 12;
+          if (p.color === '#4ade80' || p.color === '#86efac') {
+            // Arrow with bright tip & fletching
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(p.x - 10, p.y - 1.5, 18, 3);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x + 5, p.y - 3.5, 7, 7);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(p.x - 13, p.y - 3.5, 4, 7);
+          } else {
+            // Glowing magic orb
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
         });
 
         // Skill VFX Animations
@@ -3639,7 +3833,7 @@
       });
 
       // Auto-update notification checker (silent if offline / version.json missing)
-      const APP_VERSION = '1.4.0';
+      const APP_VERSION = '1.5.0';
       function checkAppUpdate() {
         if (!/^https?:$/i.test(location.protocol)) return;
         fetch('https://balun19.github.io/menara-gacha/version.json?_=' + Date.now(), { cache: 'no-store' })
