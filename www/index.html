@@ -110,6 +110,9 @@
         <button id="cmd-leaderboard" type="button" class="btn-tap bg-[#1f2c47] hover:bg-[#2a3b5e] border border-amber-400/60 rounded-lg px-2 py-1 text-xs font-bold cursor-pointer" title="Leaderboard">
           🏆
         </button>
+        <button id="cmd-chat" type="button" class="btn-tap bg-[#1f2c47] hover:bg-[#2a3b5e] border border-emerald-400/60 rounded-lg px-2 py-1 text-xs font-bold cursor-pointer" title="Chat Global">
+          💬
+        </button>
       </div>
     </header>
 
@@ -152,29 +155,34 @@
           </div>
         </div>
 
-        <!-- 2D Pixel Battle Canvas -->
-        <div class="relative w-full border-2 border-[#2a3859] rounded-xl overflow-hidden">
-          <canvas id="battleCanvas" width="760" height="380"></canvas>
+        <!-- 2D Pixel Battle Canvas (bigger & cleaner without blocking buttons) -->
+        <div class="relative w-full border-2 border-[#2a3859] rounded-xl overflow-hidden shadow-lg">
+          <canvas id="battleCanvas" width="760" height="400" class="w-full h-auto block"></canvas>
           <div id="boss-alert-banner" class="hidden absolute inset-x-0 top-1.5 flex justify-center px-2 z-10 pointer-events-none">
-            <div class="w-full max-w-sm pop-in rounded-lg border border-rose-500/80 bg-[#1a0b10]/85 px-2.5 py-1.5 text-center shadow-lg">
+            <div class="w-full max-w-sm pop-in rounded-lg border border-rose-500/80 bg-[#1a0b10]/90 px-2.5 py-1.5 text-center shadow-lg">
               <div id="boss-alert-title" class="text-[11px] font-extrabold text-rose-300 leading-tight whitespace-normal break-words">⚠ BOSS SPAWNED!</div>
               <div id="boss-alert-stats" class="text-[10px] font-mono-num text-amber-200 leading-tight whitespace-normal break-words"></div>
               <div id="boss-alert-skills" class="text-[9px] text-slate-100 leading-tight whitespace-normal break-words"></div>
             </div>
           </div>
-          <div id="canvas-overlay" class="absolute inset-0 bg-[#0b101b]/75 flex flex-col items-center justify-center p-4 text-center">
-            <div class="text-lg sm:text-xl font-extrabold text-amber-300 mb-1" id="overlay-floor-title">Lantai 1 — Hutan Terlarang</div>
-            <p class="text-xs text-slate-300 max-w-md mb-3" id="overlay-floor-desc">
+          <div id="canvas-overlay" class="absolute inset-0 bg-[#0b101b]/55 flex flex-col items-center justify-center p-4 text-center pointer-events-none">
+            <div class="text-lg sm:text-xl font-extrabold text-amber-300 mb-1 drop-shadow" id="overlay-floor-title">Lantai 1 — Hutan Terlarang</div>
+            <p class="text-xs text-slate-200 max-w-md drop-shadow" id="overlay-floor-desc">
               Bentuk tim hingga 4 hero lalu daki menara! Tidak ada tombol mundur: hero yang gugur beserta <strong class="text-rose-400">equipment yang dipakai akan hilang permanen</strong>.
             </p>
-            <div class="flex flex-wrap items-center justify-center gap-2">
-              <button id="btn-prev-floor" type="button" class="btn-tap px-2.5 py-2 rounded-lg bg-[#1e2942] border border-[#3a4d78] text-xs font-bold text-slate-200 cursor-pointer">◀</button>
-              <button id="btn-start-floor" type="button" class="btn-tap px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-xs sm:text-sm tracking-wide shadow cursor-pointer">
-                MASUKI LANTAI 1
-              </button>
-              <button id="btn-next-floor" type="button" class="btn-tap px-2.5 py-2 rounded-lg bg-[#1e2942] border border-[#3a4d78] text-xs font-bold text-slate-200 cursor-pointer">▶</button>
-            </div>
           </div>
+        </div>
+
+        <!-- Floor Navigation & Entry Controls (below canvas) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0b101b] border border-[#2a3859] rounded-xl p-2">
+          <div class="flex items-center gap-1.5 flex-1 min-w-[170px]">
+            <button id="btn-prev-floor" type="button" class="btn-tap px-3 py-2 rounded-lg bg-[#1e2942] hover:bg-[#2a3b5e] border border-[#3a4d78] text-xs font-bold text-slate-200 cursor-pointer shrink-0">◀</button>
+            <select id="floor-select" aria-label="Pilih Lantai" class="flex-1 min-w-0 bg-[#131b2e] border border-[#3a4d78] rounded-lg px-2 py-2 text-xs font-bold text-amber-200 cursor-pointer"></select>
+            <button id="btn-next-floor" type="button" class="btn-tap px-3 py-2 rounded-lg bg-[#1e2942] hover:bg-[#2a3b5e] border border-[#3a4d78] text-xs font-bold text-slate-200 cursor-pointer shrink-0">▶</button>
+          </div>
+          <button id="btn-start-floor" type="button" class="btn-tap flex-1 sm:flex-none px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-xs sm:text-sm tracking-wide shadow cursor-pointer">
+            MASUKI LANTAI 1
+          </button>
         </div>
 
         <!-- Master Tactical Controls -->
@@ -515,6 +523,21 @@
   </div>
 
   <!-- Toast Notification -->
+  <!-- Modal Chat Global (hanya untuk pemain login) -->
+  <div id="chat-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-md max-h-[82vh] bg-[#131b2e] border border-[#2f4268] rounded-2xl shadow-2xl flex flex-col overflow-hidden pop-in">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#24324f] bg-[#0b101b]">
+        <h3 class="text-sm font-extrabold text-emerald-300">💬 Chat Global</h3>
+        <button id="btn-close-chat" type="button" class="btn-tap px-2.5 py-1 rounded-lg bg-[#1f2c47] hover:bg-[#2a3b5e] border border-[#3a4f7a] text-xs font-bold text-slate-200 cursor-pointer">Tutup</button>
+      </div>
+      <div id="chat-messages" class="p-3 overflow-y-auto flex-1 min-h-[220px] max-h-[50vh] flex flex-col gap-1.5 text-xs"></div>
+      <form id="chat-form" class="p-2.5 border-t border-[#24324f] bg-[#0b101b] flex items-center gap-1.5">
+        <input id="chat-input" type="text" maxlength="120" placeholder="Tulis pesan (maks 120 huruf)..." autocomplete="off" class="flex-1 min-w-0 bg-[#131b2e] border border-[#334155] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400" />
+        <button id="btn-send-chat" type="submit" class="btn-tap px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0b101b] font-extrabold text-xs shrink-0 cursor-pointer">Kirim</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal Notifikasi Update Otomatis -->
   <div id="update-modal" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="w-full max-w-xs bg-[#131b2e] border border-amber-400/50 rounded-2xl shadow-2xl p-4 flex flex-col gap-2.5 pop-in text-center">
@@ -1847,6 +1870,19 @@
         renderAutoRunBtn();
         document.getElementById('btn-prev-floor').disabled = game.selectedFloor <= 1;
         document.getElementById('btn-next-floor').disabled = game.selectedFloor >= game.maxFloor;
+        const floorSel = document.getElementById('floor-select');
+        if (floorSel) {
+          const maxF = Math.max(1, Number(game.maxFloor || 1));
+          if (floorSel.options.length !== maxF) {
+            let opts = '';
+            for (let fl = 1; fl <= maxF; fl++) {
+              const star = fl % 5 === 0 ? ' ★BOSS' : '';
+              opts += `<option value="${fl}">Lantai ${fl}${star}</option>`;
+            }
+            floorSel.innerHTML = opts;
+          }
+          floorSel.value = String(game.selectedFloor);
+        }
 
         // Party strip
         const strip = document.getElementById('party-strip');
@@ -2167,7 +2203,7 @@
       const canvas = document.getElementById('battleCanvas');
       const ctx = canvas.getContext('2d');
       const CW = 760;
-      const CH = 380;
+      const CH = 400;
 
       const battle = {
         active: false,
@@ -2960,7 +2996,7 @@
       function drawUnit(u, isAlly) {
         if (u.hp <= 0) return;
         const bob = Math.sin(u.bob) * 2.5;
-        const sz = u.isBoss ? 1.75 : 1.18;
+        const sz = u.isBoss ? 1.95 : 1.32;
         ctx.save();
         ctx.translate(u.x, u.y);
 
@@ -3047,45 +3083,57 @@
           const alpha = Math.max(0, fx.life / fx.maxLife);
           ctx.save();
           ctx.globalAlpha = alpha;
+          ctx.shadowColor = fx.color;
+          ctx.shadowBlur = 22 * alpha;
           if (fx.type === 'ring') {
-            const rad = 18 + (fx.r || 160) * prog;
+            const rad = 22 + (fx.r || 190) * prog;
             ctx.strokeStyle = fx.color;
-            ctx.lineWidth = 6 * alpha + 2;
+            ctx.lineWidth = 9 * alpha + 2.5;
             ctx.beginPath();
             ctx.arc(fx.x, fx.y, rad, 0, Math.PI * 2);
             ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3 * alpha;
+            ctx.beginPath();
+            ctx.arc(fx.x, fx.y, Math.max(8, rad * 0.72), 0, Math.PI * 2);
+            ctx.stroke();
           } else if (fx.type === 'slash') {
             const d = fx.dir || 1;
-            ctx.translate(fx.x + d * prog * 45, fx.y);
+            ctx.translate(fx.x + d * prog * 58, fx.y);
             ctx.strokeStyle = fx.color;
-            ctx.lineWidth = 10 * alpha + 2;
+            ctx.lineWidth = 15 * alpha + 3;
             ctx.beginPath();
-            ctx.arc(0, 0, 38 + prog * 24, d > 0 ? -1.1 : Math.PI - 1.1, d > 0 ? 1.1 : Math.PI + 1.1);
+            ctx.arc(0, 0, 48 + prog * 34, d > 0 ? -1.25 : Math.PI - 1.25, d > 0 ? 1.25 : Math.PI + 1.25);
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 5 * alpha + 1;
+            ctx.beginPath();
+            ctx.arc(0, 0, 50 + prog * 34, d > 0 ? -1.05 : Math.PI - 1.05, d > 0 ? 1.05 : Math.PI + 1.05);
             ctx.stroke();
           } else if (fx.type === 'beam') {
             const startX = fx.x;
-            const curX = startX + ((fx.tx || 580) - startX) * Math.min(1, prog * 1.4);
+            const curX = startX + ((fx.tx || 580) - startX) * Math.min(1, prog * 1.5);
+            const bh = 38 * alpha + 10;
             ctx.fillStyle = fx.color;
-            const bh = 26 * alpha + 8;
             ctx.fillRect(Math.min(startX, curX), fx.y - bh / 2, Math.abs(curX - startX), bh);
             ctx.fillStyle = '#ffffff';
-            ctx.fillRect(Math.min(startX, curX), fx.y - bh / 4, Math.abs(curX - startX), bh / 2);
+            ctx.fillRect(Math.min(startX, curX), fx.y - bh / 3.2, Math.abs(curX - startX), bh / 1.6);
           } else if (fx.type === 'rain') {
-            const cnt = fx.count || 8;
+            const cnt = fx.count || 10;
             for (let k = 0; k < cnt; k++) {
-              const rx = fx.x - 110 + (k * 220 / Math.max(1, cnt - 1));
-              const ry = -20 + ((prog * 1.3 + k * 0.08) % 1) * (fx.y + 30);
+              const rx = fx.x - 135 + (k * 270 / Math.max(1, cnt - 1));
+              const ry = -24 + ((prog * 1.45 + k * 0.08) % 1) * (fx.y + 42);
               ctx.fillStyle = fx.color;
-              ctx.fillRect(rx - 4, ry - 24, 8, 32);
+              ctx.fillRect(rx - 5.5, ry - 32, 11, 44);
               ctx.fillStyle = '#ffffff';
-              ctx.fillRect(rx - 1.5, ry - 20, 3, 22);
+              ctx.fillRect(rx - 2, ry - 26, 4, 30);
             }
           }
           ctx.restore();
         });
         if (battle.flash) {
           ctx.save();
-          ctx.globalAlpha = 0.22 * (battle.flash.life / battle.flash.maxLife);
+          ctx.globalAlpha = 0.32 * (battle.flash.life / battle.flash.maxLife);
           ctx.fillStyle = battle.flash.color;
           ctx.fillRect(0, 0, CW, CH);
           ctx.restore();
@@ -3102,10 +3150,10 @@
         // Floating damage text
         battle.texts.forEach(t => {
           ctx.globalAlpha = Math.min(1, t.life * 1.4);
-          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.font = '800 17px Inter, sans-serif';
           ctx.textAlign = 'center';
           ctx.strokeStyle = '#0b101b';
-          ctx.lineWidth = 3.5;
+          ctx.lineWidth = 4.2;
           ctx.strokeText(t.text, t.x, t.y);
           ctx.fillStyle = t.color;
           ctx.fillText(t.text, t.x, t.y);
@@ -3313,6 +3361,150 @@
       lbModal.addEventListener('click', (ev) => {
         if (ev.target === lbModal) lbModal.classList.add('hidden');
       });
+
+      const floorSelectEl = document.getElementById('floor-select');
+      if (floorSelectEl) {
+        floorSelectEl.addEventListener('change', () => {
+          const fl = Number(floorSelectEl.value || 1);
+          if (fl >= 1 && fl <= (game.maxFloor || 1)) {
+            stopAutoRun();
+            game.selectedFloor = fl;
+            delete document.getElementById('overlay-floor-desc').dataset.resultMsg;
+            renderAllUI();
+          }
+        });
+      }
+
+      // Global Chat (Firestore real-time, only active while modal is open)
+      const CHAT_COLLECTION = 'menara_gacha_chat';
+      let chatUnsub = null;
+      let chatLastSentAt = 0;
+      const chatModal = document.getElementById('chat-modal');
+      const chatMsgsEl = document.getElementById('chat-messages');
+      const chatFormEl = document.getElementById('chat-form');
+      const chatInputEl = document.getElementById('chat-input');
+
+      function stopChatListener() {
+        if (chatUnsub) { try { chatUnsub(); } catch (e) {} chatUnsub = null; }
+      }
+      function renderChatLocked() {
+        stopChatListener();
+        if (chatFormEl) chatFormEl.classList.add('hidden');
+        if (!chatMsgsEl) return;
+        chatMsgsEl.innerHTML = `
+          <div class="text-center py-6 px-3 flex flex-col items-center gap-3">
+            <div class="text-3xl">🔒</div>
+            <div class="text-xs font-bold text-slate-200">Login Google diperlukan untuk membuka &amp; mengirim Chat Global.</div>
+            <button id="btn-chat-login" type="button" class="btn-tap w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold flex items-center justify-center gap-2 shadow cursor-pointer">
+              <span>Masuk dengan Google</span>
+            </button>
+          </div>
+        `;
+        const b = document.getElementById('btn-chat-login');
+        if (b) b.addEventListener('click', () => { signInWithGoogle(); });
+      }
+      function openChatModal() {
+        chatModal.classList.remove('hidden');
+        if (!cloudState.user || !cloudState.db) { renderChatLocked(); return; }
+        if (chatFormEl) chatFormEl.classList.remove('hidden');
+        chatMsgsEl.innerHTML = '<div class="text-center text-slate-400 py-6">Memuat chat...</div>';
+        stopChatListener();
+        try {
+          chatUnsub = cloudState.db.collection(CHAT_COLLECTION)
+            .orderBy('createdAt', 'desc')
+            .limit(30)
+            .onSnapshot(snap => {
+              const rows = [];
+              snap.forEach(doc => rows.push({ id: doc.id, ...(doc.data() || {}) }));
+              rows.reverse();
+              chatMsgsEl.innerHTML = '';
+              if (!rows.length) {
+                const empty = document.createElement('div');
+                empty.className = 'text-center text-slate-400 py-6';
+                empty.textContent = 'Belum ada pesan. Mulai obrolan pertama!';
+                chatMsgsEl.appendChild(empty);
+                return;
+              }
+              rows.forEach(r => {
+                const isMe = cloudState.user && r.uid === cloudState.user.uid;
+                const wrap = document.createElement('div');
+                wrap.className = `rounded-xl px-2.5 py-1.5 border ${isMe ? 'bg-emerald-500/12 border-emerald-400/40' : 'bg-[#0b101b] border-[#24324f]'}`;
+
+                const top = document.createElement('div');
+                top.className = 'flex items-center justify-between gap-2 mb-0.5';
+
+                const sender = document.createElement('span');
+                sender.className = 'text-[10px] font-extrabold truncate';
+                const safeColor = /^#[0-9a-fA-F]{6}$/.test(String(r.color || '')) ? r.color : '#fcd34d';
+                sender.style.color = safeColor;
+                sender.textContent = `[L${Number(r.floor || 1)}] ${String(r.name || 'PEMAIN')}`;
+                top.appendChild(sender);
+
+                if (isMe) {
+                  const delBtn = document.createElement('button');
+                  delBtn.type = 'button';
+                  delBtn.className = 'text-[10px] text-rose-300 hover:text-rose-200 font-bold cursor-pointer px-1';
+                  delBtn.textContent = '×';
+                  delBtn.title = 'Hapus pesan';
+                  delBtn.addEventListener('click', () => {
+                    cloudState.db.collection(CHAT_COLLECTION).doc(r.id).delete().catch(() => {});
+                  });
+                  top.appendChild(delBtn);
+                }
+
+                const body = document.createElement('div');
+                body.className = 'text-xs text-slate-100 break-words leading-snug';
+                body.textContent = String(r.text || '');
+
+                wrap.appendChild(top);
+                wrap.appendChild(body);
+                chatMsgsEl.appendChild(wrap);
+              });
+              chatMsgsEl.scrollTop = chatMsgsEl.scrollHeight;
+            }, err => {
+              console.error('Chat error:', err);
+              chatMsgsEl.innerHTML = '<div class="text-center text-rose-300 py-5 text-[11px]">Gagal memuat chat.<br/><span class="text-slate-400">Pastikan Rules Firestore untuk <code>menara_gacha_chat</code> sudah dipublish.</span></div>';
+            });
+        } catch (err) {
+          chatMsgsEl.innerHTML = '<div class="text-center text-rose-300 py-5 text-[11px]">Chat belum siap. Pastikan Rules Firestore sudah diperbarui.</div>';
+        }
+      }
+      document.getElementById('cmd-chat').addEventListener('click', openChatModal);
+      document.getElementById('btn-close-chat').addEventListener('click', () => {
+        stopChatListener();
+        chatModal.classList.add('hidden');
+      });
+      chatModal.addEventListener('click', (ev) => {
+        if (ev.target === chatModal) { stopChatListener(); chatModal.classList.add('hidden'); }
+      });
+      if (chatFormEl) {
+        chatFormEl.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          if (!cloudState.user || !cloudState.db) { renderChatLocked(); return; }
+          const text = (chatInputEl.value || '').trim().slice(0, 120);
+          if (!text) return;
+          const now = Date.now();
+          if (now - chatLastSentAt < 5000) {
+            const wait = Math.ceil((5000 - (now - chatLastSentAt)) / 1000);
+            showToast(`Tunggu ${wait} detik sebelum kirim pesan lagi.`);
+            return;
+          }
+          chatLastSentAt = now;
+          chatInputEl.value = '';
+          try {
+            await cloudState.db.collection(CHAT_COLLECTION).add({
+              uid: cloudState.user.uid,
+              name: String(game.profileName || 'MENARA GACHA').slice(0, 24),
+              color: /^#[0-9a-fA-F]{6}$/.test(String(game.profileColor || '')) ? game.profileColor : '#fcd34d',
+              floor: Number(game.maxFloor || 1),
+              text,
+              createdAt: now
+            });
+          } catch (err) {
+            showToast('Gagal kirim pesan (cek Rules Firestore).');
+          }
+        });
+      }
       document.getElementById('cmd-speed').addEventListener('click', () => {
         battle.speed = battle.speed === 1 ? 2 : 1;
         document.getElementById('cmd-speed').textContent = `${battle.speed}x`;
@@ -3447,7 +3639,7 @@
       });
 
       // Auto-update notification checker (silent if offline / version.json missing)
-      const APP_VERSION = '1.3.2';
+      const APP_VERSION = '1.4.0';
       function checkAppUpdate() {
         if (!/^https?:$/i.test(location.protocol)) return;
         fetch('https://balun19.github.io/menara-gacha/version.json?_=' + Date.now(), { cache: 'no-store' })
