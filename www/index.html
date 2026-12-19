@@ -209,7 +209,7 @@
         </div>
 
         <!-- Tower Anomaly + Daily Bounty -->
-        <div id="floor-anomaly-bar" class="hidden rounded-xl border border-[#2c3b5c] bg-[#0b101b]/90 px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]"></div>
+        <div id="floor-anomaly-bar" class="rounded-xl border border-[#2c3b5c] bg-[#0b101b]/90 px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]"></div>
         <div id="daily-bounty-box" class="rounded-xl border border-[#273452] bg-[#0b101b]/80 p-2.5 flex flex-col gap-1.5"></div>
       </div>
     </section>
@@ -1837,15 +1837,11 @@
         }
         updateBossCooldownUI();
         const anBar = document.getElementById('floor-anomaly-bar');
-        const an = getFloorAnomaly(game.selectedFloor);
-        if (anBar) {
-          if (an) {
-            anBar.classList.remove('hidden');
-            anBar.style.borderColor = `${an.color}66`;
-            anBar.innerHTML = `<span class="font-extrabold shrink-0" style="color:${an.color}">${an.icon} ${an.name}</span><span class="text-slate-300 text-[10px] text-right">${an.desc}</span>`;
-          } else {
-            anBar.classList.add('hidden');
-          }
+        const an = getFloorAnomaly(game.selectedFloor) || FLOOR_ANOMALIES[0];
+        if (anBar && an) {
+          anBar.classList.remove('hidden');
+          anBar.style.borderColor = `${an.color}66`;
+          anBar.innerHTML = `<span class="font-extrabold shrink-0" style="color:${an.color}">${an.icon} ${an.name}</span><span class="text-slate-300 text-[10px] text-right">${an.desc}</span>`;
         }
         renderDailyBounty();
         renderAutoRunBtn();
@@ -2200,10 +2196,21 @@
         { id: 'sanctuary', name: 'Tanah Suci', icon: '🕊️', color: '#4ade80', desc: 'HP Hero +10% • Pemulihan alami +10%', atkMult: 1, defMult: 1.08, cdMult: 1, enemyHpMult: 1, allyHpMult: 1.1, goldMult: 1, dropBonus: 1 },
         { id: 'fog', name: 'Kabut Gelap', icon: '🌫️', color: '#c084fc', desc: 'DEF semua -15% • Gold +20%', atkMult: 1.08, defMult: 0.85, cdMult: 1, enemyHpMult: 1, allyHpMult: 1, goldMult: 1.2, dropBonus: 1 }
       ];
+      let activeRunAnomaly = null;
+      let nextFloorAnomalies = {};
+      function rollRandomAnomaly(excludeId) {
+        const pool = FLOOR_ANOMALIES.filter(a => a.id !== excludeId);
+        return pool[Math.floor(Math.random() * pool.length)] || FLOOR_ANOMALIES[0];
+      }
       function getFloorAnomaly(floor) {
-        if (!floor || floor <= 2) return null;
-        const idx = ((floor * 7 + 3) % FLOOR_ANOMALIES.length);
-        return FLOOR_ANOMALIES[idx];
+        if (!floor || floor < 1) return null;
+        if (battle && battle.active && battle.floor === floor && activeRunAnomaly) {
+          return activeRunAnomaly;
+        }
+        if (!nextFloorAnomalies[floor]) {
+          nextFloorAnomalies[floor] = rollRandomAnomaly(null);
+        }
+        return nextFloorAnomalies[floor];
       }
       function todayKey() {
         const d = new Date();
@@ -2447,7 +2454,8 @@
         battle.fx = [];
         battle.flash = null;
 
-        const battleAn = getFloorAnomaly(battle.floor);
+        activeRunAnomaly = nextFloorAnomalies[battle.floor] || rollRandomAnomaly(null);
+        const battleAn = activeRunAnomaly;
         battle.allies = partyHeroes.filter(h => h.hp > 0).map((h, i) => {
           const c = CLASSES[h.classId];
           const aHpMult = battleAn ? battleAn.allyHpMult : 1;
@@ -2496,7 +2504,7 @@
           const isFirstClear = battle.floor >= (game.maxFloor || 1);
           const floorGap = Math.max(0, (game.maxFloor || 1) - battle.floor);
           const effFloor = battle.floor >= 50 ? 50 : battle.floor;
-          const winAn = getFloorAnomaly(battle.floor);
+          const winAn = activeRunAnomaly || getFloorAnomaly(battle.floor);
           const econScarcity = progressFloor >= 80 ? 0.15 : (progressFloor >= 70 ? 0.25 : (progressFloor >= 60 ? 0.35 : (progressFloor >= 50 ? 0.45 : 1)));
           const repeatGoldMult = isFirstClear ? (battle.floor % 5 === 0 ? 1.5 : 1.4) : (floorGap >= 5 ? 0.5 : 0.75);
           const repeatGemMult = isFirstClear ? (battle.floor % 5 === 0 ? 1.5 : 1.4) : (floorGap >= 5 ? 0.35 : 0.5);
@@ -2550,6 +2558,11 @@
             '<span class="text-rose-400 font-bold">Seluruh tim gugur!</span> Panggil hero baru di menu Summon.';
         }
 
+        if (battle.floor >= 1) {
+          const prevId = activeRunAnomaly ? activeRunAnomaly.id : null;
+          nextFloorAnomalies[battle.floor] = rollRandomAnomaly(prevId);
+        }
+        activeRunAnomaly = null;
         document.getElementById('canvas-overlay').classList.remove('hidden');
         saveGame();
         renderAllUI();
@@ -3434,7 +3447,7 @@
       });
 
       // Auto-update notification checker (silent if offline / version.json missing)
-      const APP_VERSION = '1.3.0';
+      const APP_VERSION = '1.3.2';
       function checkAppUpdate() {
         if (!/^https?:$/i.test(location.protocol)) return;
         fetch('https://balun19.github.io/menara-gacha/version.json?_=' + Date.now(), { cache: 'no-store' })
@@ -3459,5 +3472,6 @@
 
     })();
   </script>
+  <script src="firebase-bridge.js"></script>
 </body>
 </html>
