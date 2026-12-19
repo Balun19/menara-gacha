@@ -3,11 +3,22 @@
   "appName": "Menara Gacha",
   "webDir": "www",
   "server": {
-    "androidScheme": "https"
+    "url": "https://balun19.github.io/menara-gacha/",
+    "cleartext": false,
+    "androidScheme": "https",
+    "allowNavigation": [
+      "balun19.github.io",
+      "*.firebaseapp.com",
+      "*.googleapis.com",
+      "accounts.google.com"
+    ]
   },
   "plugins": {
     "GoogleAuth": {
-      "scopes": ["profile", "email"],
+      "scopes": [
+        "profile",
+        "email"
+      ],
       "serverClientId": "522196306864-ocjgoi832ha62720bjmvabk6ng8qo05b.apps.googleusercontent.com",
       "forceCodeForRefreshToken": true
     }
