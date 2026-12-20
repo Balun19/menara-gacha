@@ -1,3 +1,5 @@
 {
-  "version": "1.9.6"
+  "version": "1.9.7",
+  "date": "2026-12-21",
+  "notes": "Fitur baru Dungeon Latihan bersih dari v1.9.6: reset 2x sehari (00:00 & 12:00 WIB, maks 3 tiket), tanpa Sapu Bersih/beli tiket, bonus Gold melimpah (5K - 2,5M G)."
 }
