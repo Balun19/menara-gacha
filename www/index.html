@@ -68,75 +68,48 @@
     .pop-in { animation: popIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .toast-msg {
       position: fixed;
-      bottom: 16px;
+      top: 62px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 60;
+      z-index: 70;
       pointer-events: none;
+      max-width: calc(100vw - 24px);
+    }
+    .bnav-btn.active {
+      color: #fcd34d;
+    }
+    .bnav-btn.active .bnav-icon {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(251, 191, 36, 0.65);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center py-1.5 px-2 sm:px-3">
+<body class="min-h-screen flex flex-col items-center py-1.5 px-2 sm:px-3 pb-24">
   <div class="w-full max-w-4xl flex flex-col gap-1.5">
-    <!-- Header Resource Bar -->
-    <header class="bg-[#131b2e] border border-[#273452] rounded-xl px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 shadow-lg">
-      <button id="hdr-profile-btn" type="button" class="flex items-center gap-2.5 text-left cursor-pointer group" title="Edit Account Name & Color">
-        <div id="hdr-avatar" class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-[#0b101b] flex items-center justify-center font-extrabold text-sm shadow">
+    <!-- Header Resource Bar (Clean 1-Row) -->
+    <header class="sticky top-0 z-30 bg-[#131b2e]/95 backdrop-blur-md border border-[#273452] rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 shadow-lg">
+      <button id="hdr-profile-btn" type="button" class="flex items-center gap-2 text-left cursor-pointer group min-w-0" title="Edit Nama Akun">
+        <div id="hdr-avatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-[#0b101b] flex items-center justify-center font-extrabold text-sm shadow shrink-0">
           M
         </div>
-        <div class="leading-tight">
-          <div id="hdr-account-name" class="text-sm sm:text-base font-extrabold tracking-tight group-hover:underline" style="color:#fcd34d">MENARA GACHA</div>
-          <div class="text-[11px] text-cyan-300 font-medium">Best Floor: <span id="hdr-max-floor" class="font-mono-num">1</span></div>
+        <div class="leading-tight min-w-0">
+          <div id="hdr-account-name" class="text-xs sm:text-sm font-extrabold tracking-tight truncate group-hover:underline" style="color:#fcd34d">MENARA GACHA</div>
+          <div class="text-[10px] text-cyan-300 font-medium">Lantai Tertinggi: <span id="hdr-max-floor" class="font-mono-num">1</span></div>
         </div>
       </button>
 
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
+      <div class="flex items-center gap-1.5 text-[11px] shrink-0">
         <div class="flex items-center gap-1 bg-[#0b101b] border border-[#2a3859] rounded-lg px-2 py-1">
           <span>💎</span><span id="hdr-gems" class="font-mono-num font-bold text-cyan-300">100</span>
         </div>
         <div class="flex items-center gap-1 bg-[#0b101b] border border-[#2a3859] rounded-lg px-2 py-1">
           <span>🪙</span><span id="hdr-gold" class="font-mono-num font-bold text-amber-300">0</span>
         </div>
-        <div class="flex items-center gap-1 bg-[#0b101b] border border-[#2a3859] rounded-lg px-2 py-1">
-          <span>👥</span><span id="hdr-roster" class="font-mono-num font-bold text-white">1/20</span>
-        </div>
-
-        <button id="cmd-guide" type="button" class="btn-tap bg-[#1f2c47] hover:bg-[#2a3b5e] border border-cyan-400/50 rounded-lg px-2 py-1 text-xs font-bold cursor-pointer" title="Panduan">
-          📖
-        </button>
-        <button id="btn-mute" type="button" class="btn-tap bg-[#1f2c47] hover:bg-[#2a3b5e] border border-[#3a4f7a] rounded-lg px-2 py-1 text-xs font-bold cursor-pointer" title="Suara">
-          🔊
-        </button>
-        <button id="cmd-leaderboard" type="button" class="btn-tap bg-[#1f2c47] hover:bg-[#2a3b5e] border border-amber-400/60 rounded-lg px-2 py-1 text-xs font-bold cursor-pointer" title="Leaderboard">
-          🏆
-        </button>
-        <button id="cmd-chat" type="button" class="btn-tap bg-[#1f2c47] hover:bg-[#2a3b5e] border border-emerald-400/60 rounded-lg px-2 py-1 text-xs font-bold cursor-pointer" title="Chat Global">
-          💬
+        <button id="btn-menu-drawer" type="button" class="relative btn-tap bg-[#1f2c47] hover:bg-[#2a3b5e] border border-[#3a4f7a] rounded-lg w-8 h-8 flex items-center justify-center text-base font-bold text-slate-100 cursor-pointer" title="Menu">
+          ☰<span id="chat-dot-menu" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 border border-[#0f1626] animate-pulse"></span>
         </button>
       </div>
     </header>
-
-    <!-- Main Navigation Tabs -->
-    <nav class="grid grid-cols-6 gap-1 sm:gap-1.5">
-      <button id="tab-tower" type="button" class="tab-btn active btn-tap py-2 px-1 rounded-xl border border-[#2c3b5e] bg-[#131b2e] text-[10px] sm:text-sm font-bold text-slate-200 cursor-pointer truncate">
-        🗼 Tower
-      </button>
-      <button id="tab-summon" type="button" class="tab-btn btn-tap py-2 px-1 rounded-xl border border-[#2c3b5e] bg-[#131b2e] text-[10px] sm:text-sm font-bold text-slate-200 cursor-pointer truncate">
-        ✨ Summon
-      </button>
-      <button id="tab-hero" type="button" class="tab-btn btn-tap py-2 px-1 rounded-xl border border-[#2c3b5e] bg-[#131b2e] text-[10px] sm:text-sm font-bold text-slate-200 cursor-pointer truncate">
-        ⚔️ Heroes
-      </button>
-      <button id="tab-inv" type="button" class="tab-btn btn-tap py-2 px-1 rounded-xl border border-[#2c3b5e] bg-[#131b2e] text-[10px] sm:text-sm font-bold text-slate-200 cursor-pointer truncate">
-        🎒 Bag
-      </button>
-      <button id="tab-shop" type="button" class="relative tab-btn btn-tap py-2 px-1 rounded-xl border border-[#2c3b5e] bg-[#131b2e] text-[10px] sm:text-sm font-bold text-slate-200 cursor-pointer truncate">
-        🛒 Shop<span id="shop-dot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-400"></span>
-      </button>
-      <button id="tab-base" type="button" class="tab-btn btn-tap py-2 px-1 rounded-xl border border-[#2c3b5e] bg-[#131b2e] text-[10px] sm:text-sm font-bold text-slate-200 cursor-pointer truncate">
-        🏰 Base
-      </button>
-    </nav>
 
     <!-- TAB 1: MENARA (TOWER COMBAT) -->
     <section id="view-tower" class="flex flex-col gap-2.5">
@@ -312,9 +285,10 @@
           <div class="pt-2 border-t border-[#24324f] flex flex-col gap-2">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">Crafting Equipment</h3>
-              <div class="flex gap-1">
-                <button id="craft-tab-weapon" type="button" class="btn-tap px-2.5 py-1 rounded-lg border border-amber-400 bg-amber-400 text-[#0b101b] text-[11px] font-extrabold cursor-pointer">⚔️ Weapon</button>
-                <button id="craft-tab-armor" type="button" class="btn-tap px-2.5 py-1 rounded-lg border border-[#334155] bg-[#0b101b] text-slate-300 text-[11px] font-bold cursor-pointer">🛡️ Armor</button>
+              <div class="flex gap-1 flex-wrap justify-end">
+                <button id="craft-tab-weapon" type="button" class="btn-tap px-2 py-1 rounded-lg border border-amber-400 bg-amber-400 text-[#0b101b] text-[11px] font-extrabold cursor-pointer">⚔️ Weapon</button>
+                <button id="craft-tab-armor" type="button" class="btn-tap px-2 py-1 rounded-lg border border-[#334155] bg-[#0b101b] text-slate-300 text-[11px] font-bold cursor-pointer">🛡️ Armor</button>
+                <button id="craft-tab-upgrade" type="button" class="btn-tap px-2 py-1 rounded-lg border border-[#334155] bg-[#0b101b] text-emerald-300 text-[11px] font-bold cursor-pointer">♻️ Upgrade</button>
               </div>
             </div>
             <p class="text-[10px] text-slate-400">Mulai tier <strong class="text-purple-300">Epic</strong> hingga <strong class="text-cyan-300">Divine</strong>, craft memiliki peluang gagal (bahan hangus).</p>
@@ -336,6 +310,7 @@
 
     <!-- TAB 5: SHOP -->
     <section id="view-shop" class="hidden flex flex-col gap-2.5">
+      <button type="button" data-goto-tab="more" class="btn-tap self-start px-2.5 py-1 rounded-lg bg-[#131b2e] border border-[#273452] text-[11px] font-bold text-slate-300 cursor-pointer">← Kembali ke Lainnya</button>
       <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-2.5 sm:p-3 shadow-xl flex flex-col gap-2">
         <!-- Free 100 Gems every 5 min (Non-Stacking) -->
         <div class="bg-gradient-to-r from-[#0c2336] to-[#131b2e] border border-cyan-400/50 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
@@ -364,6 +339,7 @@
 
     <!-- TAB 4: MARKAS (BASE & GRAVEYARD) -->
     <section id="view-base" class="hidden flex flex-col gap-2.5">
+      <button type="button" data-goto-tab="more" class="btn-tap self-start px-2.5 py-1 rounded-lg bg-[#131b2e] border border-[#273452] text-[11px] font-bold text-slate-300 cursor-pointer">← Kembali ke Lainnya</button>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         <!-- Base Upgrades -->
         <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-4 shadow-xl flex flex-col gap-2.5">
@@ -537,6 +513,134 @@
         <input id="chat-input" type="text" maxlength="120" placeholder="Tulis pesan (maks 120 huruf)..." autocomplete="off" class="flex-1 min-w-0 bg-[#131b2e] border border-[#334155] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400" />
         <button id="btn-send-chat" type="submit" class="btn-tap px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0b101b] font-extrabold text-xs shrink-0 cursor-pointer">Kirim</button>
       </form>
+    </div>
+  </div>
+
+    <!-- TAB 5: LAINNYA (HUB) -->
+    <section id="view-more" class="hidden flex flex-col gap-2.5">
+      <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-3 flex flex-col gap-2.5 shadow-xl">
+        <div class="text-sm font-extrabold text-amber-300">Menu Lainnya</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-goto-tab="shop" class="relative btn-tap bg-[#0b101b] hover:bg-[#1a243d] border border-[#2a3859] rounded-xl p-3 text-left flex flex-col gap-1 cursor-pointer">
+            <span class="text-xl">🛒</span>
+            <span class="text-xs font-extrabold text-white">Supply Shop</span>
+            <span class="text-[10px] text-slate-400">Beli material & +100 Gems gratis</span>
+            <span id="more-shop-dot" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          </button>
+          <button type="button" data-goto-tab="base" class="btn-tap bg-[#0b101b] hover:bg-[#1a243d] border border-[#2a3859] rounded-xl p-3 text-left flex flex-col gap-1 cursor-pointer">
+            <span class="text-xl">🏰</span>
+            <span class="text-xs font-extrabold text-white">Markas</span>
+            <span class="text-[10px] text-slate-400">Upgrade, Cloud Save & Profil</span>
+          </button>
+          <button type="button" data-open-modal="leaderboard" class="btn-tap bg-[#0b101b] hover:bg-[#1a243d] border border-amber-400/40 rounded-xl p-3 text-left flex flex-col gap-1 cursor-pointer">
+            <span class="text-xl">🏆</span>
+            <span class="text-xs font-extrabold text-amber-300">Leaderboard</span>
+            <span class="text-[10px] text-slate-400">Peringkat lantai tertinggi</span>
+          </button>
+          <button type="button" data-open-modal="chat" class="relative btn-tap bg-[#0b101b] hover:bg-[#1a243d] border border-emerald-400/40 rounded-xl p-3 text-left flex flex-col gap-1 cursor-pointer">
+            <span class="text-xl">💬</span>
+            <span class="text-xs font-extrabold text-emerald-300">Chat Global</span>
+            <span class="text-[10px] text-slate-400">Ngobrol dengan pemain lain</span>
+            <span id="chat-dot-more" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+          </button>
+        </div>
+        <button id="btn-open-worldboss" type="button" class="relative btn-tap w-full bg-gradient-to-r from-[#2c0d18] via-[#1b1124] to-[#131b2e] hover:brightness-110 border border-rose-500/60 rounded-xl p-3 text-left flex items-center justify-between gap-2 cursor-pointer">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-2xl shrink-0">👹</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-rose-300">World Boss</span>
+                <span id="wb-more-badge" class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono-num font-bold">MEMUAT</span>
+              </div>
+              <div id="wb-more-sub" class="text-[10px] text-slate-300 truncate">Siklus 5 jam • Aktif 1 jam • Tanpa Permadeath</div>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold text-rose-200 shrink-0">Masuk →</span>
+          <span id="wb-dot-more" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-amber-400 border border-[#0f1626] animate-pulse"></span>
+        </button>
+        <div class="mt-1 pt-2.5 border-t border-[#24324f]">
+          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Segera Hadir</div>
+          <div class="grid grid-cols-2 gap-1.5 text-center">
+            <div class="bg-[#0b101b]/70 border border-[#23304d] rounded-xl py-2 px-1 opacity-75">
+              <div class="text-sm">⚔️</div>
+              <div class="text-[10px] font-bold text-slate-300">PvP / Ranked</div>
+            </div>
+            <div class="bg-[#0b101b]/70 border border-[#23304d] rounded-xl py-2 px-1 opacity-75">
+              <div class="text-sm">🧬</div>
+              <div class="text-[10px] font-bold text-slate-300">Trait Hero</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  <!-- Menu Drawer Modal (Hamburger ☰) -->
+  <div id="menu-drawer-modal" class="hidden fixed inset-0 z-[55] bg-black/70 backdrop-blur-sm flex items-start justify-end p-3">
+    <div class="w-full max-w-[260px] mt-11 bg-[#131b2e] border border-[#3a4f7a] rounded-2xl shadow-2xl p-3 flex flex-col gap-2 pop-in">
+      <div class="flex items-center justify-between pb-1.5 border-b border-[#24324f]">
+        <span class="text-xs font-extrabold text-amber-300">Menu Cepat</span>
+        <button id="btn-close-drawer" type="button" class="btn-tap px-2 py-0.5 rounded-lg bg-[#0b101b] text-slate-300 text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="flex items-center justify-between px-2.5 py-2 rounded-xl bg-[#0b101b] border border-[#2a3859] text-xs">
+        <span class="text-slate-300">👥 Slot Hero (Roster)</span>
+        <span id="hdr-roster" class="font-mono-num font-bold text-white">1/20</span>
+      </div>
+      <button id="cmd-guide" type="button" class="btn-tap w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#1f2c47] hover:bg-[#2a3b5e] border border-cyan-400/40 text-xs font-bold text-slate-100 cursor-pointer text-left">
+        <span>📖</span><span>Panduan Permainan</span>
+      </button>
+      <button id="btn-mute" type="button" class="btn-tap w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#1f2c47] hover:bg-[#2a3b5e] border border-[#3a4f7a] text-xs font-bold text-slate-100 cursor-pointer text-left">
+        <span>🔊</span><span>Suara: Aktif</span>
+      </button>
+      <button id="cmd-leaderboard" type="button" class="btn-tap w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#1f2c47] hover:bg-[#2a3b5e] border border-amber-400/50 text-xs font-bold text-amber-200 cursor-pointer text-left">
+        <span>🏆</span><span>Leaderboard</span>
+      </button>
+      <button id="cmd-chat" type="button" class="relative btn-tap w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#1f2c47] hover:bg-[#2a3b5e] border border-emerald-400/50 text-xs font-bold text-emerald-200 cursor-pointer text-left">
+        <span class="flex items-center gap-2.5"><span>💬</span><span>Chat Global</span></span>
+        <span id="chat-dot-drawer" class="hidden w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Fixed Bottom Navigation Bar (5 Tab) -->
+  <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 z-40 bg-[#0f1626]/95 backdrop-blur-md border-t border-[#273452]">
+    <div class="max-w-4xl mx-auto grid grid-cols-5 gap-1 px-2 py-1.5">
+      <button id="tab-tower" type="button" class="bnav-btn active btn-tap flex flex-col items-center justify-center gap-0.5 py-0.5 text-slate-400 cursor-pointer">
+        <span class="bnav-icon w-9 h-6 rounded-full border border-transparent flex items-center justify-center text-sm">🗼</span>
+        <span class="tab-label text-[10px] font-bold leading-none">Menara</span>
+      </button>
+      <button id="tab-hero" type="button" class="bnav-btn btn-tap flex flex-col items-center justify-center gap-0.5 py-0.5 text-slate-400 cursor-pointer">
+        <span class="bnav-icon w-9 h-6 rounded-full border border-transparent flex items-center justify-center text-sm">⚔️</span>
+        <span class="tab-label text-[10px] font-bold leading-none">Hero</span>
+      </button>
+      <button id="tab-summon" type="button" class="bnav-btn btn-tap flex flex-col items-center justify-center gap-0.5 py-0.5 text-slate-400 cursor-pointer">
+        <span class="bnav-icon w-9 h-6 rounded-full border border-transparent flex items-center justify-center text-sm">✨</span>
+        <span class="tab-label text-[10px] font-bold leading-none">Summon</span>
+      </button>
+      <button id="tab-inv" type="button" class="bnav-btn btn-tap flex flex-col items-center justify-center gap-0.5 py-0.5 text-slate-400 cursor-pointer">
+        <span class="bnav-icon w-9 h-6 rounded-full border border-transparent flex items-center justify-center text-sm">⚒️</span>
+        <span class="tab-label text-[10px] font-bold leading-none">Buat</span>
+      </button>
+      <button id="tab-more" type="button" class="relative bnav-btn btn-tap flex flex-col items-center justify-center gap-0.5 py-0.5 text-slate-400 cursor-pointer">
+        <span class="bnav-icon relative w-9 h-6 rounded-full border border-transparent flex items-center justify-center text-sm">•••<span id="shop-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-[#0f1626]"></span><span id="chat-dot-bnav" class="hidden absolute -top-0.5 -left-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 border border-[#0f1626] animate-pulse"></span><span id="wb-dot-bnav" class="hidden absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-amber-400 border border-[#0f1626] animate-pulse"></span></span>
+        <span class="tab-label text-[10px] font-bold leading-none">Lainnya</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal World Boss -->
+  <div id="worldboss-modal" class="hidden fixed inset-0 z-[58] bg-black/80 backdrop-blur-sm flex items-center justify-center p-2.5">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto bg-[#131b2e] border border-rose-500/60 rounded-2xl shadow-2xl p-3.5 flex flex-col gap-2.5 pop-in">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#24324f]">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-xl">👹</span>
+          <div class="min-w-0 leading-tight">
+            <h3 id="wb-title" class="text-sm font-extrabold text-rose-300 truncate">World Boss: Ignis, Naga Kuno</h3>
+            <div id="wb-phase-label" class="text-[10px] text-amber-300 font-bold">Memuat jadwal...</div>
+          </div>
+        </div>
+        <button id="btn-close-wb" type="button" class="btn-tap px-2.5 py-1 rounded-lg bg-[#0b101b] border border-[#334155] text-slate-200 text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="wb-body" class="flex flex-col gap-2.5 text-xs"></div>
     </div>
   </div>
 
@@ -873,6 +977,15 @@
       };
       const MAT_KEYS = Object.keys(MATERIALS);
       const BASE_MAT_KEYS = ['fang', 'bone', 'ice', 'iron'];
+      // Upgrade Material (Anti-Inflasi: rasio ketat + biaya Gold agar tidak merusak drop boss / harga Shop)
+      const MAT_UPGRADES = [
+        { from: 'fang',   fromQty: 5,  to: 'bone',   cur: 'gold', cost: 150 },
+        { from: 'bone',   fromQty: 5,  to: 'ice',    cur: 'gold', cost: 400 },
+        { from: 'ice',    fromQty: 5,  to: 'iron',   cur: 'gold', cost: 1000 },
+        { from: 'iron',   fromQty: 25, to: 'scale',  cur: 'gems', cost: 500 },
+        { from: 'scale',  fromQty: 10, to: 'astral', cur: 'gems', cost: 3000 },
+        { from: 'astral', fromQty: 10, to: 'divine', cur: 'gems', cost: 10000 }
+      ];
       const SHOP_MAT_CONFIG = {
         fang:   { cur: 'gold', cost: 200,    max: 5, weight: 48330 },
         bone:   { cur: 'gold', cost: 400,    max: 5, weight: 37240 },
@@ -998,6 +1111,20 @@
         recalcHeroStats(hero, true);
         return hero;
       }
+
+      const HERO_LEVEL_CAP = { 1: 15, 2: 20, 3: 25, 4: 30, 5: 40, 6: 50, 7: 60 };
+      function getHeroMaxLevel(stars) { return HERO_LEVEL_CAP[stars] || 60; }
+      const EVO_REQUIREMENTS = {
+        1: { same: 1, lower: 0, gold: 200,   mats: { fang: 3 } },
+        2: { same: 1, lower: 1, gold: 500,   mats: { bone: 4, fang: 4 } },
+        3: { same: 1, lower: 1, gold: 1200,  mats: { ice: 5, bone: 4 } },
+        4: { same: 1, lower: 1, gold: 2500,  mats: { iron: 6, ice: 4 } },
+        5: { same: 1, lower: 1, gold: 6000,  mats: { scale: 2, iron: 8 } },
+        6: { same: 1, lower: 1, gold: 15000, mats: { astral: 1, scale: 3, iron: 10 } }
+      };
+      let heroInspMode = 'exp'; // 'exp' | 'evo'
+      let evoPickSame = null;
+      let evoPickLower = null;
 
       function recalcHeroStats(h, fullHeal = false) {
         const lvMult = 1 + (h.level - 1) * 0.13;
@@ -1303,9 +1430,14 @@
       let activeTab = 'tower';
       function switchTab(tab) {
         activeTab = tab;
-        ['tower', 'summon', 'hero', 'inv', 'shop', 'base'].forEach(t => {
-          document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-          document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+        ['tower', 'summon', 'hero', 'inv', 'shop', 'base', 'more'].forEach(t => {
+          const v = document.getElementById(`view-${t}`);
+          if (v) v.classList.toggle('hidden', t !== tab);
+        });
+        const activeNav = (tab === 'shop' || tab === 'base') ? 'more' : tab;
+        ['tower', 'hero', 'summon', 'inv', 'more'].forEach(t => {
+          const b = document.getElementById(`tab-${t}`);
+          if (b) b.classList.toggle('active', t === activeNav);
         });
         renderAllUI();
       }
@@ -1608,57 +1740,125 @@
         }
         selectedHeroId = h.id;
         const c = CLASSES[h.classId];
-        const inParty = game.party.includes(h.id);
+        const maxLv = getHeroMaxLevel(h.stars);
+        const isMaxLv = h.level >= maxLv;
         const fodder = game.heroes.filter(x => x.id !== h.id && !game.party.includes(x.id));
 
-        panel.innerHTML = `
-          <div class="flex items-center justify-between gap-2 text-xs pb-1 border-b border-[#24324f]">
+        const headerHtml = `
+          <div class="flex items-center justify-between gap-2 text-xs pb-1.5 border-b border-[#24324f]">
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-base px-1 rounded" style="background:${h.color || c.color}28">${c.icon}</span>
               <span class="font-extrabold text-white truncate">${h.name}</span>
               <span class="text-[11px] font-bold text-r${h.stars}">★${h.stars}</span>
-              <span class="text-[10px] text-slate-400 font-mono-num">Lv.${h.level}</span>
+              <span class="text-[10px] font-mono-num ${isMaxLv ? 'text-amber-300 font-bold' : 'text-slate-400'}">Lv.${h.level}/${maxLv}${isMaxLv ? ' MAX' : ''}</span>
             </div>
             <button id="insp-open-modal" type="button" class="btn-tap px-2 py-0.5 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-[10px] font-bold cursor-pointer shrink-0">Detail</button>
           </div>
-          <div class="pt-1 flex flex-col gap-1.5">
-            <div class="flex items-center justify-between gap-1">
-              <div class="text-[11px] font-bold text-amber-300">${T().synthTitle}</div>
-              ${fodder.length > 0 ? `<div class="flex gap-1">
-                <button id="synth-sel-low" type="button" class="btn-tap px-1.5 py-0.5 rounded bg-[#0b101b] border border-[#334155] text-[9px] text-slate-300 font-bold cursor-pointer">★1–2</button>
-                <button id="synth-sel-all" type="button" class="btn-tap px-1.5 py-0.5 rounded bg-[#0b101b] border border-[#334155] text-[9px] text-slate-300 font-bold cursor-pointer">Semua</button>
-                <button id="synth-sel-clr" type="button" class="btn-tap px-1.5 py-0.5 rounded bg-[#0b101b] border border-[#334155] text-[9px] text-slate-400 font-bold cursor-pointer">Reset</button>
-              </div>` : ''}
-            </div>
-            ${fodder.length === 0
-              ? '<div class="text-[11px] text-slate-500">Tidak ada hero cadangan. Keluarkan hero dari tim atau Summon dulu.</div>'
-              : (() => {
-                  // Clean stale IDs
-                  const validIds = new Set(fodder.map(f => f.id));
-                  synthSelected = new Set([...synthSelected].filter(id => validIds.has(id)));
-                  const totalExp = fodder.filter(f => synthSelected.has(f.id)).reduce((s, f) => s + f.stars * 65 + f.level * 20, 0);
-                  return `<div class="flex flex-col gap-1 max-h-[135px] overflow-y-auto pr-0.5">
-                    ${fodder.map(f => {
-                      const checked = synthSelected.has(f.id);
-                      return `<label class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg ${checked ? 'bg-purple-950/60 border-purple-400/70' : 'bg-[#131b2e] border-[#2a3859]'} border text-[11px] cursor-pointer">
-                        <span class="flex items-center gap-1.5 min-w-0">
-                          <input type="checkbox" data-synth-chk="${f.id}" ${checked ? 'checked' : ''} class="accent-purple-400 cursor-pointer" />
-                          <span class="truncate"><span class="text-r${f.stars}">★${f.stars}</span> ${f.name} (Lv.${f.level})</span>
-                        </span>
-                        <span class="text-purple-300 font-mono-num font-bold shrink-0">+${f.stars * 65 + f.level * 20}</span>
-                      </label>`;
-                    }).join('')}
-                  </div>
-                  <button id="btn-bulk-synth" type="button" ${synthSelected.size ? '' : 'disabled'} class="btn-tap w-full py-1.5 rounded-lg ${synthSelected.size ? 'bg-purple-500 hover:bg-purple-400 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} text-[11px] font-extrabold cursor-pointer">
-                    ⚡ Sintesis ${synthSelected.size} Hero ${synthSelected.size ? `(+${totalExp} EXP)` : ''}
-                  </button>`;
-                })()
-            }
+          <div class="grid grid-cols-2 gap-1.5 pt-1.5">
+            <button id="insp-mode-exp" type="button" class="btn-tap py-1 rounded-lg border text-[11px] font-extrabold cursor-pointer ${heroInspMode === 'exp' ? 'bg-purple-500/30 border-purple-400 text-purple-100' : 'bg-[#0b101b] border-[#2a3859] text-slate-400'}">⚡ Latih (EXP)</button>
+            <button id="insp-mode-evo" type="button" class="btn-tap py-1 rounded-lg border text-[11px] font-extrabold cursor-pointer ${heroInspMode === 'evo' ? 'bg-amber-500/25 border-amber-400 text-amber-200' : 'bg-[#0b101b] border-[#2a3859] text-slate-400'}">🌟 Evolusi (★)</button>
           </div>
         `;
 
+        let bodyHtml = '';
+        if (heroInspMode === 'exp') {
+          bodyHtml = `
+            <div class="pt-1 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <div class="text-[10px] font-bold text-slate-300">Tumbalkan hero cadangan untuk <span class="text-purple-300">EXP saja</span></div>
+                ${fodder.length > 0 && !isMaxLv ? `<div class="flex gap-1">
+                  <button id="synth-sel-low" type="button" class="btn-tap px-1.5 py-0.5 rounded bg-[#0b101b] border border-[#334155] text-[9px] text-slate-300 font-bold cursor-pointer">★1–2</button>
+                  <button id="synth-sel-all" type="button" class="btn-tap px-1.5 py-0.5 rounded bg-[#0b101b] border border-[#334155] text-[9px] text-slate-300 font-bold cursor-pointer">Semua</button>
+                  <button id="synth-sel-clr" type="button" class="btn-tap px-1.5 py-0.5 rounded bg-[#0b101b] border border-[#334155] text-[9px] text-slate-400 font-bold cursor-pointer">Reset</button>
+                </div>` : ''}
+              </div>
+              ${isMaxLv
+                ? `<div class="text-[11px] text-amber-200 bg-amber-950/40 border border-amber-500/40 rounded-lg p-2 text-center">Hero sudah mencapai <b>Lv.${maxLv} (MAX)</b>. ${h.stars < 7 ? 'Pindah ke tab <b>Evolusi (★)</b> untuk naik bintang.' : 'Bintang sudah maksimal!'}</div>`
+                : fodder.length === 0
+                  ? '<div class="text-[11px] text-slate-500">Tidak ada hero cadangan. Keluarkan hero dari tim atau Summon dulu.</div>'
+                  : (() => {
+                      const validIds = new Set(fodder.map(f => f.id));
+                      synthSelected = new Set([...synthSelected].filter(id => validIds.has(id)));
+                      const totalExp = fodder.filter(f => synthSelected.has(f.id)).reduce((s, f) => s + f.stars * 65 + f.level * 20, 0);
+                      return `<div class="flex flex-col gap-1 max-h-[135px] overflow-y-auto pr-0.5">
+                        ${fodder.map(f => {
+                          const checked = synthSelected.has(f.id);
+                          return `<label class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg ${checked ? 'bg-purple-950/60 border-purple-400/70' : 'bg-[#131b2e] border-[#2a3859]'} border text-[11px] cursor-pointer">
+                            <span class="flex items-center gap-1.5 min-w-0">
+                              <input type="checkbox" data-synth-chk="${f.id}" ${checked ? 'checked' : ''} class="accent-purple-400 cursor-pointer" />
+                              <span class="truncate"><span class="text-r${f.stars}">★${f.stars}</span> ${f.name} (Lv.${f.level})</span>
+                            </span>
+                            <span class="text-purple-300 font-mono-num font-bold shrink-0">+${f.stars * 65 + f.level * 20}</span>
+                          </label>`;
+                        }).join('')}
+                      </div>
+                      <button id="btn-bulk-synth" type="button" ${synthSelected.size ? '' : 'disabled'} class="btn-tap w-full py-1.5 rounded-lg ${synthSelected.size ? 'bg-purple-500 hover:bg-purple-400 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} text-[11px] font-extrabold cursor-pointer">
+                        ⚡ Latih dengan ${synthSelected.size} Hero ${synthSelected.size ? `(+${totalExp} EXP)` : ''}
+                      </button>`;
+                    })()
+              }
+            </div>`;
+        } else {
+          if (h.stars >= 7) {
+            bodyHtml = `<div class="text-[11px] text-cyan-200 bg-cyan-950/40 border border-cyan-500/40 rounded-lg p-3 text-center mt-1">👑 Hero sudah mencapai bintang maksimal (<b>★7</b>).</div>`;
+          } else {
+            const req = EVO_REQUIREMENTS[h.stars];
+            const samePool = fodder.filter(f => f.stars === h.stars);
+            const lowerPool = req.lower > 0 ? fodder.filter(f => f.stars === h.stars - 1) : [];
+            if (!samePool.some(f => f.id === evoPickSame)) evoPickSame = samePool[0] ? samePool[0].id : null;
+            if (!lowerPool.some(f => f.id === evoPickLower)) evoPickLower = lowerPool[0] ? lowerPool[0].id : null;
+
+            const hasMats = Object.entries(req.mats).every(([k, qty]) => (game.materials[k] || 0) >= qty);
+            const hasGold = game.gold >= req.gold;
+            const hasSame = Boolean(evoPickSame);
+            const hasLower = req.lower === 0 || Boolean(evoPickLower);
+            const canEvo = isMaxLv && hasSame && hasLower && hasMats && hasGold;
+
+            const matRows = Object.entries(req.mats).map(([k, qty]) => {
+              const m = MATERIALS[k];
+              const own = game.materials[k] || 0;
+              const ok = own >= qty;
+              return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#0b101b] border ${ok ? 'border-emerald-500/50 text-emerald-300' : 'border-rose-500/50 text-rose-300'} text-[10px] font-mono-num">${m.icon} ${m.name} ${own}/${qty}</span>`;
+            }).join(' ');
+
+            bodyHtml = `
+              <div class="pt-1 flex flex-col gap-1.5 text-[11px]">
+                <div class="text-[10px] text-slate-300">Naik ke <b class="text-r${h.stars + 1}">★${h.stars + 1}</b> → Level di-reset ke <b>Lv.1</b> (Cap baru <b>Lv.${getHeroMaxLevel(h.stars + 1)}</b>), stat dasar naik tajam!</div>
+                <div class="flex items-center justify-between px-2 py-1 rounded-lg bg-[#0b101b] border ${isMaxLv ? 'border-emerald-500/40' : 'border-rose-500/40'}">
+                  <span>1. Cap Level Maks</span>
+                  <span class="font-mono-num font-bold ${isMaxLv ? 'text-emerald-300' : 'text-rose-300'}">${isMaxLv ? '✅' : '❌'} Lv.${h.level}/${maxLv}</span>
+                </div>
+                <div class="flex flex-col gap-1 px-2 py-1.5 rounded-lg bg-[#0b101b] border ${hasSame ? 'border-emerald-500/40' : 'border-rose-500/40'}">
+                  <div class="flex justify-between"><span>2. Tumbal <b>1× ★${h.stars}</b></span><span>${hasSame ? '✅' : '❌'}</span></div>
+                  ${samePool.length
+                    ? `<select id="evo-sel-same" class="bg-[#131b2e] border border-[#3a4f7a] rounded px-1.5 py-1 text-[10px] text-white">${samePool.map(f => `<option value="${f.id}" ${f.id === evoPickSame ? 'selected' : ''}>★${f.stars} ${f.name} (Lv.${f.level})</option>`).join('')}</select>`
+                    : `<span class="text-[10px] text-rose-300">Tidak ada hero cadangan ★${h.stars}.</span>`}
+                </div>
+                ${req.lower > 0 ? `<div class="flex flex-col gap-1 px-2 py-1.5 rounded-lg bg-[#0b101b] border ${hasLower ? 'border-emerald-500/40' : 'border-rose-500/40'}">
+                  <div class="flex justify-between"><span>3. Tumbal <b>1× ★${h.stars - 1}</b></span><span>${hasLower ? '✅' : '❌'}</span></div>
+                  ${lowerPool.length
+                    ? `<select id="evo-sel-lower" class="bg-[#131b2e] border border-[#3a4f7a] rounded px-1.5 py-1 text-[10px] text-white">${lowerPool.map(f => `<option value="${f.id}" ${f.id === evoPickLower ? 'selected' : ''}>★${f.stars} ${f.name} (Lv.${f.level})</option>`).join('')}</select>`
+                    : `<span class="text-[10px] text-rose-300">Tidak ada hero cadangan ★${h.stars - 1}.</span>`}
+                </div>` : ''}
+                <div class="flex flex-col gap-1 px-2 py-1.5 rounded-lg bg-[#0b101b] border ${(hasMats && hasGold) ? 'border-emerald-500/40' : 'border-rose-500/40'}">
+                  <div class="flex justify-between"><span>${req.lower > 0 ? '4' : '3'}. Material & Gold</span><span class="font-mono-num ${hasGold ? 'text-amber-300' : 'text-rose-300'}">🪙 ${req.gold}</span></div>
+                  <div class="flex flex-wrap gap-1">${matRows}</div>
+                </div>
+                <button id="btn-do-evo" type="button" ${canEvo ? '' : 'disabled'} class="btn-tap w-full py-2 rounded-lg ${canEvo ? 'bg-amber-400 hover:bg-amber-300 text-[#0b101b]' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} text-xs font-extrabold cursor-pointer">
+                  🌟 Evolusi ke ★${h.stars + 1} (Reset Lv.1)
+                </button>
+              </div>`;
+          }
+        }
+
+        panel.innerHTML = headerHtml + bodyHtml;
+
         const openModalBtn = document.getElementById('insp-open-modal');
         if (openModalBtn) openModalBtn.addEventListener('click', () => openHeroModal(h.id));
+        const modeExpBtn = document.getElementById('insp-mode-exp');
+        if (modeExpBtn) modeExpBtn.addEventListener('click', () => { heroInspMode = 'exp'; renderHeroInspector(); });
+        const modeEvoBtn = document.getElementById('insp-mode-evo');
+        if (modeEvoBtn) modeEvoBtn.addEventListener('click', () => { heroInspMode = 'evo'; renderHeroInspector(); });
 
         panel.querySelectorAll('input[data-synth-chk]').forEach(chk => {
           chk.addEventListener('change', () => {
@@ -1686,12 +1886,11 @@
         const bulkBtn = document.getElementById('btn-bulk-synth');
         if (bulkBtn) bulkBtn.addEventListener('click', () => {
           if (battle.active) { showToast('Selesaikan pertarungan dulu!'); return; }
+          if (h.level >= getHeroMaxLevel(h.stars)) { showToast('Hero sudah mencapai level maksimal!'); return; }
           const targets = fodder.filter(f => synthSelected.has(f.id));
           if (!targets.length) return;
           let totalExp = 0;
-          let evolved = 0;
           targets.forEach(food => {
-            // Safely unequip fodder gear back to bag before removing fodder hero
             ['weapon', 'armor'].forEach(slot => {
               const eqId = food.equip && food.equip[slot];
               if (eqId) {
@@ -1702,37 +1901,77 @@
             const idx = game.heroes.findIndex(x => x.id === food.id);
             if (idx !== -1) game.heroes.splice(idx, 1);
             totalExp += food.stars * 65 + food.level * 20;
-            if (food.stars >= h.stars && h.stars < 7) {
-              h.stars += 1;
-              h.baseHp = Math.round(h.baseHp * 1.24);
-              h.baseAtk = Math.round(h.baseAtk * 1.24);
-              h.baseDef = Math.round(h.baseDef * 1.2);
-              evolved += 1;
-            }
           });
           synthSelected.clear();
           grantHeroExp(h, totalExp);
           recalcHeroStats(h, true);
-          if (evolved > 0) {
-            sfx.summon(h.stars);
-            showToast(`EVOLUSI! ${h.name} menyerap ${targets.length} hero (+${totalExp} EXP) & naik ke ★${h.stars}!`);
-          } else {
-            sfx.upgrade();
-            showToast(`${h.name} menyerap ${targets.length} hero (+${totalExp} EXP)!`);
+          sfx.upgrade();
+          showToast(`${h.name} dilatih dengan ${targets.length} hero (+${totalExp} EXP)!`);
+          saveGame();
+          renderAllUI();
+        });
+
+        const sameSel = document.getElementById('evo-sel-same');
+        if (sameSel) sameSel.addEventListener('change', () => { evoPickSame = Number(sameSel.value); });
+        const lowerSel = document.getElementById('evo-sel-lower');
+        if (lowerSel) lowerSel.addEventListener('change', () => { evoPickLower = Number(lowerSel.value); });
+        const evoBtn = document.getElementById('btn-do-evo');
+        if (evoBtn) evoBtn.addEventListener('click', () => {
+          if (battle.active) { showToast('Selesaikan pertarungan dulu!'); return; }
+          if (h.stars >= 7) return;
+          const req = EVO_REQUIREMENTS[h.stars];
+          if (h.level < getHeroMaxLevel(h.stars)) { showToast('Hero belum mencapai level maksimal!'); return; }
+          const sameHero = game.heroes.find(x => x.id === evoPickSame && x.id !== h.id && !game.party.includes(x.id) && x.stars === h.stars);
+          const lowerHero = req.lower > 0 ? game.heroes.find(x => x.id === evoPickLower && x.id !== h.id && !game.party.includes(x.id) && x.stars === h.stars - 1) : null;
+          if (!sameHero || (req.lower > 0 && !lowerHero)) { showToast('Hero tumbal belum lengkap!'); return; }
+          if (game.gold < req.gold || !Object.entries(req.mats).every(([k, qty]) => (game.materials[k] || 0) >= qty)) {
+            showToast('Material atau Gold tidak cukup!');
+            return;
           }
+          // Safely unequip & remove fodder heroes
+          [sameHero, lowerHero].filter(Boolean).forEach(food => {
+            ['weapon', 'armor'].forEach(slot => {
+              const eqId = food.equip && food.equip[slot];
+              if (eqId) {
+                const it = game.inventory.find(x => String(x.id) === String(eqId));
+                if (it) it.equippedBy = null;
+              }
+            });
+            const idx = game.heroes.findIndex(x => x.id === food.id);
+            if (idx !== -1) game.heroes.splice(idx, 1);
+          });
+          // Deduct Gold & materials
+          game.gold -= req.gold;
+          Object.entries(req.mats).forEach(([k, qty]) => { game.materials[k] = Math.max(0, (game.materials[k] || 0) - qty); });
+          // Evolve & reset level to Lv.1
+          h.stars += 1;
+          h.level = 1;
+          h.exp = 0;
+          h.maxExp = 100;
+          h.baseHp = Math.round(h.baseHp * 1.24);
+          h.baseAtk = Math.round(h.baseAtk * 1.24);
+          h.baseDef = Math.round(h.baseDef * 1.2);
+          recalcHeroStats(h, true);
+          evoPickSame = null;
+          evoPickLower = null;
+          sfx.summon(h.stars);
+          showToast(`🌟 EVOLUSI! ${h.name} naik ke ★${h.stars} (Lv.1, Cap Lv.${getHeroMaxLevel(h.stars)})!`);
           saveGame();
           renderAllUI();
         });
       }
 
       function grantHeroExp(h, amount) {
+        const maxLv = getHeroMaxLevel(h.stars);
+        if (h.level >= maxLv) { h.exp = h.maxExp; return; }
         h.exp += amount;
-        while (h.exp >= h.maxExp) {
+        while (h.exp >= h.maxExp && h.level < maxLv) {
           h.exp -= h.maxExp;
           h.level += 1;
           h.maxExp = Math.round(h.maxExp * 1.28);
           recalcHeroStats(h, true);
         }
+        if (h.level >= maxLv) h.exp = h.maxExp;
       }
 
       // Render All UI
@@ -1740,13 +1979,15 @@
         const t = T();
         const isEn = game.lang === 'en';
         game.lang = 'id';
-        document.getElementById('tab-tower').textContent = t.tabTower;
-        document.getElementById('tab-summon').textContent = t.tabSummon;
-        document.getElementById('tab-hero').textContent = t.tabHero;
-        document.getElementById('tab-inv').textContent = t.tabInv;
-        document.getElementById('tab-base').textContent = t.tabBase;
-        const shopTabBtn = document.getElementById('tab-shop');
-        if (shopTabBtn && shopTabBtn.childNodes[0]) shopTabBtn.childNodes[0].textContent = t.tabShop;
+        const setTabLbl = (id, txt) => {
+          const el = document.querySelector(`#${id} .tab-label`);
+          if (el) el.textContent = txt.replace(/^[^A-Za-z0-9]+\s*/, '');
+        };
+        setTabLbl('tab-tower', 'Menara');
+        setTabLbl('tab-hero', 'Hero');
+        setTabLbl('tab-summon', 'Summon');
+        setTabLbl('tab-inv', 'Buat');
+        setTabLbl('tab-more', 'Lainnya');
         const isEnShop = game.lang !== 'id';
         document.getElementById('free-gem-badge').textContent = isEnShop ? 'No Stack' : 'Tak Numpuk';
         document.getElementById('free-gem-title').textContent = isEnShop ? '💎 +100 Free Gems' : '💎 +100 Gems Gratis';
@@ -1988,7 +2229,7 @@
           const qty = game.materials[k] || 0;
           return `<div class="bg-[#0b101b] border rarity-${m.tier} rounded-xl px-2 py-1.5 flex items-center justify-between gap-1 text-xs">
             <div class="min-w-0">
-              <div class="truncate"><span class="mr-1">${m.icon}</span><span class="font-semibold text-r${m.tier}">${m.name.split(' ')[0]}</span></div>
+              <div class="truncate"><span class="mr-1">${m.icon}</span><span class="font-semibold text-r${m.tier}">${m.name}</span></div>
               <div class="text-[9px] font-mono-num text-slate-400 truncate">${m.tierName} • ${m.bossOnly ? `Boss ${m.rateLabel}` : `${m.mobRate}%`}</div>
             </div>
             <span class="font-mono-num font-bold text-amber-300 shrink-0">${qty}</span>
@@ -1996,13 +2237,76 @@
         }).join('');
 
         document.getElementById('craft-tab-weapon').className = activeCraftTab === 'weapon'
-          ? 'btn-tap px-2.5 py-1 rounded-lg border border-amber-400 bg-amber-400 text-[#0b101b] text-[11px] font-extrabold cursor-pointer'
-          : 'btn-tap px-2.5 py-1 rounded-lg border border-[#334155] bg-[#0b101b] text-slate-300 text-[11px] font-bold cursor-pointer';
+          ? 'btn-tap px-2 py-1 rounded-lg border border-amber-400 bg-amber-400 text-[#0b101b] text-[11px] font-extrabold cursor-pointer'
+          : 'btn-tap px-2 py-1 rounded-lg border border-[#334155] bg-[#0b101b] text-slate-300 text-[11px] font-bold cursor-pointer';
         document.getElementById('craft-tab-armor').className = activeCraftTab === 'armor'
-          ? 'btn-tap px-2.5 py-1 rounded-lg border border-amber-400 bg-amber-400 text-[#0b101b] text-[11px] font-extrabold cursor-pointer'
-          : 'btn-tap px-2.5 py-1 rounded-lg border border-[#334155] bg-[#0b101b] text-slate-300 text-[11px] font-bold cursor-pointer';
+          ? 'btn-tap px-2 py-1 rounded-lg border border-amber-400 bg-amber-400 text-[#0b101b] text-[11px] font-extrabold cursor-pointer'
+          : 'btn-tap px-2 py-1 rounded-lg border border-[#334155] bg-[#0b101b] text-slate-300 text-[11px] font-bold cursor-pointer';
+        const upgTabBtn = document.getElementById('craft-tab-upgrade');
+        if (upgTabBtn) {
+          upgTabBtn.className = activeCraftTab === 'upgrade'
+            ? 'btn-tap px-2 py-1 rounded-lg border border-emerald-400 bg-emerald-400 text-[#0b101b] text-[11px] font-extrabold cursor-pointer'
+            : 'btn-tap px-2 py-1 rounded-lg border border-[#334155] bg-[#0b101b] text-emerald-300 text-[11px] font-bold cursor-pointer';
+        }
 
         const recBox = document.getElementById('recipes-list');
+        if (activeCraftTab === 'upgrade') {
+          recBox.innerHTML = MAT_UPGRADES.map((u, idx) => {
+            const fm = MATERIALS[u.from];
+            const tm = MATERIALS[u.to];
+            const own = game.materials[u.from] || 0;
+            const isGems = u.cur === 'gems';
+            const curIcon = isGems ? '💎' : '🪙';
+            const curBal = isGems ? game.gems : game.gold;
+            const maxByMat = Math.floor(own / u.fromQty);
+            const maxByCur = Math.floor(curBal / u.cost);
+            const maxAff = Math.min(maxByMat, maxByCur);
+            const canUpg = maxAff >= 1;
+            const runs = craftQty === 'MAX' ? maxAff : Math.min(Number(craftQty) || 1, maxAff);
+            return `<div class="flex items-center justify-between gap-2 bg-[#0b101b] border rarity-${tm.tier} rounded-xl p-2">
+              <div class="min-w-0 flex flex-col gap-0.5">
+                <div class="flex flex-wrap items-center gap-1 text-xs font-bold">
+                  <span class="text-r${fm.tier}">${fm.icon} ${fm.name}</span>
+                  <span class="text-slate-400">→</span>
+                  <span class="text-r${tm.tier}">${tm.icon} ${tm.name}</span>
+                </div>
+                <div class="text-[10px] text-slate-300 font-mono-num">
+                  Syarat: <span class="${own >= u.fromQty ? 'text-emerald-300' : 'text-rose-300'}">${u.fromQty}× ${fm.icon}</span> (${own}) • <span class="${curBal >= u.cost ? (isGems ? 'text-cyan-300' : 'text-amber-300') : 'text-rose-300'}">${curIcon}${u.cost.toLocaleString('id-ID')}</span>
+                </div>
+              </div>
+              <button data-mat-upg="${idx}" type="button" ${canUpg ? '' : 'disabled'} class="btn-tap px-2.5 py-1.5 rounded-lg ${canUpg ? 'bg-emerald-400 hover:bg-emerald-300 text-[#0b101b]' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} font-extrabold text-[11px] shrink-0 cursor-pointer">
+                ${runs > 1 ? `Gabung ×${runs}` : 'Gabung'}
+              </button>
+            </div>`;
+          }).join('');
+          document.querySelectorAll('.cqty-btn').forEach(qb => {
+            const val = qb.dataset.cqty;
+            const active = String(craftQty) === String(val);
+            qb.className = active
+              ? 'cqty-btn btn-tap px-2 py-0.5 rounded bg-amber-400 text-[#0b101b] text-[10px] font-extrabold cursor-pointer'
+              : 'cqty-btn btn-tap px-2 py-0.5 rounded bg-[#0b101b] border border-[#334155] text-slate-300 text-[10px] font-bold cursor-pointer';
+            qb.onclick = () => { craftQty = val === 'MAX' ? 'MAX' : Number(val); renderAllUI(); };
+          });
+          recBox.querySelectorAll('button[data-mat-upg]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const u = MAT_UPGRADES[Number(btn.dataset.matUpg)];
+              if (!u) return;
+              const isGems = u.cur === 'gems';
+              const curBal = isGems ? game.gems : game.gold;
+              const maxAff = Math.min(Math.floor((game.materials[u.from] || 0) / u.fromQty), Math.floor(curBal / u.cost));
+              if (maxAff <= 0) { showToast(`Material atau ${isGems ? 'Gems' : 'Gold'} belum cukup!`); return; }
+              const runs = craftQty === 'MAX' ? maxAff : Math.min(Number(craftQty) || 1, maxAff);
+              game.materials[u.from] = Math.max(0, (game.materials[u.from] || 0) - runs * u.fromQty);
+              if (isGems) game.gems = Math.max(0, game.gems - runs * u.cost);
+              else game.gold = Math.max(0, game.gold - runs * u.cost);
+              game.materials[u.to] = (game.materials[u.to] || 0) + runs;
+              sfx.upgrade();
+              showToast(`♻️ Berhasil upgrade: +${runs}× ${MATERIALS[u.to].icon} ${MATERIALS[u.to].name}!`);
+              saveGame();
+              renderAllUI();
+            });
+          });
+        } else {
         recBox.innerHTML = RECIPES.filter(r => r.slot === activeCraftTab).map(r => {
           const tier = ITEM_TIERS[r.rarity] || ITEM_TIERS[1];
           const goldCost = CRAFT_GOLD_COST[r.rarity] || 50;
@@ -2080,6 +2384,7 @@
             }
           });
         });
+        }
 
         // Random Material Supply Shop (3 slots, restocks every 1 hour; Legend+ uses Gems)
         const RESTOCK_MS = 60 * 60 * 1000;
@@ -3394,7 +3699,7 @@
           btn.disabled = false;
           btn.textContent = isEn ? 'CLAIM +100 💎' : 'KLAIM +100 💎';
           sub.textContent = isEn ? 'Ready now! (Max 1 claim, does not stack)' : 'Siap diklaim! (Maks 1x, tidak menumpuk)';
-          dot.classList.remove('hidden');
+          dot.classList.remove('hidden'); const md = document.getElementById('more-shop-dot'); if (md) md.classList.remove('hidden');
         } else {
           const sec = Math.ceil(rem / 1000);
           const mm = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -3402,7 +3707,7 @@
           btn.disabled = true;
           btn.textContent = `${mm}:${ss}`;
           sub.textContent = isEn ? `Next free gems in ${mm}:${ss}` : `Bonus berikutnya dalam ${mm}:${ss}`;
-          dot.classList.add('hidden');
+          dot.classList.add('hidden'); const md = document.getElementById('more-shop-dot'); if (md) md.classList.add('hidden');
         }
       }
       document.getElementById('btn-claim-free-gems').addEventListener('click', () => {
@@ -3416,11 +3721,37 @@
         showToast(game.lang === 'id' ? 'Klaim berhasil: +100 Gems!' : 'Claimed: +100 Free Gems!');
       });
       setInterval(() => { updateFreeGemUI(); updateBossCooldownUI(); }, 1000);
+      setInterval(() => {
+        if (cloudState.user && cloudState.db && !chatBadgeUnsub) startChatBadgeListener();
+        if (!cloudState.user && chatBadgeUnsub) { stopChatBadgeListener(); chatHasUnread = false; updateChatNotifDots(); }
+      }, 3000);
       document.getElementById('tab-inv').addEventListener('click', () => switchTab('inv'));
-      document.getElementById('tab-shop').addEventListener('click', () => switchTab('shop'));
+      document.getElementById('tab-more').addEventListener('click', () => switchTab('more'));
       document.getElementById('craft-tab-weapon').addEventListener('click', () => { activeCraftTab = 'weapon'; renderAllUI(); });
       document.getElementById('craft-tab-armor').addEventListener('click', () => { activeCraftTab = 'armor'; renderAllUI(); });
-      document.getElementById('tab-base').addEventListener('click', () => switchTab('base'));
+      const craftUpgTabEl = document.getElementById('craft-tab-upgrade');
+      if (craftUpgTabEl) craftUpgTabEl.addEventListener('click', () => { activeCraftTab = 'upgrade'; renderAllUI(); });
+      document.querySelectorAll('[data-goto-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
+      });
+      const drawerEl = document.getElementById('menu-drawer-modal');
+      const closeDrawer = () => { if (drawerEl) drawerEl.classList.add('hidden'); };
+      const openDrawerBtn = document.getElementById('btn-menu-drawer');
+      if (openDrawerBtn) openDrawerBtn.addEventListener('click', () => drawerEl && drawerEl.classList.remove('hidden'));
+      const closeDrawerBtn = document.getElementById('btn-close-drawer');
+      if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
+      if (drawerEl) drawerEl.addEventListener('click', e => { if (e.target === drawerEl) closeDrawer(); });
+      ['cmd-guide', 'cmd-leaderboard', 'cmd-chat'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.addEventListener('click', closeDrawer);
+      });
+      document.querySelectorAll('[data-open-modal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.openModal;
+          if (target === 'leaderboard') { const lb = document.getElementById('cmd-leaderboard'); if (lb) lb.click(); }
+          if (target === 'chat') { const ch = document.getElementById('cmd-chat'); if (ch) ch.click(); }
+        });
+      });
 
       document.getElementById('hdr-profile-btn').addEventListener('click', () => switchTab('base'));
       document.getElementById('profile-name-save').addEventListener('click', () => {
@@ -3445,7 +3776,7 @@
 
       document.getElementById('btn-mute').addEventListener('click', () => {
         muted = !muted;
-        document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊';
+        document.getElementById('btn-mute').innerHTML = muted ? '<span>🔇</span><span>Suara: Mati</span>' : '<span>🔊</span><span>Suara: Aktif</span>';
       });
 
       document.getElementById('btn-summon-1').addEventListener('click', () => doSummon(1, 100));
@@ -3571,8 +3902,65 @@
 
       // Global Chat (Firestore real-time, only active while modal is open)
       const CHAT_COLLECTION = 'menara_gacha_chat';
+      const CHAT_SEEN_KEY = 'menara_gacha_last_chat_seen';
       let chatUnsub = null;
+      let chatBadgeUnsub = null;
       let chatLastSentAt = 0;
+      let chatLatestTs = 0;
+      let chatHasUnread = false;
+
+      function getChatSeenTs() {
+        try { return Number(localStorage.getItem(CHAT_SEEN_KEY) || 0); } catch (e) { return 0; }
+      }
+      function setChatSeenTs(ts) {
+        const val = Math.max(getChatSeenTs(), Number(ts || 0));
+        try { localStorage.setItem(CHAT_SEEN_KEY, String(val)); } catch (e) {}
+      }
+      function getDocTsMs(data) {
+        const c = data && data.createdAt;
+        if (!c) return 0;
+        if (typeof c.toMillis === 'function') return c.toMillis();
+        if (typeof c === 'number') return c;
+        return 0;
+      }
+      function updateChatNotifDots() {
+        ['chat-dot-menu', 'chat-dot-drawer', 'chat-dot-more', 'chat-dot-bnav'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('hidden', !chatHasUnread);
+        });
+      }
+      function markChatRead() {
+        chatHasUnread = false;
+        setChatSeenTs(Math.max(chatLatestTs, Date.now()));
+        updateChatNotifDots();
+      }
+      function stopChatBadgeListener() {
+        if (chatBadgeUnsub) { try { chatBadgeUnsub(); } catch (e) {} chatBadgeUnsub = null; }
+      }
+      function startChatBadgeListener() {
+        stopChatBadgeListener();
+        if (!cloudState.user || !cloudState.db) return;
+        try {
+          chatBadgeUnsub = cloudState.db.collection(CHAT_COLLECTION)
+            .orderBy('createdAt', 'desc')
+            .limit(1)
+            .onSnapshot(snap => {
+              if (snap.empty) return;
+              const d = snap.docs[0].data() || {};
+              const ts = getDocTsMs(d);
+              if (ts > chatLatestTs) chatLatestTs = ts;
+              const isMe = cloudState.user && d.uid === cloudState.user.uid;
+              const modalOpen = chatModal && !chatModal.classList.contains('hidden');
+              if (modalOpen) {
+                if (ts > 0) setChatSeenTs(ts);
+                chatHasUnread = false;
+              } else if (!isMe && ts > getChatSeenTs()) {
+                chatHasUnread = true;
+              }
+              updateChatNotifDots();
+            }, () => {});
+        } catch (e) {}
+      }
       const chatModal = document.getElementById('chat-modal');
       const chatMsgsEl = document.getElementById('chat-messages');
       const chatFormEl = document.getElementById('chat-form');
@@ -3600,6 +3988,7 @@
       function openChatModal() {
         chatModal.classList.remove('hidden');
         if (!cloudState.user || !cloudState.db) { renderChatLocked(); return; }
+        markChatRead();
         if (chatFormEl) chatFormEl.classList.remove('hidden');
         chatMsgsEl.innerHTML = '<div class="text-center text-slate-400 py-6">Memuat chat...</div>';
         stopChatListener();
@@ -3654,6 +4043,11 @@
                 wrap.appendChild(body);
                 chatMsgsEl.appendChild(wrap);
               });
+              const newest = rows[rows.length - 1];
+              const newestTs = getDocTsMs(newest);
+              if (newestTs > 0) { chatLatestTs = Math.max(chatLatestTs, newestTs); setChatSeenTs(newestTs); }
+              chatHasUnread = false;
+              updateChatNotifDots();
               chatMsgsEl.scrollTop = chatMsgsEl.scrollHeight;
             }, err => {
               console.error('Chat error:', err);
@@ -3833,7 +4227,601 @@
       });
 
       // Auto-update notification checker (silent if offline / version.json missing)
-      const APP_VERSION = '1.5.0';
+      // =====================================================================
+      // WORLD BOSS GLOBAL (v1.7.0) — Anti-Clock-Cheat Server Time Sync
+      // =====================================================================
+      const WB_COLLECTION = 'menara_gacha_worldboss';
+      const WB_CLOCK_COLLECTION = 'menara_gacha_worldboss_clock';
+      const WB_CYCLE_MS = 5 * 60 * 60 * 1000;   // Spawn setiap 5 jam
+      const WB_ACTIVE_MS = 1 * 60 * 60 * 1000;  // Durasi aktif maksimal 1 jam
+      const WB_MAX_HP = 500000;
+      const WB_BASE_ATK = 180;
+      const WB_DEF = 25;
+      const WB_MAX_TICKETS = 3;
+      const WB_FIGHT_SEC = 60;
+      const WB_NAMES = ['Ignis, Naga Kuno', 'Varkos, Raja Iblis', 'Aetheris, Titan Langit', 'Morgul, Penjaga Jurang'];
+      const WB_CLASSES = ['warrior', 'archer', 'mage', 'healer'];
+      const WB_RARE_MATS = ['scale', 'astral', 'divine'];
+
+      let wbServerBaseMs = 0;
+      let wbPerfBase = 0;
+      let wbTimeSynced = false;
+      let wbSyncPromise = null;
+      let wbState = { cycleId: null, boss: null, entries: [], myEntry: null, loading: false, error: '' };
+      let wbPrevCycleId = null;
+      let wbFightTimer = null;
+      let wbFighting = false;
+
+      function wbServerNow() {
+        if (!wbTimeSynced) return 0;
+        return Math.round(wbServerBaseMs + (performance.now() - wbPerfBase));
+      }
+
+      async function syncWbServerTime(force = false) {
+        if (wbTimeSynced && !force) return true;
+        if (wbSyncPromise) return wbSyncPromise;
+        wbSyncPromise = (async () => {
+          // 1) Utamakan Firestore serverTimestamp() (paling aman, tidak bisa diakali jam HP/PC)
+          if (cloudState.user && cloudState.db) {
+            try {
+              const ref = cloudState.db.collection(WB_CLOCK_COLLECTION).doc(cloudState.user.uid);
+              await ref.set({ t: firebase.firestore.FieldValue.serverTimestamp() });
+              const snap = await ref.get({ source: 'server' });
+              const ts = snap.exists && snap.data() && snap.data().t;
+              if (ts && typeof ts.toMillis === 'function') {
+                wbServerBaseMs = ts.toMillis();
+                wbPerfBase = performance.now();
+                wbTimeSynced = true;
+                return true;
+              }
+            } catch (e) {
+              console.warn('Firestore serverTimestamp fallback:', e);
+            }
+          }
+          // 2) Fallback header HTTP Date dari server hosting (bukan Date.now() lokal)
+          try {
+            const resp = await fetch(`https://balun19.github.io/menara-gacha/version.json?_=${performance.now()}`, { method: 'HEAD', cache: 'no-store' });
+            const dh = resp.headers && resp.headers.get('date');
+            if (dh) {
+              const parsed = Date.parse(dh);
+              if (!Number.isNaN(parsed) && parsed > 1700000000000) {
+                wbServerBaseMs = parsed;
+                wbPerfBase = performance.now();
+                wbTimeSynced = true;
+                return true;
+              }
+            }
+          } catch (e) {}
+          return false;
+        })().finally(() => { wbSyncPromise = null; });
+        return wbSyncPromise;
+      }
+
+      function wbScheduleInfo(nowMs) {
+        const cycleId = Math.floor(nowMs / WB_CYCLE_MS);
+        const startAt = cycleId * WB_CYCLE_MS;
+        const endAt = startAt + WB_ACTIVE_MS;
+        const nextStartAt = (cycleId + 1) * WB_CYCLE_MS;
+        const inWindow = nowMs >= startAt && nowMs < endAt;
+        const weakClass = WB_CLASSES[cycleId % WB_CLASSES.length];
+        const bossName = WB_NAMES[cycleId % WB_NAMES.length];
+        return { cycleId, startAt, endAt, nextStartAt, inWindow, weakClass, bossName };
+      }
+
+      function fmtDur(ms) {
+        const s = Math.max(0, Math.floor(ms / 1000));
+        const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+        const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+      }
+
+      function pickRandomRareMats(count) {
+        const pool = WB_RARE_MATS.slice();
+        const picked = [];
+        for (let i = 0; i < count && pool.length; i++) {
+          const idx = Math.floor(Math.random() * pool.length);
+          picked.push(pool.splice(idx, 1)[0]);
+        }
+        return picked;
+      }
+
+      function updateWbMoreBadge() {
+        const badge = document.getElementById('wb-more-badge');
+        const sub = document.getElementById('wb-more-sub');
+        if (!badge || !sub) return;
+        if (!cloudState.user) {
+          badge.textContent = 'LOGIN';
+          badge.className = 'text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono-num font-bold';
+          sub.textContent = 'Login Google untuk ikut World Boss';
+          ['wb-dot-more', 'wb-dot-bnav'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
+          return;
+        }
+        if (!wbTimeSynced) {
+          badge.textContent = 'CEK JAM';
+          badge.className = 'text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono-num font-bold';
+          return;
+        }
+        const now = wbServerNow();
+        const info = wbScheduleInfo(now);
+        const bossHp = (wbState.cycleId === info.cycleId && wbState.boss) ? Number(wbState.boss.hp) : WB_MAX_HP;
+        const myAttempts = (wbState.cycleId === info.cycleId && wbState.myEntry) ? Number(wbState.myEntry.attempts || 0) : 0;
+        const myClaimed = (wbState.cycleId === info.cycleId && wbState.myEntry) ? Boolean(wbState.myEntry.claimed) : false;
+        const myDmg = (wbState.cycleId === info.cycleId && wbState.myEntry) ? Number(wbState.myEntry.damage || 0) : 0;
+        const needAttack = info.inWindow && bossHp > 0 && myAttempts === 0;
+        const needClaim = (!info.inWindow || bossHp <= 0) && myDmg > 0 && !myClaimed;
+        const showWbDot = needAttack || needClaim;
+        ['wb-dot-more', 'wb-dot-bnav'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('hidden', !showWbDot);
+        });
+        if (info.inWindow && bossHp > 0) {
+          badge.textContent = `AKTIF ${fmtDur(info.endAt - now)}`;
+          badge.className = 'text-[9px] px-1.5 py-0.5 rounded bg-rose-500/30 border border-rose-400/50 text-rose-200 font-mono-num font-bold animate-pulse';
+          sub.textContent = `${info.bossName} • Lemah: ${CLASSES[info.weakClass].name} (+35%)`;
+        } else {
+          badge.textContent = `SPAWN ${fmtDur(info.nextStartAt - now)}`;
+          badge.className = 'text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono-num font-bold';
+          sub.textContent = bossHp <= 0 ? 'Boss sudah tumbang! Menunggu spawn berikutnya.' : 'Waktu habis! Menunggu spawn berikutnya.';
+        }
+      }
+
+      async function loadWbData(targetCycleId) {
+        if (!cloudState.user || !cloudState.db) return;
+        wbState.loading = true;
+        wbState.error = '';
+        try {
+          const bossRef = cloudState.db.collection(WB_COLLECTION).doc(String(targetCycleId));
+          const bSnap = await bossRef.get({ source: 'server' });
+          let bossData = bSnap.exists ? bSnap.data() : null;
+          if (!bossData) {
+            const info = wbScheduleInfo(targetCycleId * WB_CYCLE_MS);
+            bossData = {
+              cycleId: targetCycleId,
+              name: info.bossName,
+              weakClass: info.weakClass,
+              hp: WB_MAX_HP,
+              maxHp: WB_MAX_HP,
+              lastHitUid: null,
+              lastHitName: null
+            };
+          }
+          const eSnap = await bossRef.collection('entries').get({ source: 'server' });
+          const entries = [];
+          eSnap.forEach(d => entries.push({ id: d.id, ...(d.data() || {}) }));
+          entries.sort((a, b) => Number(b.damage || 0) - Number(a.damage || 0));
+          const myEntry = entries.find(x => x.uid === cloudState.user.uid) || null;
+          wbState = { cycleId: targetCycleId, boss: bossData, entries, myEntry, loading: false, error: '' };
+        } catch (err) {
+          wbState.loading = false;
+          wbState.error = 'Gagal memuat World Boss. Pastikan aturan Firestore terbaru sudah dipublish.';
+        }
+      }
+
+      function computeWbRewardPlan(boss, entries, myUid, isDefeated) {
+        const myEntry = entries.find(x => x.uid === myUid);
+        if (!myEntry || Number(myEntry.damage || 0) <= 0) return null;
+        const rank = entries.findIndex(x => x.uid === myUid) + 1;
+        const isLastHit = isDefeated && boss && boss.lastHitUid === myUid;
+        let rareCount = 0, extraIron = 0, gold = 0, gems = 0, exp = 0, label = 'Partisipasi';
+
+        if (isDefeated) {
+          if (rank === 1) { rareCount = 3; gold = 10000; gems = 1000; exp = 60000; label = 'Top 1 Damage'; }
+          else if (rank <= 3) { rareCount = 2; gold = 6000; gems = 500; exp = 35000; label = `Top ${rank} Damage`; }
+          else { rareCount = 1; gold = 3000; gems = 250; exp = 15000; label = 'Partisipasi'; }
+          if (isLastHit) {
+            rareCount += 3;
+            gold += 8000;
+            gems += 800;
+            exp += 50000;
+            label += ' + Last Hit';
+          }
+        } else {
+          // Timeout 1 jam (Boss tidak mati): -50% Gold/Gems/EXP, tanpa Last Hit
+          if (rank === 1) { rareCount = 2; gold = 5000; gems = 500; exp = 30000; label = 'Top 1 (Timeout)'; }
+          else if (rank <= 3) { rareCount = 1; gold = 3000; gems = 250; exp = 17500; label = `Top ${rank} (Timeout)`; }
+          else { extraIron = 1; gold = 1500; gems = 125; exp = 7500; label = 'Partisipasi (Timeout)'; }
+        }
+        return { rank, isLastHit, rareCount, extraIron, gold, gems, exp, label };
+      }
+
+      async function renderWorldBossModal() {
+        const modal = document.getElementById('worldboss-modal');
+        const body = document.getElementById('wb-body');
+        const titleEl = document.getElementById('wb-title');
+        const phaseEl = document.getElementById('wb-phase-label');
+        if (!modal || !body) return;
+
+        if (!cloudState.user || !cloudState.db) {
+          phaseEl.textContent = 'Login Google diperlukan';
+          body.innerHTML = `<div class="text-center py-6 px-3 flex flex-col items-center gap-3">
+            <div class="text-3xl">🔒</div>
+            <div class="text-xs font-bold text-slate-200">Login Google diperlukan untuk masuk &amp; melawan World Boss.</div>
+            <button id="wb-btn-login" type="button" class="btn-tap w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-extrabold cursor-pointer">Masuk dengan Google</button>
+          </div>`;
+          const lb = document.getElementById('wb-btn-login');
+          if (lb) lb.addEventListener('click', () => signInWithGoogle());
+          return;
+        }
+
+        if (!wbTimeSynced) {
+          phaseEl.textContent = 'Memuat jadwal...';
+          body.innerHTML = '<div class="text-center text-slate-300 py-8">Memuat jadwal World Boss...</div>';
+          const ok = await syncWbServerTime(true);
+          if (!ok) {
+            phaseEl.textContent = 'Gagal sinkronisasi waktu';
+            body.innerHTML = `<div class="text-center text-rose-300 py-6 text-xs">Tidak dapat memverifikasi jam server. Periksa koneksi internet dan pastikan aturan Firestore terbaru sudah dipublish.<br/><button id="wb-retry-sync" type="button" class="mt-3 btn-tap px-4 py-1.5 rounded-lg bg-amber-400 text-[#0b101b] font-extrabold cursor-pointer">Coba Lagi</button></div>`;
+            const rb = document.getElementById('wb-retry-sync');
+            if (rb) rb.addEventListener('click', () => renderWorldBossModal());
+            return;
+          }
+        }
+
+        const now = wbServerNow();
+        const info = wbScheduleInfo(now);
+        const curCycleId = info.cycleId;
+        const prevCycleId = curCycleId - 1;
+        wbPrevCycleId = prevCycleId;
+
+        if (wbState.cycleId !== curCycleId && !wbState.loading) {
+          body.innerHTML = '<div class="text-center text-slate-300 py-8">Memuat data World Boss...</div>';
+          await loadWbData(curCycleId);
+        }
+
+        if (wbState.error) {
+          phaseEl.textContent = 'Error';
+          body.innerHTML = `<div class="text-center text-rose-300 py-5 text-[11px]">${wbState.error}</div>`;
+          return;
+        }
+
+        const boss = wbState.boss || { name: info.bossName, weakClass: info.weakClass, hp: WB_MAX_HP, maxHp: WB_MAX_HP };
+        const hp = Math.max(0, Number(boss.hp || 0));
+        const maxHp = Number(boss.maxHp || WB_MAX_HP);
+        const hpPct = Math.max(0, Math.min(100, (hp / maxHp) * 100));
+        const isDefeated = hp <= 0;
+        const isActive = info.inWindow && !isDefeated;
+        const isClosed = !isActive;
+
+        let phaseText = 'Fase 1 (100%–60% HP)';
+        let bossAtk = WB_BASE_ATK;
+        if (hpPct < 25 && hp > 0) { phaseText = 'Fase 3: Sekarat (+30% DMG Hero!)'; bossAtk = 252; }
+        else if (hpPct < 60 && hp > 0) { phaseText = 'Fase 2: Mengamuk (ATK +25%)'; bossAtk = 225; }
+        else if (isDefeated) { phaseText = 'BOSS KALAH • Tertutup sampai spawn berikutnya'; }
+        else if (!info.inWindow) { phaseText = 'WAKTU HABIS • Tertutup sampai spawn berikutnya'; }
+
+        titleEl.textContent = `👹 ${boss.name || info.bossName}`;
+        phaseEl.textContent = phaseText;
+
+        const weakObj = CLASSES[boss.weakClass || info.weakClass] || CLASSES.warrior;
+        const myEntry = wbState.myEntry;
+        const usedTickets = myEntry ? Number(myEntry.attempts || 0) : 0;
+        const leftTickets = Math.max(0, WB_MAX_TICKETS - usedTickets);
+        const myDmg = myEntry ? Number(myEntry.damage || 0) : 0;
+        const myClaimed = Boolean(myEntry && myEntry.claimed);
+        const rewardPlan = isClosed ? computeWbRewardPlan(boss, wbState.entries, cloudState.user.uid, isDefeated) : null;
+
+        const topHtml = wbState.entries.slice(0, 5).map((e, i) => {
+          const isMe = e.uid === cloudState.user.uid;
+          return `<div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg ${isMe ? 'bg-amber-500/15 border border-amber-400/40' : 'bg-[#0b101b] border border-[#23304d]'} text-[11px]">
+            <span class="truncate font-bold ${i === 0 ? 'text-amber-300' : 'text-slate-200'}">#${i + 1} ${String(e.name || 'PEMAIN')}</span>
+            <span class="font-mono-num text-rose-300 font-bold shrink-0">${Number(e.damage || 0).toLocaleString('id-ID')}</span>
+          </div>`;
+        }).join('') || '<div class="text-[11px] text-slate-500 text-center py-2">Belum ada penyerang di siklus ini.</div>';
+
+        body.innerHTML = `
+          <div class="bg-[#0b101b] border border-rose-500/40 rounded-xl p-2.5 flex flex-col gap-1.5">
+            <div class="flex justify-between text-[11px] font-bold">
+              <span class="text-rose-300">HP Global</span>
+              <span class="font-mono-num text-white">${hp.toLocaleString('id-ID')} / ${maxHp.toLocaleString('id-ID')}</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-900 overflow-hidden border border-rose-500/30">
+              <div class="h-full bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 transition-all" style="width:${hpPct.toFixed(1)}%"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-300">
+              <span>ATK: <b class="text-rose-300 font-mono-num">${bossAtk}</b> • DEF: <b class="font-mono-num">${WB_DEF}</b></span>
+              <span>Lemah: <b class="text-cyan-300">${weakObj.icon} ${weakObj.name} (+35%)</b></span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] pt-1 border-t border-[#23304d]">
+              <span id="wb-clock-lbl" class="font-mono-num ${isActive ? 'text-emerald-300' : 'text-cyan-300'} font-bold">
+                ${isActive ? `⏳ Sisa Waktu: ${fmtDur(info.endAt - now)}` : `🕒 Spawn Berikutnya: ${fmtDur(info.nextStartAt - now)}`}
+              </span>
+              <span class="font-mono-num text-amber-300 font-bold">Tiket: ${leftTickets}/${WB_MAX_TICKETS}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+            <div class="bg-[#0b101b] border border-[#23304d] rounded-lg px-2 py-1.5">
+              <div class="text-slate-400">Damage Kamu</div>
+              <div class="text-xs font-extrabold font-mono-num text-amber-300">${myDmg.toLocaleString('id-ID')}</div>
+            </div>
+            <div class="bg-[#0b101b] border border-[#23304d] rounded-lg px-2 py-1.5">
+              <div class="text-slate-400">Last Hit</div>
+              <div class="text-xs font-extrabold text-rose-300 truncate">${boss.lastHitName ? String(boss.lastHitName) : '-'}</div>
+            </div>
+          </div>
+
+          ${isActive
+            ? `<button id="wb-btn-attack" type="button" ${leftTickets > 0 && !wbFighting ? '' : 'disabled'} class="btn-tap w-full py-2.5 rounded-xl ${leftTickets > 0 ? 'bg-gradient-to-r from-rose-500 to-amber-500 hover:brightness-110 text-[#0b101b]' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} text-xs font-extrabold cursor-pointer">
+                ${leftTickets > 0 ? '⚔️ Serang World Boss (60 dtk • Tanpa Permadeath)' : 'Tiket Habis (Tunggu Spawn Berikutnya)'}
+              </button>`
+            : rewardPlan && !myClaimed
+              ? `<button id="wb-btn-claim" type="button" class="btn-tap w-full py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-[#0b101b] text-xs font-extrabold cursor-pointer">
+                  🎁 Klaim Hadiah: ${rewardPlan.label}
+                </button>`
+              : myClaimed
+                ? '<div class="text-center text-[11px] text-emerald-300 bg-emerald-950/40 border border-emerald-500/40 rounded-xl py-2 font-bold">✅ Hadiah siklus ini sudah diklaim.</div>'
+                : '<div class="text-center text-[11px] text-slate-400 bg-[#0b101b] border border-[#23304d] rounded-xl py-2">World Boss sedang tertutup sampai jadwal spawn berikutnya.</div>'
+          }
+
+          <button id="wb-btn-check-prev" type="button" class="btn-tap w-full py-1.5 rounded-lg bg-[#0b101b] hover:bg-[#1a243d] border border-[#2a3859] text-[10px] font-bold text-cyan-300 cursor-pointer">
+            🎁 Cek Hadiah Siklus Sebelumnya (Jika Belum Diklaim)
+          </button>
+
+          <div id="wb-fight-area" class="hidden bg-[#0b101b] border border-amber-400/50 rounded-xl p-2.5 flex flex-col gap-1.5"></div>
+
+          <div class="flex flex-col gap-1">
+            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Top 5 Damage</div>
+            ${topHtml}
+          </div>
+
+          <div class="bg-[#0b101b] border border-[#23304d] rounded-xl p-2 text-[10px] text-slate-300 leading-relaxed">
+            <b class="text-amber-300">Hadiah Boss Mati (&lt;1 jam):</b> Partisipasi (` + '1/3 langka • 3kG • 250💎 • +15k EXP' + `), Top 3 (` + '2/3 langka • 6kG • 500💎 • +35k EXP' + `), Top 1 (` + '3/3 langka • 10kG • 1k💎 • +60k EXP' + `), Last Hit (` + '3/3 langka • 8kG • 800💎 • +50k EXP' + `).<br/>
+            <b class="text-cyan-300">Jika Waktu 1 Jam Habis (-50%):</b> Partisipasi (` + '1× Iron • 1.5kG • 125💎 • +7.5k EXP' + `), Top 3 (` + '1/3 langka • 3kG • 250💎 • +17.5k EXP' + `), Top 1 (` + '2/3 langka • 5kG • 500💎 • +30k EXP' + `), tanpa Last Hit.
+          </div>
+        `;
+
+        const atkBtn = document.getElementById('wb-btn-attack');
+        if (atkBtn) atkBtn.addEventListener('click', () => startWbBattle(curCycleId, boss));
+        const claimBtn = document.getElementById('wb-btn-claim');
+        if (claimBtn) claimBtn.addEventListener('click', () => claimWbReward(curCycleId, boss, wbState.entries, isDefeated));
+        const prevBtn = document.getElementById('wb-btn-check-prev');
+        if (prevBtn) prevBtn.addEventListener('click', () => claimPreviousWbCycle(wbPrevCycleId));
+      }
+
+      async function claimWbReward(cycleId, boss, entries, isDefeated) {
+        const plan = computeWbRewardPlan(boss, entries, cloudState.user.uid, isDefeated);
+        if (!plan) { showToast('Tidak ada hadiah untuk diklaim.'); return; }
+        const entryRef = cloudState.db.collection(WB_COLLECTION).doc(String(cycleId)).collection('entries').doc(cloudState.user.uid);
+        try {
+          let already = false;
+          await cloudState.db.runTransaction(async tx => {
+            const es = await tx.get(entryRef);
+            if (!es.exists || es.data().claimed) { already = true; return; }
+            tx.update(entryRef, { claimed: true });
+          });
+          if (already) { showToast('Hadiah siklus ini sudah diklaim!'); return; }
+          const rares = plan.rareCount > 0 ? pickRandomRareMats(Math.min(3, plan.rareCount)) : [];
+          if (plan.rareCount > 3) {
+            // Top 1 + Last Hit: dapat 2× semua 3 material langka
+            WB_RARE_MATS.forEach(k => { game.materials[k] = (game.materials[k] || 0) + 2; });
+          } else {
+            rares.forEach(k => { game.materials[k] = (game.materials[k] || 0) + 1; });
+          }
+          if (plan.extraIron > 0) game.materials.iron = (game.materials.iron || 0) + plan.extraIron;
+          game.gold += plan.gold;
+          game.gems += plan.gems;
+          game.party.forEach(pid => {
+            const h = game.heroes.find(x => x.id === pid);
+            if (h) { grantHeroExp(h, plan.exp); recalcHeroStats(h, true); }
+          });
+          sfx.summon(6);
+          const matTxt = plan.rareCount > 3
+            ? '2× Semua Material Langka'
+            : (rares.length ? rares.map(k => MATERIALS[k].icon + MATERIALS[k].name).join(', ') : `${plan.extraIron}× Iron Ore`);
+          showToast(`🎁 Hadiah WB (${plan.label}): +${plan.gold}G, +${plan.gems}💎, +${plan.exp} EXP, ${matTxt}!`);
+          saveGame();
+          await loadWbData(wbState.cycleId);
+          renderAllUI();
+          renderWorldBossModal();
+        } catch (err) {
+          showToast('Gagal klaim hadiah. Coba lagi.');
+        }
+      }
+
+      async function claimPreviousWbCycle(prevCycleId) {
+        if (!cloudState.user || !cloudState.db) return;
+        try {
+          const bossRef = cloudState.db.collection(WB_COLLECTION).doc(String(prevCycleId));
+          const bSnap = await bossRef.get({ source: 'server' });
+          if (!bSnap.exists) { showToast('Tidak ada data World Boss siklus sebelumnya.'); return; }
+          const eSnap = await bossRef.collection('entries').get({ source: 'server' });
+          const entries = [];
+          eSnap.forEach(d => entries.push({ id: d.id, ...(d.data() || {}) }));
+          entries.sort((a, b) => Number(b.damage || 0) - Number(a.damage || 0));
+          const myE = entries.find(x => x.uid === cloudState.user.uid);
+          if (!myE || myE.claimed) { showToast('Tidak ada hadiah tertunda dari siklus sebelumnya.'); return; }
+          const boss = bSnap.data();
+          await claimWbReward(prevCycleId, boss, entries, Number(boss.hp || 0) <= 0);
+        } catch (e) {
+          showToast('Gagal memeriksa siklus sebelumnya.');
+        }
+      }
+
+      function startWbBattle(cycleId, boss) {
+        if (wbFighting) return;
+        if (!game.party.length) { showToast('Pilih minimal 1 hero di Party terlebih dahulu!'); return; }
+        const area = document.getElementById('wb-fight-area');
+        if (!area) return;
+        wbFighting = true;
+        const atkBtn = document.getElementById('wb-btn-attack');
+        if (atkBtn) atkBtn.disabled = true;
+        area.classList.remove('hidden');
+
+        // Snapshot hero tim (tanpa permadeath!)
+        const team = game.party.map(id => game.heroes.find(h => h.id === id)).filter(Boolean).map(h => ({
+          name: h.name, classId: h.classId, atk: h.atk, def: h.def, hp: h.maxHp, maxHp: h.maxHp
+        }));
+        const weakClass = boss.weakClass || wbScheduleInfo(cycleId * WB_CYCLE_MS).weakClass;
+        let simHp = Math.max(1, Number(boss.hp || WB_MAX_HP));
+        const maxHp = Number(boss.maxHp || WB_MAX_HP);
+        let timeLeft = WB_FIGHT_SEC;
+        let totalDmg = 0;
+        let chargeTimer = 0;
+        let chargeDmg = 0;
+        let stunned = 0;
+        let lastLog = 'Pertarungan dimulai!';
+
+        const finishFight = async () => {
+          if (wbFightTimer) { clearInterval(wbFightTimer); wbFightTimer = null; }
+          wbFighting = false;
+          area.innerHTML = `<div class="text-center text-xs text-amber-300 font-bold py-2">Mengirim total damage (${totalDmg.toLocaleString('id-ID')}) ke server...</div>`;
+          try {
+            const bossRef = cloudState.db.collection(WB_COLLECTION).doc(String(cycleId));
+            const entryRef = bossRef.collection('entries').doc(cloudState.user.uid);
+            const info = wbScheduleInfo(wbServerNow());
+            let didLastHit = false;
+            await cloudState.db.runTransaction(async tx => {
+              const bSnap = await tx.get(bossRef);
+              const eSnap = await tx.get(entryRef);
+              const curBoss = bSnap.exists ? bSnap.data() : {
+                cycleId, name: info.bossName, weakClass: info.weakClass, hp: WB_MAX_HP, maxHp: WB_MAX_HP, lastHitUid: null, lastHitName: null
+              };
+              const prevEntry = eSnap.exists ? eSnap.data() : { uid: cloudState.user.uid, name: game.profileName || 'PEMAIN', damage: 0, attempts: 0, claimed: false };
+              if (Number(prevEntry.attempts || 0) >= WB_MAX_TICKETS) throw new Error('NO_TICKET');
+              const prevHp = Math.max(0, Number(curBoss.hp || 0));
+              if (prevHp <= 0) throw new Error('BOSS_DEAD');
+              const applied = Math.min(prevHp, totalDmg);
+              const nextHp = Math.max(0, prevHp - applied);
+              if (nextHp === 0) {
+                curBoss.lastHitUid = cloudState.user.uid;
+                curBoss.lastHitName = game.profileName || 'PEMAIN';
+                didLastHit = true;
+              }
+              curBoss.hp = nextHp;
+              tx.set(bossRef, curBoss);
+              tx.set(entryRef, {
+                uid: cloudState.user.uid,
+                name: game.profileName || 'PEMAIN',
+                damage: Number(prevEntry.damage || 0) + applied,
+                attempts: Number(prevEntry.attempts || 0) + 1,
+                claimed: Boolean(prevEntry.claimed)
+              });
+            });
+            if (didLastHit) {
+              cloudState.db.collection(CHAT_COLLECTION).add({
+                uid: cloudState.user.uid,
+                name: 'WORLD BOSS',
+                color: '#fb7185',
+                floor: game.maxFloor || 1,
+                text: `🏆 ${game.profileName || 'PEMAIN'} meraih LAST HIT pada ${info.bossName}!`,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+              }).catch(() => {});
+            }
+            sfx.summon(didLastHit ? 7 : 5);
+            showToast(didLastHit ? `🔥 LAST HIT! Damage ${totalDmg.toLocaleString('id-ID')}!` : `⚔️ Serangan selesai! +${totalDmg.toLocaleString('id-ID')} damage.`);
+          } catch (err) {
+            if (String(err.message) === 'BOSS_DEAD') showToast('Boss keburu dikalahkan pemain lain!');
+            else if (String(err.message) === 'NO_TICKET') showToast('Tiket sudah habis!');
+            else showToast('Gagal menyimpan damage ke server.');
+          }
+          await loadWbData(cycleId);
+          renderWorldBossModal();
+        };
+
+        const tick = () => {
+          timeLeft -= 1;
+          const pct = (simHp / maxHp) * 100;
+          const bAtk = pct < 25 ? 252 : (pct < 60 ? 225 : WB_BASE_ATK);
+          const executeMult = pct < 25 ? 1.3 : 1.0;
+          const stunMult = stunned > 0 ? 1.5 : 1.0;
+
+          // Hero attacks
+          let tickDmg = 0;
+          team.forEach(h => {
+            if (h.hp <= 0) return;
+            if (h.classId === 'healer') {
+              const healAmt = Math.round(h.atk * 1.4);
+              team.forEach(a => { if (a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + healAmt); });
+            }
+            const weakMult = h.classId === weakClass ? 1.35 : 1.0;
+            const raw = Math.max(10, h.atk - WB_DEF * 0.4) * weakMult * executeMult * stunMult * (0.9 + Math.random() * 0.25);
+            tickDmg += Math.round(raw);
+          });
+          totalDmg += tickDmg;
+          simHp = Math.max(0, simHp - tickDmg);
+
+          // Charge / Stagger Break mechanic
+          if (stunned > 0) {
+            stunned -= 1;
+            lastLog = `Boss STUN (${stunned} dtk)! Damage ×1.5 (+${tickDmg.toLocaleString('id-ID')})`;
+          } else {
+            chargeTimer += 1;
+            if (chargeTimer >= 15 && chargeTimer < 20) {
+              chargeDmg += tickDmg;
+              if (chargeDmg >= 8000) {
+                stunned = 4; chargeTimer = 0; chargeDmg = 0;
+                lastLog = '💥 BREAK! Meteor Kehancuran gagal, Boss STUN 4 dtk!';
+              } else {
+                lastLog = `⚠️ Charge Meteor! Break ${chargeDmg.toLocaleString('id-ID')}/8.000`;
+              }
+            } else if (chargeTimer >= 20) {
+              chargeTimer = 0; chargeDmg = 0;
+              team.forEach(h => { if (h.hp > 0) h.hp = Math.max(0, h.hp - Math.max(10, Math.round(bAtk * 1.8 - h.def * 0.6))); });
+              lastLog = '☄️ Meteor Kehancuran menghantam seluruh tim!';
+            } else if (timeLeft % 9 === 0) {
+              team.forEach(h => { if (h.hp > 0) h.hp = Math.max(0, h.hp - Math.max(5, Math.round(bAtk * 0.7 - h.def * 0.5))); });
+              lastLog = '🔥 Nafas Api mengenai seluruh tim!';
+            } else {
+              const alive = team.filter(h => h.hp > 0);
+              if (alive.length) {
+                const target = alive[0];
+                const d = Math.max(5, Math.round(bAtk - target.def * 0.6));
+                target.hp = Math.max(0, target.hp - d);
+              }
+              lastLog = `Tim memberi +${tickDmg.toLocaleString('id-ID')} damage`;
+            }
+          }
+
+          const aliveCount = team.filter(h => h.hp > 0).length;
+          area.innerHTML = `
+            <div class="flex justify-between text-[11px] font-bold">
+              <span class="text-amber-300 font-mono-num">⏱ ${timeLeft} dtk</span>
+              <span class="text-emerald-300 font-mono-num">Total: ${totalDmg.toLocaleString('id-ID')}</span>
+            </div>
+            <div class="text-[10px] text-slate-200">${lastLog}</div>
+            <div class="flex gap-1">${team.map(h => `<div class="flex-1 bg-slate-900 rounded h-2 overflow-hidden"><div class="h-full ${h.hp > 0 ? 'bg-emerald-400' : 'bg-rose-900'}" style="width:${Math.round((h.hp/h.maxHp)*100)}%"></div></div>`).join('')}</div>
+            <button id="wb-btn-finish-early" type="button" class="btn-tap mt-0.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200 cursor-pointer">Selesai & Kirim Damage</button>
+          `;
+          const fe = document.getElementById('wb-btn-finish-early');
+          if (fe) fe.addEventListener('click', () => finishFight());
+
+          if (timeLeft <= 0 || aliveCount === 0 || simHp <= 0) finishFight();
+        };
+
+        tick();
+        wbFightTimer = setInterval(tick, 1000);
+      }
+
+      const wbOpenBtn = document.getElementById('btn-open-worldboss');
+      if (wbOpenBtn) wbOpenBtn.addEventListener('click', async () => {
+        document.getElementById('worldboss-modal').classList.remove('hidden');
+        await renderWorldBossModal();
+      });
+      const wbCloseBtn = document.getElementById('btn-close-wb');
+      if (wbCloseBtn) wbCloseBtn.addEventListener('click', () => {
+        if (wbFightTimer) { clearInterval(wbFightTimer); wbFightTimer = null; wbFighting = false; }
+        document.getElementById('worldboss-modal').classList.add('hidden');
+      });
+      setInterval(() => {
+        if (cloudState.user && cloudState.db && !wbTimeSynced && !wbSyncPromise) syncWbServerTime();
+        if (cloudState.user && cloudState.db && wbTimeSynced && !wbState.loading) {
+          const curInfo = wbScheduleInfo(wbServerNow());
+          if (wbState.cycleId !== curInfo.cycleId && curInfo.inWindow) {
+            loadWbData(curInfo.cycleId).then(() => updateWbMoreBadge());
+          }
+        }
+        updateWbMoreBadge();
+        const clk = document.getElementById('wb-clock-lbl');
+        if (clk && wbTimeSynced && !document.getElementById('worldboss-modal').classList.contains('hidden')) {
+          const now = wbServerNow();
+          const info = wbScheduleInfo(now);
+          const hp = (wbState.boss && Number(wbState.boss.hp)) || 0;
+          const active = info.inWindow && hp > 0;
+          clk.textContent = active ? `⏳ Sisa Waktu: ${fmtDur(info.endAt - now)}` : `🕒 Spawn Berikutnya: ${fmtDur(info.nextStartAt - now)}`;
+        }
+      }, 1000);
+
+      const APP_VERSION = '1.6.0';
       function checkAppUpdate() {
         if (!/^https?:$/i.test(location.protocol)) return;
         fetch('https://balun19.github.io/menara-gacha/version.json?_=' + Date.now(), { cache: 'no-store' })
@@ -3858,6 +4846,5 @@
 
     })();
   </script>
-  <script src="firebase-bridge.js"></script>
 </body>
 </html>
