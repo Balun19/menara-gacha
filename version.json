@@ -1,3 +1,5 @@
 {
-  "version": "1.9.6"
+  "version": "1.9.7",
+  "date": "2026-12-20",
+  "notes": "Rebalance kurva EXP, Buku EXP, Dungeon Latihan (MODE & ARENA, 3 tiket/hari, ekstra 150/300 Gems, tanpa Gold), Kamp Pelatihan AFK (sub-tab Markas, slot L25/L50), dan format angka ringkas header."
 }
