@@ -582,7 +582,7 @@
           <span id="patch-more-status" class="text-xs font-extrabold text-cyan-200 shrink-0">Lihat →</span>
           <span id="patch-dot-more" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-cyan-400 border border-[#0f1626] animate-pulse"></span>
         </button>
-        <button id="btn-open-admin-more" type="button" class="hidden relative btn-tap w-full bg-[#1b1026] hover:bg-[#2a173d] border border-amber-400/60 rounded-xl px-3 py-2.5 text-left flex items-center justify-between gap-2 cursor-pointer">
+        <button id="btn-open-admin-more" type="button" style="display:none" class="hidden relative btn-tap w-full bg-[#1b1026] hover:bg-[#2a173d] border border-amber-400/60 rounded-xl px-3 py-2.5 text-left flex items-center justify-between gap-2 cursor-pointer">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="text-lg shrink-0">🛠️</span>
             <div class="min-w-0">
@@ -636,7 +636,7 @@
         <span class="flex items-center gap-2.5"><span>📜</span><span>Info Patch</span></span>
         <span id="patch-dot-drawer" class="hidden w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
       </button>
-      <button id="btn-open-admin-drawer" type="button" class="hidden btn-tap w-full bg-[#1b1026] hover:bg-[#2a173d] border border-amber-400/60 rounded-xl px-3.5 py-2.5 text-left text-xs font-bold text-amber-300 flex items-center justify-between cursor-pointer">
+      <button id="btn-open-admin-drawer" type="button" style="display:none" class="hidden btn-tap w-full bg-[#1b1026] hover:bg-[#2a173d] border border-amber-400/60 rounded-xl px-3.5 py-2.5 text-left text-xs font-bold text-amber-300 flex items-center justify-between cursor-pointer">
         <span class="flex items-center gap-2.5"><span>🛠️</span><span>Panel Admin</span></span>
         <span class="text-amber-300">›</span>
       </button>
@@ -5952,9 +5952,16 @@
         }
       }, 1000);
 
-      const APP_VERSION = '1.9.5';
+      const APP_VERSION = '1.9.6';
       const PATCH_SEEN_KEY = 'menara_gacha_last_patch_seen';
       const PATCH_NOTES = [
+        {
+          version: '1.9.6',
+          date: '20 Des 2026',
+          items: [
+            'Perbaikan sinkronisasi status akun di Menu Cepat & Menu Lainnya.'
+          ]
+        },
         {
           version: '1.9.5',
           date: '20 Des 2026',
@@ -6154,17 +6161,30 @@
           .catch(() => {});
       }
       
-      const ADMIN_UIDS = ['SLqhLMzT7ZVA7oBBN6yijrT54ha2'];
+      var ADMIN_UIDS = ['SLqhLMzT7ZVA7oBBN6yijrT54ha2'];
+      function getCurrentUid() {
+        try {
+          if (cloudState && cloudState.user && cloudState.user.uid) return String(cloudState.user.uid).trim();
+          if (cloudState && cloudState.auth && cloudState.auth.currentUser && cloudState.auth.currentUser.uid) return String(cloudState.auth.currentUser.uid).trim();
+        } catch (e) {}
+        return '';
+      }
       function isAdminUser() {
-        return Boolean(cloudState && cloudState.user && ADMIN_UIDS.includes(cloudState.user.uid));
+        const uid = getCurrentUid();
+        return Boolean(uid && Array.isArray(window.ADMIN_UIDS || ADMIN_UIDS) && (window.ADMIN_UIDS || ADMIN_UIDS).includes(uid));
       }
       function syncAdminUI() {
         const ok = isAdminUser();
-        const b1 = document.getElementById('btn-open-admin-more');
-        const b2 = document.getElementById('btn-open-admin-drawer');
-        if (b1) b1.classList.toggle('hidden', !ok);
-        if (b2) b2.classList.toggle('hidden', !ok);
+        ['btn-open-admin-more', 'btn-open-admin-drawer'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.classList.toggle('hidden', !ok);
+          el.style.display = ok ? 'flex' : 'none';
+        });
       }
+      window.ADMIN_UIDS = ADMIN_UIDS;
+      window.syncAdminUI = syncAdminUI;
+      window.isAdminUser = isAdminUser;
       function openAdminModal() {
         if (!isAdminUser()) return;
         const m = document.getElementById('admin-modal');
@@ -6269,6 +6289,7 @@
       })();
       
       syncAdminUI();
+      setInterval(syncAdminUI, 2000);
       setTimeout(checkAppUpdate, 2500);
 
     })();
