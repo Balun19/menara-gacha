@@ -1,5 +1,5 @@
 {
-  "version": "1.8.0",
+  "version": "1.8.1",
   "date": "2026-12-20",
-  "notes": "Animasi arena 2.5D di World Boss + party pemain lain ikut tampil secara co-op, serangan tetap berjalan meski modal ditutup, tiket dikurangi jadi 2x, dan World Boss jauh lebih kuat (HP 5 juta)."
+  "notes": "Chat global auto-hilang 2 jam setelah dilihat, pengumuman ter-pin di paling atas chat, menu Info Patch dengan tanda sudah dibaca, dan dukungan path relatif untuk Cloudflare Pages."
 }
