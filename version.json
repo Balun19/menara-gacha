@@ -1,4 +1,4 @@
 {
-  "version": "1.5.0",
-  "notes": "Upgrade pixel art karakter per kelas (Ksatria, Pemanah, Penyihir, Pendeta), animasi ayunan senjata/lunge, proyektil panah & bola sihir, serta aura boss!"
+  "version": "1.6.0",
+  "notes": "Update Besar v1.6.0: (1) UI baru Clean Bottom-Nav 5 Tab (Menara, Hero, Summon, Buat, Lainnya), header 1 baris + menu ☰, & toast di atas. (2) Level Cap per bintang (★1:15 s/d ★7:60), perbaikan sintesis ★4+★4→★5, serta Sistem Evolusi Bintang baru (wajib Level Max + tumbal ★sama & ★-1 + material + Gold, reset ke Lv.1). (3) Notifikasi titik merah untuk Chat Global belum dibaca. (4) Fitur Upgrade Material (tab Buat → ♻️ Upgrade) dengan nama lengkap material; biaya Gold untuk Common–Epic dan Gems untuk Legendary ke atas. (5) World Boss Global (siklus 5 jam, aktif 1 jam, tanpa permadeath, kelemahan class acak +35%, mekanik Break/Stagger, pengumuman Last Hit di Chat Global, hadiah menang/timeout & notifikasi titik kuning saat aktif)."
 }
