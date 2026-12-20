@@ -340,15 +340,7 @@
     <!-- TAB 4: MARKAS (BASE & GRAVEYARD) -->
     <section id="view-base" class="hidden flex flex-col gap-2.5">
       <button type="button" data-goto-tab="more" class="btn-tap self-start px-2.5 py-1 rounded-lg bg-[#131b2e] border border-[#273452] text-[11px] font-bold text-slate-300 cursor-pointer">← Kembali ke Lainnya</button>
-      <div class="grid grid-cols-2 gap-1.5 bg-[#0b101b] border border-[#273452] rounded-xl p-1">
-        <button id="base-subtab-fac" type="button" class="btn-tap py-2 rounded-lg bg-[#16283e] border border-cyan-400/60 text-xs font-extrabold text-white cursor-pointer">🏰 Fasilitas</button>
-        <button id="base-subtab-camp" type="button" class="relative btn-tap py-2 rounded-lg bg-transparent border border-transparent text-xs font-bold text-slate-300 cursor-pointer flex items-center justify-center gap-1.5">
-          <span>🏕️ Kamp Pelatihan</span>
-          <span id="camp-tab-badge" class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-mono-num font-bold">0/2</span>
-          <span id="camp-tab-dot" class="hidden absolute top-1 right-1.5 w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-        </button>
-      </div>
-      <div id="base-panel-fac" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         <!-- Base Upgrades -->
         <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-4 shadow-xl flex flex-col gap-2.5">
           <div class="bg-[#0b101b] border border-[#273452] rounded-xl p-2.5 flex flex-col gap-2">
@@ -447,17 +439,6 @@
           <p id="graveyard-sub" class="text-[11px] text-slate-400">Hero yang tumbang saat mendaki menara tercatat abadi di sini.</p>
           <div id="graveyard-list" class="flex flex-col gap-1.5 max-h-[260px] overflow-y-auto pr-1"></div>
         </div>
-      </div>
-      <!-- Kamp Pelatihan (AFK) -->
-      <div id="base-panel-camp" class="hidden bg-[#131b2e] border border-emerald-500/40 rounded-2xl p-4 shadow-xl flex flex-col gap-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-extrabold text-emerald-300">🏕️ Kamp Pelatihan (AFK)</h3>
-            <p class="text-[10px] text-slate-400">Titip hero di luar party aktif untuk mendapat EXP otomatis saat ditinggal.</p>
-          </div>
-          <span id="camp-slot-badge" class="text-[10px] font-mono-num font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/30">0/2 Slot</span>
-        </div>
-        <div id="training-camp-slots" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
     </section>
   </div>
@@ -573,38 +554,20 @@
             <span id="chat-dot-more" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
           </button>
         </div>
-        <div class="flex flex-col gap-1.5">
-          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-0.5">MODE &amp; ARENA</div>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btn-open-worldboss" type="button" class="relative btn-tap w-full bg-gradient-to-br from-[#2c0d18] via-[#1b1124] to-[#131b2e] hover:brightness-110 border border-rose-500/60 rounded-xl p-2.5 text-left flex flex-col justify-between gap-1.5 cursor-pointer">
-              <div class="flex items-start gap-1.5 min-w-0">
-                <span class="text-xl shrink-0">👹</span>
-                <div class="min-w-0">
-                  <div class="text-[11px] font-extrabold text-rose-300 leading-tight">World Boss</div>
-                  <span id="wb-more-badge" class="inline-block mt-0.5 text-[8px] px-1.5 py-0.5 rounded bg-slate-800/90 text-slate-200 font-mono-num font-bold">MEMUAT</span>
-                </div>
+        <button id="btn-open-worldboss" type="button" class="relative btn-tap w-full bg-gradient-to-r from-[#2c0d18] via-[#1b1124] to-[#131b2e] hover:brightness-110 border border-rose-500/60 rounded-xl p-3 text-left flex items-center justify-between gap-2 cursor-pointer">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-2xl shrink-0">👹</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-rose-300">World Boss</span>
+                <span id="wb-more-badge" class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono-num font-bold">MEMUAT</span>
               </div>
-              <div class="flex items-end justify-between gap-1">
-                <div id="wb-more-sub" class="text-[9px] text-slate-300 line-clamp-2 leading-tight">Siklus 5 jam • Co-op</div>
-                <span class="text-[10px] font-extrabold text-rose-200 shrink-0">Masuk →</span>
-              </div>
-              <span id="wb-dot-more" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 border border-[#0f1626] animate-pulse"></span>
-            </button>
-            <button id="btn-open-training-dungeon" type="button" class="relative btn-tap w-full bg-gradient-to-br from-[#0e2228] via-[#131f2e] to-[#131b2e] hover:brightness-110 border border-emerald-400/55 rounded-xl p-2.5 text-left flex flex-col justify-between gap-1.5 cursor-pointer">
-              <div class="flex items-start justify-between gap-1 min-w-0">
-                <div class="flex items-start gap-1.5 min-w-0">
-                  <span class="text-xl shrink-0">📘</span>
-                  <div class="text-[11px] font-extrabold text-emerald-300 leading-tight">Dungeon Latihan</div>
-                </div>
-                <span id="td-more-badge" class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-mono-num font-bold shrink-0">3/3</span>
-              </div>
-              <div class="flex items-end justify-between gap-1">
-                <div class="text-[9px] text-slate-300 leading-tight">Farm EXP &amp; Buku</div>
-                <span class="text-[10px] font-extrabold text-emerald-200 shrink-0">Masuk →</span>
-              </div>
-            </button>
+              <div id="wb-more-sub" class="text-[10px] text-slate-300 truncate">Siklus 5 jam • Aktif 1 jam • Tanpa Permadeath</div>
+            </div>
           </div>
-        </div>
+          <span class="text-xs font-extrabold text-rose-200 shrink-0">Masuk →</span>
+          <span id="wb-dot-more" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-amber-400 border border-[#0f1626] animate-pulse"></span>
+        </button>
         <button id="btn-open-patch-more" type="button" class="relative btn-tap w-full bg-[#0b101b] hover:bg-[#1a243d] border border-cyan-400/45 rounded-xl px-3 py-2.5 text-left flex items-center justify-between gap-2 cursor-pointer">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="text-lg shrink-0">📜</span>
@@ -1366,10 +1329,6 @@
           inventory: [],
           heroes: [starter],
           party: [starter.id],
-          expBooks: { small: 2, medium: 0, large: 0 },
-          trainingDungeon: { date: '', tickets: 3, extraBought: 0, clearedTiers: [] },
-          trainingCamp: [],
-          trainingSlot4Unlocked: false,
           graveyard: [],
           upgrades: {
             forge: 0, // +8% ATK per lvl
@@ -1459,17 +1418,8 @@
         game.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
         game.bossCooldowns = (parsed.bossCooldowns && typeof parsed.bossCooldowns === 'object') ? parsed.bossCooldowns : {};
         game.lang = 'id';
-        game.expBooks = Object.assign({ small: 0, medium: 0, large: 0 }, parsed.expBooks || {});
-        game.trainingDungeon = Object.assign({ date: '', tickets: 3, extraBought: 0, clearedTiers: [] }, parsed.trainingDungeon || {});
-        if (!Array.isArray(game.trainingDungeon.clearedTiers)) game.trainingDungeon.clearedTiers = [];
-        game.trainingCamp = Array.isArray(parsed.trainingCamp) ? parsed.trainingCamp : [];
-        game.trainingSlot4Unlocked = !!parsed.trainingSlot4Unlocked;
         game.heroes.forEach(h => {
           if (!h.equip) h.equip = { weapon: null, armor: null };
-          const _targetMax = getExpForLevel(h.level || 1);
-          h.maxExp = _targetMax;
-          if (typeof h.exp !== 'number' || isNaN(h.exp)) h.exp = 0;
-          if (h.exp > h.maxExp) h.exp = h.maxExp;
           recalcHeroStats(h, false);
         });
         selectedHeroId = game.heroes[0]?.id || null;
@@ -1954,12 +1904,6 @@
             <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
               <div class="h-full bg-amber-400" style="width:${Math.min(100, (h.exp / h.maxExp) * 100)}%"></div>
             </div>
-            <div class="flex flex-wrap items-center gap-1 mt-1.5">
-              <span class="text-[9px] text-amber-300 font-bold mr-0.5">📘 Buku EXP:</span>
-              <button type="button" data-use-book="small" class="btn-tap px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-emerald-500/40 text-[9px] font-bold text-emerald-300 cursor-pointer ${((game.expBooks && game.expBooks.small) || 0) <= 0 ? 'opacity-40' : ''}">Kecil +500 (${(game.expBooks && game.expBooks.small) || 0})</button>
-              <button type="button" data-use-book="medium" class="btn-tap px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-[9px] font-bold text-sky-300 cursor-pointer ${((game.expBooks && game.expBooks.medium) || 0) <= 0 ? 'opacity-40' : ''}">Sedang +2.5K (${(game.expBooks && game.expBooks.medium) || 0})</button>
-              <button type="button" data-use-book="large" class="btn-tap px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-[9px] font-bold text-amber-300 cursor-pointer ${((game.expBooks && game.expBooks.large) || 0) <= 0 ? 'opacity-40' : ''}">Besar +12K (${(game.expBooks && game.expBooks.large) || 0})</button>
-            </div>
           </div>
           <div><div class="text-[9px] text-slate-400 mb-1">Skill Dimiliki <span class="text-cyan-300/80">(tap untuk detail)</span></div><div class="flex flex-wrap gap-1">${skillHtml}</div>${skillDetailHtml}</div>
           <div class="bg-[#0b101b]/60 border border-[#24324f] rounded-xl p-2.5 flex flex-col gap-2">
@@ -2005,12 +1949,6 @@
 
         modal.classList.remove('hidden');
         document.getElementById('hm-close').addEventListener('click', closeHeroModal);
-        body.querySelectorAll('button[data-use-book]').forEach(btn => {
-          btn.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            useExpBookOnHero(h.id, btn.dataset.useBook);
-          });
-        });
         body.querySelectorAll('button[data-hm-skill]').forEach(btn => {
           btn.addEventListener('click', (ev) => {
             ev.stopPropagation();
@@ -2264,7 +2202,7 @@
             });
             const idx = game.heroes.findIndex(x => x.id === food.id);
             if (idx !== -1) game.heroes.splice(idx, 1);
-            totalExp += food.stars * 180 + food.level * 45;
+            totalExp += food.stars * 65 + food.level * 20;
           });
           synthSelected.clear();
           grantHeroExp(h, totalExp);
@@ -2333,20 +2271,14 @@
         });
       }
 
-      function getExpForLevel(lv) {
-        const l = Math.max(1, Number(lv) || 1);
-        return 100 + (l - 1) * 55 + (l - 1) * (l - 1) * 6;
-      }
-
       function grantHeroExp(h, amount) {
         const maxLv = getHeroMaxLevel(h.stars);
-        h.maxExp = getExpForLevel(h.level || 1);
         if (h.level >= maxLv) { h.exp = h.maxExp; return; }
-        h.exp += Math.max(0, Math.round(amount || 0));
+        h.exp += amount;
         while (h.exp >= h.maxExp && h.level < maxLv) {
           h.exp -= h.maxExp;
           h.level += 1;
-          h.maxExp = getExpForLevel(h.level);
+          h.maxExp = Math.round(h.maxExp * 1.28);
           recalcHeroStats(h, true);
         }
         if (h.level >= maxLv) h.exp = h.maxExp;
@@ -2432,8 +2364,6 @@
 
       function renderAllUI() {
         applyLanguage();
-        if (typeof renderTrainingDungeonBadge === 'function') renderTrainingDungeonBadge();
-        if (typeof renderTrainingCamp === 'function') renderTrainingCamp();
         const t = T();
         const pName = (game.profileName || 'MENARA GACHA').trim() || 'MENARA GACHA';
         const pColor = game.profileColor || '#fcd34d';
@@ -2449,15 +2379,8 @@
         if (pPicker) pPicker.value = pColor;
         const pTitle = document.getElementById('profile-editor-title');
         if (pTitle) pTitle.textContent = game.lang === 'id' ? 'Nama Akun & Warna Font' : 'Account Name & Font Color';
-        const _fmtShort = (n) => {
-          const v = Number(n) || 0;
-          if (v >= 1e9) return (v / 1e9).toFixed(1).replace('.', ',') + 'B';
-          if (v >= 1e6) return (v / 1e6).toFixed(1).replace('.', ',') + 'M';
-          if (v >= 1e5) return (v / 1e3).toFixed(0) + 'K';
-          return String(v);
-        };
-        document.getElementById('hdr-gems').textContent = _fmtShort(game.gems);
-        document.getElementById('hdr-gold').textContent = _fmtShort(game.gold);
+        document.getElementById('hdr-gems').textContent = String(game.gems);
+        document.getElementById('hdr-gold').textContent = String(game.gold);
         document.getElementById('hdr-roster').textContent = `${game.heroes.length}/${getMaxRoster()}`;
         document.getElementById('hdr-max-floor').textContent = String(game.maxFloor);
 
@@ -3411,22 +3334,12 @@
           const db = ensureDailyBounty();
           db.wins = (db.wins || 0) + 1;
           if (battle.floor % 5 === 0) db.bosses = (db.bosses || 0) + 1;
-          const _expBossMult = (battle.floor % 5 === 0) ? 1.6 : 1.0;
-          const _expWaveMult = battle.floor >= 70 ? 1.45 : (battle.floor >= 50 ? 1.25 : 1.0);
-          const rewardExp = Math.round((80 + battle.floor * 38) * _expBossMult * _expWaveMult);
+          const rewardExp = 45 + battle.floor * 22;
           game.gold += rewardGold;
           game.gems += rewardGems;
           battle.allies.forEach(a => {
-            const share = a.hp > 0 ? rewardExp : Math.round(rewardExp * 0.5);
-            grantHeroExp(a.ref, share);
+            if (a.hp > 0) grantHeroExp(a.ref, rewardExp);
           });
-          if (battle.floor % 5 === 0) {
-            if (!game.expBooks) game.expBooks = { small: 0, medium: 0, large: 0 };
-            if (battle.floor >= 75) game.expBooks.large = (game.expBooks.large || 0) + 1;
-            else if (battle.floor >= 50) game.expBooks.medium = (game.expBooks.medium || 0) + 2;
-            else if (battle.floor >= 25) game.expBooks.medium = (game.expBooks.medium || 0) + 1;
-            else game.expBooks.small = (game.expBooks.small || 0) + 1;
-          }
           const prevMaxRoster = getMaxRoster();
           if (battle.floor >= game.maxFloor) {
             game.maxFloor = battle.floor + 1;
@@ -6039,20 +5952,9 @@
         }
       }, 1000);
 
-      const APP_VERSION = '1.9.7';
+      const APP_VERSION = '1.9.6';
       const PATCH_SEEN_KEY = 'menara_gacha_last_patch_seen';
       const PATCH_NOTES = [
-        {
-          version: '1.9.7',
-          date: '20 Des 2026',
-          items: [
-            'Perbaikan besar kurva EXP hero menjadi lebih ringan & stabil hingga ★7 Lv.60 (hero lama otomatis menyesuaikan saat dimuat).',
-            'EXP pertarungan naik (dasar 80 + 38×lantai), bonus Boss ×1,6, bonus L50+ ×1,25 (L70+ ×1,45), hero gugur tetap dapat 50% EXP saat menang, dan EXP Sintesis naik.',
-            'Fitur baru Buku EXP (Kecil +500, Sedang +2.500, Besar +12.000) yang bisa langsung dipakai di detail hero & drop dari Boss lantai.',
-            'Mode baru Dungeon Latihan di Menu Lainnya (MODE & ARENA, 6 Tier, 3 tiket gratis/hari, ekstra 150/300 Gems, fokus EXP & Buku EXP tanpa Gold, & tombol Sapu Bersih).',
-            'Fitur baru Kamp Pelatihan (AFK) di sub-tab Markas (4 slot terbuka lewat L25 & L50, durasi 1/4/8 jam, klaim atau ambil lebih awal) & format angka ringkas header (K/M/B).'
-          ]
-        },
         {
           version: '1.9.6',
           date: '20 Des 2026',
@@ -6391,446 +6293,7 @@
       setTimeout(checkAppUpdate, 2500);
 
     })();
-  
-      // ---- v1.9.7: Buku EXP, Dungeon Latihan & Kamp Pelatihan AFK ----
-      const EXP_BOOK_VALUES = { small: 500, medium: 2500, large: 12000 };
-      const EXP_BOOK_LABELS = { small: 'Buku EXP Kecil', medium: 'Buku EXP Sedang', large: 'Buku EXP Besar' };
-      const TD_TIERS = [
-        { id: 1, name: 'T1 Pemula',   minFloor: 1,   exp: 400,   books: { small: 2 } },
-        { id: 2, name: 'T2 Prajurit', minFloor: 15,  exp: 1200,  books: { small: 3, medium: 1 } },
-        { id: 3, name: 'T3 Veteran',  minFloor: 30,  exp: 2800,  books: { medium: 2 } },
-        { id: 4, name: 'T4 Ahli',     minFloor: 50,  exp: 6000,  books: { medium: 3, large: 1 } },
-        { id: 5, name: 'T5 Master',   minFloor: 75,  exp: 11000, books: { large: 2 } },
-        { id: 6, name: 'T6 Legenda',  minFloor: 100, exp: 18000, books: { medium: 1, large: 3 } }
-      ];
-      let _campSelectedDur = 1;
-      let _campPickSlotIdx = 0;
-      let _tdRunning = false;
-
-      function getTodayKeyLocal() {
-        const d = new Date();
-        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      }
-
-      function ensureTrainingDungeon() {
-        if (!game.expBooks) game.expBooks = { small: 0, medium: 0, large: 0 };
-        if (!game.trainingDungeon || typeof game.trainingDungeon !== 'object') {
-          game.trainingDungeon = { date: '', tickets: 3, extraBought: 0, clearedTiers: [] };
-        }
-        if (!Array.isArray(game.trainingDungeon.clearedTiers)) game.trainingDungeon.clearedTiers = [];
-        const today = getTodayKeyLocal();
-        if (game.trainingDungeon.date !== today) {
-          game.trainingDungeon.date = today;
-          game.trainingDungeon.tickets = 3;
-          game.trainingDungeon.extraBought = 0;
-        }
-        return game.trainingDungeon;
-      }
-
-      function useExpBookOnHero(heroId, bookKey) {
-        if (!game.expBooks) game.expBooks = { small: 0, medium: 0, large: 0 };
-        const h = game.heroes.find(x => x.id === heroId);
-        if (!h) return;
-        const owned = game.expBooks[bookKey] || 0;
-        if (owned <= 0) { showToast('Buku EXP ini habis! Dapatkan di Dungeon Latihan atau Boss lantai.'); return; }
-        const maxLv = getHeroMaxLevel(h.stars);
-        if (h.level >= maxLv) { showToast(`${h.name} sudah mencapai level maksimal ★${h.stars} (Lv.${maxLv}).`); return; }
-        const val = EXP_BOOK_VALUES[bookKey] || 500;
-        const prevLv = h.level;
-        game.expBooks[bookKey] = owned - 1;
-        grantHeroExp(h, val);
-        recalcHeroStats(h, true);
-        sfx.upgrade();
-        const lvTxt = h.level > prevLv ? ` • Naik Lv.${prevLv} → Lv.${h.level}!` : '';
-        showToast(`📘 ${h.name} +${val.toLocaleString('id-ID')} EXP${lvTxt}`);
-        saveGame();
-        renderAllUI();
-        openHeroModal(h.id);
-      }
-
-      function formatBookSummary(books) {
-        return Object.entries(books || {}).map(([k, v]) => {
-          const n = k === 'large' ? 'Besar' : (k === 'medium' ? 'Sedang' : 'Kecil');
-          return `${v}× ${n}`;
-        }).join(', ');
-      }
-
-      function renderTrainingDungeonBadge() {
-        const td = ensureTrainingDungeon();
-        const el = document.getElementById('td-more-badge');
-        if (el) el.textContent = `${td.tickets}/3`;
-      }
-
-      function renderTrainingDungeonModal() {
-        const td = ensureTrainingDungeon();
-        const ticketsEl = document.getElementById('td-tickets-txt');
-        if (ticketsEl) ticketsEl.textContent = `${td.tickets}/3` + (td.extraBought > 0 ? ` (+${td.extraBought} ekstra)` : '');
-        const buyBtn = document.getElementById('td-buy-ticket');
-        if (buyBtn) {
-          const cost = td.extraBought === 0 ? 150 : 300;
-          if (td.extraBought >= 2) {
-            buyBtn.textContent = 'Maks Beli (2/2)';
-            buyBtn.disabled = true;
-            buyBtn.classList.add('opacity-40');
-          } else {
-            buyBtn.textContent = `+1 Tiket (${cost}💎)`;
-            buyBtn.disabled = false;
-            buyBtn.classList.remove('opacity-40');
-          }
-        }
-        const b = game.expBooks || { small: 0, medium: 0, large: 0 };
-        const bookBar = document.getElementById('td-book-bar');
-        if (bookBar) {
-          bookBar.innerHTML = `<span>📘 Buku Kamu:</span><span>Kecil <b>${b.small || 0}</b> • Sedang <b>${b.medium || 0}</b> • Besar <b>${b.large || 0}</b></span>`;
-        }
-        const listEl = document.getElementById('td-tier-list');
-        if (!listEl) return;
-        listEl.innerHTML = TD_TIERS.map(tier => {
-          const unlocked = (game.maxFloor || 1) >= tier.minFloor;
-          const cleared = td.clearedTiers.includes(tier.id);
-          const disabled = !unlocked || td.tickets <= 0 || _tdRunning;
-          return `
-            <div class="bg-[#0b101b] border ${unlocked ? 'border-emerald-500/35' : 'border-slate-800 opacity-55'} rounded-xl p-2.5 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-xs font-extrabold ${unlocked ? 'text-white' : 'text-slate-400'}">${tier.name}</span>
-                  ${cleared ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">LULUS</span>' : ''}
-                  ${!unlocked ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-mono-num">Buka L${tier.minFloor}</span>` : ''}
-                </div>
-                <div class="text-[10px] text-slate-300 mt-0.5">
-                  +${tier.exp.toLocaleString('id-ID')} EXP Party • 📘 ${formatBookSummary(tier.books)}
-                </div>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                ${cleared ? `<button type="button" data-td-sweep="${tier.id}" ${disabled ? 'disabled' : ''} class="btn-tap px-2 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/50 text-[10px] font-bold text-amber-200 cursor-pointer ${disabled ? 'opacity-40' : ''}">Sapu</button>` : ''}
-                <button type="button" data-td-start="${tier.id}" ${disabled ? 'disabled' : ''} class="btn-tap px-2.5 py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/50 text-[10px] font-bold text-emerald-200 cursor-pointer ${disabled ? 'opacity-40' : ''}">Mulai</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-        listEl.querySelectorAll('button[data-td-start]').forEach(btn => {
-          btn.addEventListener('click', () => runTrainingDungeon(Number(btn.dataset.tdStart), false));
-        });
-        listEl.querySelectorAll('button[data-td-sweep]').forEach(btn => {
-          btn.addEventListener('click', () => runTrainingDungeon(Number(btn.dataset.tdSweep), true));
-        });
-      }
-
-      function grantTrainingDungeonReward(tier) {
-        if (!game.expBooks) game.expBooks = { small: 0, medium: 0, large: 0 };
-        game.party.forEach(pid => {
-          const h = game.heroes.find(x => x.id === pid);
-          if (h) { grantHeroExp(h, tier.exp); recalcHeroStats(h, true); }
-        });
-        Object.entries(tier.books || {}).forEach(([k, v]) => {
-          game.expBooks[k] = (game.expBooks[k] || 0) + v;
-        });
-        const td = ensureTrainingDungeon();
-        if (!td.clearedTiers.includes(tier.id)) td.clearedTiers.push(tier.id);
-        sfx.summon(5);
-        showToast(`📘 ${tier.name} Selesai! +${tier.exp.toLocaleString('id-ID')} EXP Party, ${formatBookSummary(tier.books)}`);
-        saveGame();
-        renderAllUI();
-        renderTrainingDungeonModal();
-      }
-
-      function runTrainingDungeon(tierId, instantSweep) {
-        if (_tdRunning) return;
-        const td = ensureTrainingDungeon();
-        const tier = TD_TIERS.find(t => t.id === tierId);
-        if (!tier || (game.maxFloor || 1) < tier.minFloor) return;
-        if (td.tickets <= 0) { showToast('Tiket Dungeon Latihan habis untuk hari ini!'); return; }
-        td.tickets -= 1;
-        if (instantSweep && td.clearedTiers.includes(tier.id)) {
-          grantTrainingDungeonReward(tier);
-          return;
-        }
-        _tdRunning = true;
-        renderTrainingDungeonModal();
-        const box = document.getElementById('td-battle-box');
-        const title = document.getElementById('td-battle-title');
-        const waveEl = document.getElementById('td-battle-wave');
-        const bar = document.getElementById('td-battle-bar');
-        const log = document.getElementById('td-battle-log');
-        if (box) box.classList.remove('hidden');
-        if (title) title.textContent = `Menyerang ${tier.name}...`;
-        const steps = [
-          { w: 'Wave 1/3', p: 33, msg: 'Menghancurkan gerombolan Slime Kristal...' },
-          { w: 'Wave 2/3', p: 66, msg: 'Membabat Boneka Latihan...' },
-          { w: 'Wave 3/3', p: 100, msg: 'Roh EXP berhasil dikalahkan!' }
-        ];
-        steps.forEach((st, idx) => {
-          setTimeout(() => {
-            if (waveEl) waveEl.textContent = st.w;
-            if (bar) bar.style.width = st.p + '%';
-            if (log) log.textContent = st.msg;
-            if (idx === steps.length - 1) {
-              setTimeout(() => {
-                _tdRunning = false;
-                if (box) box.classList.add('hidden');
-                grantTrainingDungeonReward(tier);
-              }, 350);
-            }
-          }, (idx + 1) * 700);
-        });
-      }
-
-      // ---- Kamp Pelatihan AFK (Markas) ----
-      function getUnlockedCampSlots() {
-        let slots = 2;
-        if ((game.maxFloor || 1) >= 25) slots = 3;
-        if ((game.maxFloor || 1) >= 50) slots = 4;
-        return slots;
-      }
-
-      function getCampExpPerHour(hero) {
-        const base = 250 + (game.maxFloor || 1) * 35;
-        const mult = hero.stars >= 6 ? 1.3 : (hero.stars >= 4 ? 1.15 : 1.0);
-        return Math.round(base * mult);
-      }
-
-      function getCampEfficiency(hours) {
-        if (hours === 1) return 1.0;
-        if (hours === 4) return 0.85;
-        return 0.75;
-      }
-
-      function isHeroInCamp(heroId) {
-        return Array.isArray(game.trainingCamp) && game.trainingCamp.some(s => s && s.heroId === heroId);
-      }
-
-      function formatRemainMs(ms) {
-        const s = Math.max(0, Math.floor(ms / 1000));
-        const h = Math.floor(s / 3600);
-        const m = Math.floor((s % 3600) / 60);
-        const sec = s % 60;
-        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
-      }
-
-      function renderTrainingCamp() {
-        const wrap = document.getElementById('training-camp-slots');
-        const badge = document.getElementById('camp-slot-badge');
-        if (!wrap) return;
-        if (!Array.isArray(game.trainingCamp)) game.trainingCamp = [];
-        const unlocked = getUnlockedCampSlots();
-        const used = game.trainingCamp.filter(s => s && s.heroId).length;
-        if (badge) badge.textContent = `${used}/${unlocked} Slot`;
-        const now = Date.now();
-        let html = '';
-        for (let i = 0; i < 4; i++) {
-          if (i >= unlocked) {
-            const reqFloor = i === 2 ? 25 : 50;
-            html += `
-              <div class="bg-[#0b101b]/60 border border-dashed border-slate-700 rounded-xl p-2.5 flex items-center justify-between gap-2">
-                <div class="text-[10px] text-slate-400">🔒 Slot ${i + 1} • Terbuka setelah selesai L${reqFloor}</div>
-              </div>
-            `;
-            continue;
-          }
-          const slot = game.trainingCamp[i];
-          if (!slot || !slot.heroId) {
-            html += `
-              <div class="bg-[#0b101b] border border-[#273452] rounded-xl p-2.5 flex items-center justify-between gap-2">
-                <div class="text-[10px] text-slate-400">Slot ${i + 1} • Kosong</div>
-                <button type="button" data-camp-add="${i}" class="btn-tap px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[10px] font-bold text-emerald-200 cursor-pointer">+ Titip Hero</button>
-              </div>
-            `;
-            continue;
-          }
-          const h = game.heroes.find(x => x.id === slot.heroId);
-          if (!h) {
-            game.trainingCamp[i] = null;
-            continue;
-          }
-          const safeStart = Math.min(slot.startTime || now, now);
-          const elapsed = Math.min(Math.max(0, now - safeStart), slot.durationMs || 3600000);
-          const remain = Math.max(0, (slot.durationMs || 3600000) - elapsed);
-          const done = remain <= 0;
-          const hoursTotal = Math.max(1, Math.round((slot.durationMs || 3600000) / 3600000));
-          const eff = getCampEfficiency(hoursTotal);
-          const earnedExp = Math.round(getCampExpPerHour(h) * eff * (elapsed / 3600000));
-          const pct = Math.min(100, (elapsed / (slot.durationMs || 3600000)) * 100);
-          html += `
-            <div class="bg-[#0b101b] border ${done ? 'border-amber-400/60' : 'border-emerald-500/35'} rounded-xl p-2.5 flex flex-col gap-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-xs font-extrabold text-white truncate">${h.name} <span class="text-[10px] text-amber-300">★${h.stars} Lv.${h.level}</span></div>
-                  <div class="text-[10px] text-emerald-300 font-mono-num">${done ? 'SELESAI!' : formatRemainMs(remain)} • +${earnedExp.toLocaleString('id-ID')} EXP</div>
-                </div>
-                <button type="button" data-camp-claim="${i}" class="btn-tap px-2.5 py-1 rounded-lg ${done ? 'bg-amber-500 text-[#0b101b]' : 'bg-slate-800 border border-slate-600 text-slate-200'} text-[10px] font-extrabold cursor-pointer shrink-0">${done ? 'Klaim' : 'Ambil'}</button>
-              </div>
-              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full ${done ? 'bg-amber-400' : 'bg-emerald-400'}" style="width:${pct}%"></div>
-              </div>
-            </div>
-          `;
-        }
-        wrap.innerHTML = html;
-        wrap.querySelectorAll('button[data-camp-add]').forEach(btn => {
-          btn.addEventListener('click', () => openCampPickModal(Number(btn.dataset.campAdd)));
-        });
-        wrap.querySelectorAll('button[data-camp-claim]').forEach(btn => {
-          btn.addEventListener('click', () => claimCampSlot(Number(btn.dataset.campClaim)));
-        });
-        const _tabBadge = document.getElementById('camp-tab-badge');
-        if (_tabBadge) _tabBadge.textContent = `${used}/${unlocked}`;
-        const _tabDot = document.getElementById('camp-tab-dot');
-        if (_tabDot) {
-          const hasReady = game.trainingCamp.some(sl => {
-            if (!sl || !sl.heroId) return false;
-            const sf = Math.min(sl.startTime || now, now);
-            return (now - sf) >= (sl.durationMs || 3600000);
-          });
-          _tabDot.classList.toggle('hidden', !hasReady);
-        }
-      }
-
-      function claimCampSlot(slotIdx) {
-        if (!Array.isArray(game.trainingCamp) || !game.trainingCamp[slotIdx]) return;
-        const slot = game.trainingCamp[slotIdx];
-        const h = game.heroes.find(x => x.id === slot.heroId);
-        const now = Date.now();
-        const safeStart = Math.min(slot.startTime || now, now);
-        const elapsed = Math.min(Math.max(0, now - safeStart), slot.durationMs || 3600000);
-        const hoursTotal = Math.max(1, Math.round((slot.durationMs || 3600000) / 3600000));
-        const eff = getCampEfficiency(hoursTotal);
-        if (h && elapsed >= 600000) {
-          const gained = Math.round(getCampExpPerHour(h) * eff * (elapsed / 3600000));
-          const prevLv = h.level;
-          grantHeroExp(h, gained);
-          recalcHeroStats(h, true);
-          const lvTxt = h.level > prevLv ? ` • Naik Lv.${prevLv} → Lv.${h.level}!` : '';
-          showToast(`🏕️ ${h.name} selesai latihan (+${gained.toLocaleString('id-ID')} EXP)${lvTxt}`);
-        } else if (h) {
-          showToast(`🏕️ ${h.name} dipulangkan lebih awal (<10 menit, belum mendapat EXP).`);
-        }
-        game.trainingCamp[slotIdx] = null;
-        sfx.upgrade();
-        saveGame();
-        renderAllUI();
-      }
-
-      function openCampPickModal(slotIdx) {
-        _campPickSlotIdx = slotIdx;
-        const modal = document.getElementById('modal-camp-pick');
-        if (!modal) return;
-        modal.classList.remove('hidden');
-        renderCampPickModal();
-      }
-
-      function renderCampPickModal() {
-        const durRow = document.getElementById('camp-duration-row');
-        if (durRow) {
-          durRow.querySelectorAll('button[data-camp-dur]').forEach(btn => {
-            const d = Number(btn.dataset.campDur);
-            if (d === _campSelectedDur) {
-              btn.className = 'flex-1 btn-tap py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400 text-[10px] font-bold text-emerald-200 cursor-pointer';
-            } else {
-              btn.className = 'flex-1 btn-tap py-1.5 rounded-lg bg-slate-800 border border-[#273452] text-[10px] font-bold text-slate-300 cursor-pointer';
-            }
-          });
-        }
-        const eff = getCampEfficiency(_campSelectedDur);
-        const estNote = document.getElementById('camp-est-note');
-        const sampleBase = Math.round((250 + (game.maxFloor || 1) * 35) * eff * _campSelectedDur);
-        if (estNote) estNote.textContent = `Estimasi ±${sampleBase.toLocaleString('id-ID')} EXP (${_campSelectedDur} jam, lebih tinggi untuk ★4+)`;
-        const listEl = document.getElementById('camp-hero-list');
-        if (!listEl) return;
-        const eligible = game.heroes.filter(h =>
-          !game.party.includes(h.id) &&
-          !isHeroInCamp(h.id) &&
-          h.level < getHeroMaxLevel(h.stars)
-        );
-        if (!eligible.length) {
-          listEl.innerHTML = '<div class="text-center text-[11px] text-slate-400 py-5">Tidak ada hero cadangan yang bisa dilatih (semua di party aktif, sedang latihan, atau sudah level cap).</div>';
-          return;
-        }
-        listEl.innerHTML = eligible.map(h => {
-          const est = Math.round(getCampExpPerHour(h) * eff * _campSelectedDur);
-          return `
-            <button type="button" data-camp-hero="${h.id}" class="btn-tap w-full bg-[#0b101b] hover:bg-[#1a243d] border border-[#273452] rounded-xl px-3 py-2 flex items-center justify-between text-left cursor-pointer">
-              <div>
-                <div class="text-xs font-bold text-white">${h.name} <span class="text-[10px] text-amber-300">★${h.stars} Lv.${h.level}/${getHeroMaxLevel(h.stars)}</span></div>
-                <div class="text-[10px] text-emerald-300 font-mono-num">Estimasi +${est.toLocaleString('id-ID')} EXP</div>
-              </div>
-              <span class="text-[10px] font-extrabold text-emerald-200">Pilih →</span>
-            </button>
-          `;
-        }).join('');
-        listEl.querySelectorAll('button[data-camp-hero]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const hid = Number(btn.dataset.campHero);
-            if (!Array.isArray(game.trainingCamp)) game.trainingCamp = [];
-            game.trainingCamp[_campPickSlotIdx] = {
-              heroId: hid,
-              startTime: Date.now(),
-              durationMs: _campSelectedDur * 3600000
-            };
-            document.getElementById('modal-camp-pick').classList.add('hidden');
-            sfx.upgrade();
-            showToast(`🏕️ Hero mulai berlatih selama ${_campSelectedDur} jam!`);
-            saveGame();
-            renderAllUI();
-          });
-        });
-      }
-
-      document.getElementById('btn-open-training-dungeon')?.addEventListener('click', () => {
-        const m = document.getElementById('modal-training-dungeon');
-        if (m) { m.classList.remove('hidden'); renderTrainingDungeonModal(); }
-      });
-      document.getElementById('td-close')?.addEventListener('click', () => {
-        document.getElementById('modal-training-dungeon')?.classList.add('hidden');
-      });
-      document.getElementById('td-buy-ticket')?.addEventListener('click', () => {
-        const td = ensureTrainingDungeon();
-        if (td.extraBought >= 2) return;
-        const cost = td.extraBought === 0 ? 150 : 300;
-        if (game.gems < cost) { showToast(`Gems tidak cukup! Butuh ${cost} Gems.`); return; }
-        game.gems -= cost;
-        td.extraBought += 1;
-        td.tickets += 1;
-        sfx.upgrade();
-        showToast(`🎟️ +1 Tiket Dungeon Latihan dibeli!`);
-        saveGame();
-        renderAllUI();
-        renderTrainingDungeonModal();
-      });
-      function setBaseSubtab(tab) {
-        const facP = document.getElementById('base-panel-fac');
-        const campP = document.getElementById('base-panel-camp');
-        const facB = document.getElementById('base-subtab-fac');
-        const campB = document.getElementById('base-subtab-camp');
-        const isCamp = tab === 'camp';
-        if (facP) facP.classList.toggle('hidden', isCamp);
-        if (campP) campP.classList.toggle('hidden', !isCamp);
-        if (facB) facB.className = isCamp
-          ? 'btn-tap py-2 rounded-lg bg-transparent border border-transparent text-xs font-bold text-slate-300 cursor-pointer'
-          : 'btn-tap py-2 rounded-lg bg-[#16283e] border border-cyan-400/60 text-xs font-extrabold text-white cursor-pointer';
-        if (campB) campB.className = isCamp
-          ? 'relative btn-tap py-2 rounded-lg bg-[#16283e] border border-emerald-400/60 text-xs font-extrabold text-emerald-200 cursor-pointer flex items-center justify-center gap-1.5'
-          : 'relative btn-tap py-2 rounded-lg bg-transparent border border-transparent text-xs font-bold text-slate-300 cursor-pointer flex items-center justify-center gap-1.5';
-        if (isCamp) renderTrainingCamp();
-      }
-      document.getElementById('base-subtab-fac')?.addEventListener('click', () => setBaseSubtab('fac'));
-      document.getElementById('base-subtab-camp')?.addEventListener('click', () => setBaseSubtab('camp'));
-      document.getElementById('camp-pick-close')?.addEventListener('click', () => {
-        document.getElementById('modal-camp-pick')?.classList.add('hidden');
-      });
-      document.getElementById('camp-duration-row')?.querySelectorAll('button[data-camp-dur]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          _campSelectedDur = Number(btn.dataset.campDur) || 1;
-          renderCampPickModal();
-        });
-      });
-
-      setInterval(() => {
-        const baseEl = document.getElementById('view-base');
-        if (baseEl && !baseEl.classList.contains('hidden')) renderTrainingCamp();
-      }, 1000);
-      // ---- end v1.9.7 ----
-
-    </script>
+  </script>
   <div id="admin-modal" class="hidden fixed inset-0 z-[95] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-[#0f1626] border border-amber-400/50 rounded-2xl p-3.5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between pb-2 border-b border-[#24324f]">
@@ -6879,57 +6342,6 @@
         <div class="text-[10px] font-bold text-sky-300">📢 Kirim Pengumuman Pinned (Chat Global)</div>
         <textarea id="adm-pin-text" rows="2" maxlength="120" placeholder="Tulis pengumuman (maks. 120 karakter)..." class="w-full px-2 py-1 rounded bg-[#141c2f] border border-[#334155] text-white text-xs"></textarea>
         <button id="adm-pin-send" type="button" class="btn-tap w-full py-1.5 rounded-lg bg-sky-600/40 border border-sky-400/50 text-sky-200 text-xs font-bold cursor-pointer">📌 Kirim Pinned</button>
-      </div>
-    </div>
-  </div>
-
-
-  <!-- MODAL: DUNGEON LATIHAN (EXP FARM) -->
-  <div id="modal-training-dungeon" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-md bg-[#11192c] border border-emerald-500/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
-      <div class="px-4 py-3 bg-[#0b101b] border-b border-[#273452] flex items-center justify-between">
-        <div>
-          <div class="text-sm font-extrabold text-emerald-300">📘 Dungeon Latihan EXP</div>
-          <div class="text-[10px] text-slate-400">EXP langsung untuk seluruh 4 slot party + Buku EXP</div>
-        </div>
-        <button id="td-close" type="button" class="btn-tap px-2 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">✕</button>
-      </div>
-      <div class="p-3 overflow-y-auto flex flex-col gap-2.5">
-        <div class="bg-[#0b101b] border border-[#273452] rounded-xl p-2.5 flex items-center justify-between gap-2">
-          <div class="text-[11px] font-bold text-slate-200">Tiket Harian: <span id="td-tickets-txt" class="text-emerald-300 font-mono-num">3/3</span></div>
-          <button id="td-buy-ticket" type="button" class="btn-tap px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-[10px] font-bold text-amber-200 cursor-pointer">+1 Tiket (150💎)</button>
-        </div>
-        <div id="td-book-bar" class="bg-[#0b101b] border border-[#273452] rounded-xl px-2.5 py-1.5 flex items-center justify-between text-[10px] text-slate-300 font-mono-num"></div>
-        <div id="td-battle-box" class="hidden bg-emerald-950/50 border border-emerald-400/40 rounded-xl p-3 flex flex-col gap-2">
-          <div class="flex items-center justify-between text-xs font-bold text-emerald-200">
-            <span id="td-battle-title">Pertarungan Berlangsung...</span>
-            <span id="td-battle-wave" class="font-mono-num">Wave 1/3</span>
-          </div>
-          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden">
-            <div id="td-battle-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300" style="width:0%"></div>
-          </div>
-          <div id="td-battle-log" class="text-[10px] text-slate-300">Melawan Slime Kristal &amp; Boneka Latihan...</div>
-        </div>
-        <div id="td-tier-list" class="flex flex-col gap-2"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: PILIH HERO KAMP PELATIHAN -->
-  <div id="modal-camp-pick" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-md bg-[#11192c] border border-emerald-500/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-      <div class="px-4 py-3 bg-[#0b101b] border-b border-[#273452] flex items-center justify-between">
-        <div class="text-sm font-extrabold text-emerald-300">🏕️ Pilih Hero &amp; Durasi Latihan</div>
-        <button id="camp-pick-close" type="button" class="btn-tap px-2 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">✕</button>
-      </div>
-      <div class="p-3 overflow-y-auto flex flex-col gap-2.5">
-        <div class="flex items-center gap-1.5" id="camp-duration-row">
-          <button type="button" data-camp-dur="1" class="flex-1 btn-tap py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400 text-[10px] font-bold text-emerald-200 cursor-pointer">1 Jam (100%)</button>
-          <button type="button" data-camp-dur="4" class="flex-1 btn-tap py-1.5 rounded-lg bg-slate-800 border border-[#273452] text-[10px] font-bold text-slate-300 cursor-pointer">4 Jam (85%)</button>
-          <button type="button" data-camp-dur="8" class="flex-1 btn-tap py-1.5 rounded-lg bg-slate-800 border border-[#273452] text-[10px] font-bold text-slate-300 cursor-pointer">8 Jam (75%)</button>
-        </div>
-        <div id="camp-est-note" class="text-[10px] text-amber-300 font-bold text-center"></div>
-        <div id="camp-hero-list" class="flex flex-col gap-1.5 max-h-[300px] overflow-y-auto"></div>
       </div>
     </div>
   </div>
