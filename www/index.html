@@ -465,7 +465,7 @@
         </div>
         <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2.5">
           <div class="font-extrabold text-purple-300 mb-1">✨ Gacha &amp; Skill Unik Hero (★1–★7)</div>
-          <p class="text-[11px] text-slate-300">Pity <strong>50 pull</strong> menjamin minimal ★4+. Hero ★1–★3 belum punya skill. Semakin tinggi bintang, semakin banyak skill (aktif bergantian tiap serangan ke-4): <strong>★4 = 1</strong>, <strong>★5 = 2</strong>, <strong>★6 = 3</strong>, <strong>★7 = 4</strong> (termasuk jurus pamungkas 👑). Kapasitas slot hero awal <strong>20</strong> dan bertambah <strong>+5 tiap menyelesaikan 10 lantai</strong> (L10 → 25, L20 → 30, dst.). Batas slot tim tempur di lantai tinggi: <strong>L40 = 4</strong>, <strong>L50 = 3</strong>, <strong>L60 = 2</strong>, <strong>L70+ = 1 slot</strong>.</p>
+          <p class="text-[11px] text-slate-300">Pity <strong>50 pull</strong> menjamin minimal ★4+. Hero ★1–★3 belum punya skill. Semakin tinggi bintang, semakin banyak skill (aktif bergantian tiap serangan ke-4): <strong>★4 = 1</strong>, <strong>★5 = 2</strong>, <strong>★6 = 3</strong>, <strong>★7 = 4</strong> (termasuk jurus pamungkas 👑). Kapasitas slot hero awal <strong>20</strong> dan bertambah <strong>+5 tiap menyelesaikan 10 lantai</strong> (L10 → 25, L20 → 30, dst.). Tim tempur aktif selalu dapat diisi hingga <strong>4 slot hero</strong> di semua lantai.</p>
         </div>
         <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2.5">
           <div class="font-extrabold text-orange-300 mb-1">⚒️ Crafting &amp; Drop Material</div>
@@ -737,9 +737,6 @@
         return MAX_ROSTER + Math.floor(cleared / 10) * 5;
       }
       function getPartyCapForFloor(floor = (game && game.selectedFloor ? game.selectedFloor : 1)) {
-        if (floor >= 70) return 1;
-        if (floor >= 60) return 2;
-        if (floor >= 50) return 3;
         return 4;
       }
 
@@ -5130,9 +5127,13 @@
         // Tandai kehadiran live pemain di Firestore agar party lain melihat kita
         if (cloudState.user && cloudState.db) {
           const myEntryRef = cloudState.db.collection(WB_COLLECTION).doc(String(cycleId)).collection('entries').doc(cloudState.user.uid);
+          const prev = wbState.myEntry || null;
           myEntryRef.set({
             uid: cloudState.user.uid,
             name: game.profileName || 'PEMAIN',
+            damage: prev ? Number(prev.damage || 0) : 0,
+            attempts: prev ? Number(prev.attempts || 0) : 0,
+            claimed: prev ? Boolean(prev.claimed) : false,
             activeAt: Date.now()
           }, { merge: true }).catch(() => {});
         }
@@ -5226,7 +5227,10 @@
           } catch (err) {
             if (String(err.message) === 'BOSS_DEAD') showToast('Boss keburu dikalahkan pemain lain!');
             else if (String(err.message) === 'NO_TICKET') showToast('Tiket sudah habis!');
-            else showToast('Gagal menyimpan damage ke server.');
+            else {
+              console.error('WB submit error:', err);
+              showToast(`Gagal menyimpan damage (${err && err.code ? err.code : 'server'}).`);
+            }
           }
           await loadWbData(cycleId);
           const modal = document.getElementById('worldboss-modal');
@@ -5376,9 +5380,25 @@
         }
       }, 1000);
 
-      const APP_VERSION = '1.8.1';
+      const APP_VERSION = '1.8.3';
       const PATCH_SEEN_KEY = 'menara_gacha_last_patch_seen';
       const PATCH_NOTES = [
+        {
+          version: '1.8.3',
+          date: '20 Des 2026',
+          items: [
+            'Perbaikan bug damage World Boss tidak tersimpan ke server saat mengirim hasil serangan.',
+            'Penyesuaian validasi data awal kehadiran co-op agar tidak ditolak oleh aturan Firestore.'
+          ]
+        },
+        {
+          version: '1.8.2',
+          date: '20 Des 2026',
+          items: [
+            'Tim tempur aktif kini tetap maksimal 4 slot hero di semua lantai (termasuk Lantai 50+).',
+            'Bonus kapasitas slot roster hero (+5 setiap 10 lantai) tetap aktif seperti biasa.'
+          ]
+        },
         {
           version: '1.8.1',
           date: '20 Des 2026',
