@@ -582,6 +582,16 @@
           <span id="patch-more-status" class="text-xs font-extrabold text-cyan-200 shrink-0">Lihat →</span>
           <span id="patch-dot-more" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-cyan-400 border border-[#0f1626] animate-pulse"></span>
         </button>
+        <button id="btn-open-admin-more" type="button" class="hidden relative btn-tap w-full bg-[#1b1026] hover:bg-[#2a173d] border border-amber-400/60 rounded-xl px-3 py-2.5 text-left flex items-center justify-between gap-2 cursor-pointer">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-lg shrink-0">🛠️</span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-amber-300">Panel Admin</div>
+              <div class="text-[10px] text-amber-200/70">Kelola resource, lantai &amp; pengumuman</div>
+            </div>
+          </div>
+          <span class="text-amber-300 text-xs font-bold">›</span>
+        </button>
         <div class="mt-1 pt-2.5 border-t border-[#24324f]">
           <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Segera Hadir</div>
           <div class="grid grid-cols-2 gap-1.5 text-center">
@@ -1514,6 +1524,7 @@
           cloudState.auth.onAuthStateChanged(async user => {
             cloudState.user = user || null;
             renderCloudUI();
+            if (typeof syncAdminUI === 'function') syncAdminUI();
             if (user) {
               // Auto pull only if cloud save is strictly newer than local save
               await pullFromCloud(true);
@@ -5936,9 +5947,16 @@
         }
       }, 1000);
 
-      const APP_VERSION = '1.9.3';
+      const APP_VERSION = '1.9.4';
       const PATCH_SEEN_KEY = 'menara_gacha_last_patch_seen';
       const PATCH_NOTES = [
+        {
+          version: '1.9.4',
+          date: '20 Des 2026',
+          items: [
+            'Optimasi sinkronisasi Cloud Save dan stabilitas minor antarmuka.'
+          ]
+        },
         {
           version: '1.9.3',
           date: '20 Des 2026',
@@ -6123,9 +6141,168 @@
           })
           .catch(() => {});
       }
+      
+      const ADMIN_UIDS = ['SLqhLMzT7ZVA7oBBN6yijrT54ha2'];
+      function isAdminUser() {
+        return Boolean(cloudState && cloudState.user && ADMIN_UIDS.includes(cloudState.user.uid));
+      }
+      function syncAdminUI() {
+        const b = document.getElementById('btn-open-admin-more');
+        if (b) b.classList.toggle('hidden', !isAdminUser());
+      }
+      function openAdminModal() {
+        if (!isAdminUser()) return;
+        const m = document.getElementById('admin-modal');
+        if (!m) return;
+        document.getElementById('adm-gold').value = Math.round(game.gold || 0);
+        document.getElementById('adm-gems').value = Math.round(game.gems || 0);
+        document.getElementById('adm-floor').value = Math.max(1, game.maxFloor || 1);
+        const mg = document.getElementById('adm-mat-grid');
+        if (mg) {
+          mg.innerHTML = Object.values(MATERIALS).map(mt => `
+            <div class="flex items-center gap-1.5 bg-[#141c2f] border border-[#24324f] rounded-lg px-1.5 py-1">
+              <span class="shrink-0">${mt.icon}</span>
+              <span class="truncate text-slate-300 flex-1">${mt.name.split(' ')[0]}</span>
+              <input data-adm-mat="${mt.id}" type="number" value="${game.materials[mt.id] || 0}" class="w-12 px-1 py-0.5 rounded bg-[#0b101b] border border-[#334155] text-white font-mono-num text-[10px] text-right" />
+            </div>`).join('');
+        }
+        m.classList.remove('hidden');
+      }
+      (function bindAdminPanel() {
+        const btn = document.getElementById('btn-open-admin-more');
+        const m = document.getElementById('admin-modal');
+        if (btn) btn.addEventListener('click', openAdminModal);
+        const cls = document.getElementById('adm-close');
+        if (cls) cls.addEventListener('click', () => m && m.classList.add('hidden'));
+        if (m) {
+          m.querySelectorAll('button[data-adm-add]').forEach(ab => {
+            ab.addEventListener('click', () => {
+              if (!isAdminUser()) return;
+              const [k, v] = ab.dataset.admAdd.split(':');
+              const inp = document.getElementById(k === 'gold' ? 'adm-gold' : 'adm-gems');
+              if (inp) inp.value = (parseInt(inp.value, 10) || 0) + (parseInt(v, 10) || 0);
+            });
+          });
+        }
+        const mp = document.getElementById('adm-mat-plus50');
+        if (mp) mp.addEventListener('click', () => {
+          if (!isAdminUser()) return;
+          document.querySelectorAll('input[data-adm-mat]').forEach(inp => {
+            inp.value = (parseInt(inp.value, 10) || 0) + 50;
+          });
+        });
+        const f50 = document.getElementById('adm-floor-50');
+        if (f50) f50.addEventListener('click', () => { if (isAdminUser()) document.getElementById('adm-floor').value = 50; });
+        const f100 = document.getElementById('adm-floor-100');
+        if (f100) f100.addEventListener('click', () => { if (isAdminUser()) document.getElementById('adm-floor').value = 100; });
+        const hl = document.getElementById('adm-heal-all');
+        if (hl) hl.addEventListener('click', () => {
+          if (!isAdminUser()) return;
+          game.heroes.forEach(h => { h.hp = h.maxHp; });
+          saveGame(); renderAllUI(); showToast('💚 Semua hero telah pulih penuh!');
+        });
+        const rb = document.getElementById('adm-reset-boss');
+        if (rb) rb.addEventListener('click', () => {
+          if (!isAdminUser()) return;
+          game.bossCooldowns = {};
+          saveGame(); renderAllUI(); showToast('🔄 Semua cooldown boss direset!');
+        });
+        const sv = document.getElementById('adm-save');
+        if (sv) sv.addEventListener('click', () => {
+          if (!isAdminUser()) return;
+          game.gold = Math.max(0, parseInt(document.getElementById('adm-gold').value, 10) || 0);
+          game.gems = Math.max(0, parseInt(document.getElementById('adm-gems').value, 10) || 0);
+          const nf = Math.max(1, parseInt(document.getElementById('adm-floor').value, 10) || 1);
+          game.maxFloor = nf;
+          game.selectedFloor = nf;
+          document.querySelectorAll('input[data-adm-mat]').forEach(inp => {
+            game.materials[inp.dataset.admMat] = Math.max(0, parseInt(inp.value, 10) || 0);
+          });
+          saveGame();
+          if (typeof pushToCloud === 'function') pushToCloud(true);
+          renderAllUI();
+          showToast('💾 Data Admin tersimpan & disinkronkan!');
+        });
+        const ps = document.getElementById('adm-pin-send');
+        if (ps) ps.addEventListener('click', async () => {
+          if (!isAdminUser() || !cloudState.db) return;
+          const txtEl = document.getElementById('adm-pin-text');
+          const txt = (txtEl && txtEl.value || '').trim().slice(0, 120);
+          if (!txt) { showToast('Tulis isi pengumuman dulu!'); return; }
+          try {
+            await cloudState.db.collection(CHAT_COLLECTION).add({
+              uid: cloudState.user.uid,
+              name: 'PENGUMUMAN',
+              color: '#38bdf8',
+              floor: game.maxFloor || 1,
+              text: txt,
+              pinned: true,
+              createdAt: Date.now()
+            });
+            txtEl.value = '';
+            showToast('📌 Pengumuman pinned terkirim!');
+          } catch (e) {
+            showToast('Gagal kirim pengumuman: ' + (e.code || e.message));
+          }
+        });
+      })();
+      
+      syncAdminUI();
       setTimeout(checkAppUpdate, 2500);
 
     })();
   </script>
+  <div id="admin-modal" class="hidden fixed inset-0 z-[95] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-[#0f1626] border border-amber-400/50 rounded-2xl p-3.5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between pb-2 border-b border-[#24324f]">
+        <div class="text-sm font-extrabold text-amber-300">🛠️ Panel Admin (Khusus Owner)</div>
+        <button id="adm-close" type="button" class="btn-tap px-2.5 py-1 rounded-lg bg-[#1f2c47] border border-[#3a4f7a] text-xs font-bold text-slate-200 cursor-pointer">Tutup</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2 space-y-1.5">
+          <div class="text-[10px] font-bold text-amber-300">🪙 Gold</div>
+          <input id="adm-gold" type="number" class="w-full px-2 py-1 rounded bg-[#141c2f] border border-[#334155] text-white font-mono-num text-xs" />
+          <div class="flex gap-1">
+            <button data-adm-add="gold:10000" type="button" class="btn-tap flex-1 py-0.5 rounded bg-amber-600/30 border border-amber-500/40 text-amber-200 text-[10px] font-bold cursor-pointer">+10k</button>
+            <button data-adm-add="gold:100000" type="button" class="btn-tap flex-1 py-0.5 rounded bg-amber-600/30 border border-amber-500/40 text-amber-200 text-[10px] font-bold cursor-pointer">+100k</button>
+          </div>
+        </div>
+        <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2 space-y-1.5">
+          <div class="text-[10px] font-bold text-cyan-300">💎 Gems</div>
+          <input id="adm-gems" type="number" class="w-full px-2 py-1 rounded bg-[#141c2f] border border-[#334155] text-white font-mono-num text-xs" />
+          <div class="flex gap-1">
+            <button data-adm-add="gems:1000" type="button" class="btn-tap flex-1 py-0.5 rounded bg-cyan-600/30 border border-cyan-500/40 text-cyan-200 text-[10px] font-bold cursor-pointer">+1k</button>
+            <button data-adm-add="gems:10000" type="button" class="btn-tap flex-1 py-0.5 rounded bg-cyan-600/30 border border-cyan-500/40 text-cyan-200 text-[10px] font-bold cursor-pointer">+10k</button>
+          </div>
+        </div>
+      </div>
+      <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold text-emerald-300">📦 Material</span>
+          <button id="adm-mat-plus50" type="button" class="btn-tap px-2 py-0.5 rounded bg-emerald-700/40 border border-emerald-500/40 text-emerald-200 text-[10px] font-bold cursor-pointer">Semua +50</button>
+        </div>
+        <div id="adm-mat-grid" class="grid grid-cols-2 gap-1.5 text-[10px]"></div>
+      </div>
+      <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2 space-y-1.5">
+        <div class="text-[10px] font-bold text-purple-300">🏰 Lantai Terbuka (maxFloor)</div>
+        <div class="flex gap-1.5">
+          <input id="adm-floor" type="number" min="1" class="flex-1 px-2 py-1 rounded bg-[#141c2f] border border-[#334155] text-white font-mono-num text-xs" />
+          <button id="adm-floor-50" type="button" class="btn-tap px-2.5 py-1 rounded bg-purple-700/40 border border-purple-500/40 text-purple-200 text-[10px] font-bold cursor-pointer">L50</button>
+          <button id="adm-floor-100" type="button" class="btn-tap px-2.5 py-1 rounded bg-purple-700/40 border border-purple-500/40 text-purple-200 text-[10px] font-bold cursor-pointer">L100</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="adm-heal-all" type="button" class="btn-tap py-2 rounded-xl bg-emerald-700/40 border border-emerald-500/50 text-emerald-200 text-xs font-bold cursor-pointer">💚 Heal Penuh Hero</button>
+        <button id="adm-reset-boss" type="button" class="btn-tap py-2 rounded-xl bg-rose-700/40 border border-rose-500/50 text-rose-200 text-xs font-bold cursor-pointer">🔄 Reset CD Boss</button>
+      </div>
+      <button id="adm-save" type="button" class="btn-tap w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0b101b] text-xs font-extrabold cursor-pointer">💾 Terapkan &amp; Simpan ke Cloud</button>
+      <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2 space-y-1.5">
+        <div class="text-[10px] font-bold text-sky-300">📢 Kirim Pengumuman Pinned (Chat Global)</div>
+        <textarea id="adm-pin-text" rows="2" maxlength="120" placeholder="Tulis pengumuman (maks. 120 karakter)..." class="w-full px-2 py-1 rounded bg-[#141c2f] border border-[#334155] text-white text-xs"></textarea>
+        <button id="adm-pin-send" type="button" class="btn-tap w-full py-1.5 rounded-lg bg-sky-600/40 border border-sky-400/50 text-sky-200 text-xs font-bold cursor-pointer">📌 Kirim Pinned</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
