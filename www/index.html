@@ -504,11 +504,21 @@
   <!-- Modal Chat Global (hanya untuk pemain login) -->
   <div id="chat-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="w-full max-w-md max-h-[82vh] bg-[#131b2e] border border-[#2f4268] rounded-2xl shadow-2xl flex flex-col overflow-hidden pop-in">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-[#24324f] bg-[#0b101b]">
-        <h3 class="text-sm font-extrabold text-emerald-300">💬 Chat Global</h3>
-        <button id="btn-close-chat" type="button" class="btn-tap px-2.5 py-1 rounded-lg bg-[#1f2c47] hover:bg-[#2a3b5e] border border-[#3a4f7a] text-xs font-bold text-slate-200 cursor-pointer">Tutup</button>
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-[#24324f] bg-[#0b101b]">
+        <div class="min-w-0 leading-tight">
+          <h3 class="text-sm font-extrabold text-emerald-300">💬 Chat Global</h3>
+          <div class="text-[9.5px] text-slate-400">Pesan otomatis hilang 2 jam setelah dilihat</div>
+        </div>
+        <button id="btn-close-chat" type="button" class="btn-tap px-2.5 py-1 rounded-lg bg-[#1f2c47] hover:bg-[#2a3b5e] border border-[#3a4f7a] text-xs font-bold text-slate-200 cursor-pointer shrink-0">Tutup</button>
       </div>
-      <div id="chat-messages" class="p-3 overflow-y-auto flex-1 min-h-[220px] max-h-[50vh] flex flex-col gap-1.5 text-xs"></div>
+      <div id="chat-pinned-bar" class="px-3 py-2 bg-amber-950/45 border-b border-amber-500/40 text-[11px] text-amber-100 flex items-start gap-2">
+        <span class="shrink-0">📌</span>
+        <div class="min-w-0 flex-1 leading-snug">
+          <span class="text-[9.5px] font-extrabold uppercase tracking-wider text-amber-300 mr-1">Pengumuman</span>
+          <span id="chat-pinned-text">Selamat datang di Menara Gacha! Cek Info Patch di Menu Lainnya untuk melihat update terbaru.</span>
+        </div>
+      </div>
+      <div id="chat-messages" class="p-3 overflow-y-auto flex-1 min-h-[200px] max-h-[48vh] flex flex-col gap-1.5 text-xs"></div>
       <form id="chat-form" class="p-2.5 border-t border-[#24324f] bg-[#0b101b] flex items-center gap-1.5">
         <input id="chat-input" type="text" maxlength="120" placeholder="Tulis pesan (maks 120 huruf)..." autocomplete="off" class="flex-1 min-w-0 bg-[#131b2e] border border-[#334155] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400" />
         <button id="btn-send-chat" type="submit" class="btn-tap px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0b101b] font-extrabold text-xs shrink-0 cursor-pointer">Kirim</button>
@@ -558,6 +568,20 @@
           <span class="text-xs font-extrabold text-rose-200 shrink-0">Masuk →</span>
           <span id="wb-dot-more" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-amber-400 border border-[#0f1626] animate-pulse"></span>
         </button>
+        <button id="btn-open-patch-more" type="button" class="relative btn-tap w-full bg-[#0b101b] hover:bg-[#1a243d] border border-cyan-400/45 rounded-xl px-3 py-2.5 text-left flex items-center justify-between gap-2 cursor-pointer">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-lg shrink-0">📜</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-cyan-300">Info Patch &amp; Update</span>
+                <span id="patch-more-badge" class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-mono-num font-bold">v1.8.1</span>
+              </div>
+              <div id="patch-more-sub" class="text-[10px] text-slate-400 truncate">Lihat daftar perubahan tiap versi</div>
+            </div>
+          </div>
+          <span id="patch-more-status" class="text-xs font-extrabold text-cyan-200 shrink-0">Lihat →</span>
+          <span id="patch-dot-more" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-cyan-400 border border-[#0f1626] animate-pulse"></span>
+        </button>
         <div class="mt-1 pt-2.5 border-t border-[#24324f]">
           <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Segera Hadir</div>
           <div class="grid grid-cols-2 gap-1.5 text-center">
@@ -598,6 +622,26 @@
         <span class="flex items-center gap-2.5"><span>💬</span><span>Chat Global</span></span>
         <span id="chat-dot-drawer" class="hidden w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
       </button>
+      <button id="cmd-patch" type="button" class="relative btn-tap w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#1f2c47] hover:bg-[#2a3b5e] border border-cyan-400/50 text-xs font-bold text-cyan-200 cursor-pointer text-left">
+        <span class="flex items-center gap-2.5"><span>📜</span><span>Info Patch</span></span>
+        <span id="patch-dot-drawer" class="hidden w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Info Patch -->
+  <div id="patch-modal" class="hidden fixed inset-0 z-[59] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-md max-h-[84vh] bg-[#131b2e] border border-cyan-400/55 rounded-2xl shadow-2xl flex flex-col overflow-hidden pop-in">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[#24324f] bg-[#0b101b]">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-lg">📜</span>
+          <div class="min-w-0 leading-tight">
+            <h3 class="text-sm font-extrabold text-cyan-300">Informasi Patch</h3>
+          </div>
+        </div>
+        <button id="btn-close-patch" type="button" class="btn-tap px-2.5 py-1 rounded-lg bg-[#1f2c47] hover:bg-[#2a3b5e] border border-[#3a4f7a] text-xs font-bold text-slate-200 cursor-pointer">Tutup</button>
+      </div>
+      <div id="patch-notes-list" class="p-3 overflow-y-auto flex-1 flex flex-col gap-2 text-xs"></div>
     </div>
   </div>
 
@@ -621,7 +665,7 @@
         <span class="tab-label text-[10px] font-bold leading-none">Buat</span>
       </button>
       <button id="tab-more" type="button" class="relative bnav-btn btn-tap flex flex-col items-center justify-center gap-0.5 py-0.5 text-slate-400 cursor-pointer">
-        <span class="bnav-icon relative w-9 h-6 rounded-full border border-transparent flex items-center justify-center text-sm">•••<span id="shop-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-[#0f1626]"></span><span id="chat-dot-bnav" class="hidden absolute -top-0.5 -left-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 border border-[#0f1626] animate-pulse"></span><span id="wb-dot-bnav" class="hidden absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-amber-400 border border-[#0f1626] animate-pulse"></span></span>
+        <span class="bnav-icon relative w-9 h-6 rounded-full border border-transparent flex items-center justify-center text-sm">•••<span id="shop-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-[#0f1626]"></span><span id="chat-dot-bnav" class="hidden absolute -top-0.5 -left-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 border border-[#0f1626] animate-pulse"></span><span id="wb-dot-bnav" class="hidden absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-amber-400 border border-[#0f1626] animate-pulse"></span><span id="patch-dot-bnav" class="hidden absolute -bottom-0.5 right-0 w-2 h-2 rounded-full bg-cyan-400 border border-[#0f1626] animate-pulse"></span></span>
         <span class="tab-label text-[10px] font-bold leading-none">Lainnya</span>
       </button>
     </div>
@@ -4163,49 +4207,93 @@
               const rows = [];
               snap.forEach(doc => rows.push({ id: doc.id, ...(doc.data() || {}) }));
               rows.reverse();
+              const CHAT_SEEN_MAP_KEY = 'menara_gacha_chat_seen_map';
+              const CHAT_HIDE_MS = 2 * 60 * 60 * 1000;
+              let seenMap = {};
+              try { seenMap = JSON.parse(localStorage.getItem(CHAT_SEEN_MAP_KEY) || '{}') || {}; } catch (e) { seenMap = {}; }
+              const nowMs = Date.now();
+              // Bersihkan catatan pesan yang sudah lebih dari 48 jam
+              Object.keys(seenMap).forEach(k => {
+                if (nowMs - Number(seenMap[k] || 0) > 48 * 60 * 60 * 1000) delete seenMap[k];
+              });
+
+              const isAnnouncement = (r) => {
+                const nm = String(r.name || '').toUpperCase();
+                return r.pinned === true || nm === 'WORLD BOSS' || nm === 'PENGUMUMAN' || nm === 'ADMIN';
+              };
+
+              const announcements = rows.filter(isAnnouncement);
+              const pinnedTextEl = document.getElementById('chat-pinned-text');
+              if (pinnedTextEl) {
+                if (announcements.length > 0) {
+                  const latestPin = announcements[announcements.length - 1];
+                  pinnedTextEl.textContent = String(latestPin.text || '');
+                } else {
+                  pinnedTextEl.textContent = 'Selamat datang di Menara Gacha! Cek Info Patch di Menu Lainnya untuk melihat update terbaru.';
+                }
+              }
+
+              const normalRows = rows.filter(r => !isAnnouncement(r)).filter(r => {
+                if (!seenMap[r.id]) {
+                  seenMap[r.id] = nowMs;
+                  return true;
+                }
+                return (nowMs - Number(seenMap[r.id])) < CHAT_HIDE_MS;
+              });
+              try { localStorage.setItem(CHAT_SEEN_MAP_KEY, JSON.stringify(seenMap)); } catch (e) {}
+
               chatMsgsEl.innerHTML = '';
-              if (!rows.length) {
+              if (!normalRows.length) {
                 const empty = document.createElement('div');
                 empty.className = 'text-center text-slate-400 py-6';
-                empty.textContent = 'Belum ada pesan. Mulai obrolan pertama!';
+                empty.textContent = 'Chat bersih! Pesan yang sudah dilihat lebih dari 2 jam otomatis hilang.';
                 chatMsgsEl.appendChild(empty);
-                return;
+              } else {
+                normalRows.forEach(r => {
+                  const isMe = cloudState.user && r.uid === cloudState.user.uid;
+                  const wrap = document.createElement('div');
+                  wrap.className = `rounded-xl px-2.5 py-1.5 border ${isMe ? 'bg-emerald-500/12 border-emerald-400/40' : 'bg-[#0b101b] border-[#24324f]'}`;
+
+                  const top = document.createElement('div');
+                  top.className = 'flex items-center justify-between gap-2 mb-0.5';
+
+                  const sender = document.createElement('span');
+                  sender.className = 'text-[10px] font-extrabold truncate';
+                  const safeColor = /^#[0-9a-fA-F]{6}$/.test(String(r.color || '')) ? r.color : '#fcd34d';
+                  sender.style.color = safeColor;
+                  sender.textContent = `[L${Number(r.floor || 1)}] ${String(r.name || 'PEMAIN')}`;
+                  top.appendChild(sender);
+
+                  const rightBox = document.createElement('div');
+                  rightBox.className = 'flex items-center gap-1.5 shrink-0';
+                  const leftMin = Math.max(1, Math.ceil((CHAT_HIDE_MS - (nowMs - Number(seenMap[r.id] || nowMs))) / 60000));
+                  const expLbl = document.createElement('span');
+                  expLbl.className = 'text-[9px] text-slate-500 font-mono-num';
+                  expLbl.textContent = leftMin >= 60 ? `${Math.ceil(leftMin / 60)}j` : `${leftMin}m`;
+                  rightBox.appendChild(expLbl);
+
+                  if (isMe) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'text-[10px] text-rose-300 hover:text-rose-200 font-bold cursor-pointer px-1';
+                    delBtn.textContent = '×';
+                    delBtn.title = 'Hapus pesan';
+                    delBtn.addEventListener('click', () => {
+                      cloudState.db.collection(CHAT_COLLECTION).doc(r.id).delete().catch(() => {});
+                    });
+                    rightBox.appendChild(delBtn);
+                  }
+                  top.appendChild(rightBox);
+
+                  const body = document.createElement('div');
+                  body.className = 'text-xs text-slate-100 break-words leading-snug';
+                  body.textContent = String(r.text || '');
+
+                  wrap.appendChild(top);
+                  wrap.appendChild(body);
+                  chatMsgsEl.appendChild(wrap);
+                });
               }
-              rows.forEach(r => {
-                const isMe = cloudState.user && r.uid === cloudState.user.uid;
-                const wrap = document.createElement('div');
-                wrap.className = `rounded-xl px-2.5 py-1.5 border ${isMe ? 'bg-emerald-500/12 border-emerald-400/40' : 'bg-[#0b101b] border-[#24324f]'}`;
-
-                const top = document.createElement('div');
-                top.className = 'flex items-center justify-between gap-2 mb-0.5';
-
-                const sender = document.createElement('span');
-                sender.className = 'text-[10px] font-extrabold truncate';
-                const safeColor = /^#[0-9a-fA-F]{6}$/.test(String(r.color || '')) ? r.color : '#fcd34d';
-                sender.style.color = safeColor;
-                sender.textContent = `[L${Number(r.floor || 1)}] ${String(r.name || 'PEMAIN')}`;
-                top.appendChild(sender);
-
-                if (isMe) {
-                  const delBtn = document.createElement('button');
-                  delBtn.type = 'button';
-                  delBtn.className = 'text-[10px] text-rose-300 hover:text-rose-200 font-bold cursor-pointer px-1';
-                  delBtn.textContent = '×';
-                  delBtn.title = 'Hapus pesan';
-                  delBtn.addEventListener('click', () => {
-                    cloudState.db.collection(CHAT_COLLECTION).doc(r.id).delete().catch(() => {});
-                  });
-                  top.appendChild(delBtn);
-                }
-
-                const body = document.createElement('div');
-                body.className = 'text-xs text-slate-100 break-words leading-snug';
-                body.textContent = String(r.text || '');
-
-                wrap.appendChild(top);
-                wrap.appendChild(body);
-                chatMsgsEl.appendChild(wrap);
-              });
               const newest = rows[rows.length - 1];
               const newestTs = getDocTsMs(newest);
               if (newestTs > 0) { chatLatestTs = Math.max(chatLatestTs, newestTs); setChatSeenTs(newestTs); }
@@ -4447,7 +4535,7 @@
           }
           // 2) Fallback header HTTP Date dari server hosting (bukan Date.now() lokal)
           try {
-            const resp = await fetch(`https://balun19.github.io/menara-gacha/version.json?_=${performance.now()}`, { method: 'HEAD', cache: 'no-store' });
+            const resp = await fetch(`../version.json?_=${performance.now()}`, { method: 'HEAD', cache: 'no-store' });
             const dh = resp.headers && resp.headers.get('date');
             if (dh) {
               const parsed = Date.parse(dh);
@@ -5288,10 +5376,123 @@
         }
       }, 1000);
 
-      const APP_VERSION = '1.8.0';
+      const APP_VERSION = '1.8.1';
+      const PATCH_SEEN_KEY = 'menara_gacha_last_patch_seen';
+      const PATCH_NOTES = [
+        {
+          version: '1.8.1',
+          date: '20 Des 2026',
+          items: [
+            'Chat Global otomatis menyembunyikan pesan yang sudah dilihat lebih dari 2 jam agar tetap bersih.',
+            'Pengumuman & notifikasi penting kini tersemat (pin) permanen di paling atas Chat Global.',
+            'Penambahan menu Info Patch dengan tanda titik notifikasi untuk update yang belum dibaca.',
+            'Dukungan path relatif untuk cek update otomatis di domain custom / Cloudflare Pages.'
+          ]
+        },
+        {
+          version: '1.8.0',
+          date: '20 Des 2026',
+          items: [
+            'Animasi arena 2.5D live di dalam World Boss beserta tampilan co-op hingga 3 party pemain lain.',
+            'Menutup modal World Boss tidak lagi menghentikan serangan (berjalan di latar belakang).',
+            'Tiket serangan World Boss dikurangi menjadi 2x per siklus dan boss diperkuat (HP 5.000.000).'
+          ]
+        },
+        {
+          version: '1.7.2',
+          date: '20 Des 2026',
+          items: [
+            'Semua hero (Ksatria, Pemanah, Penyihir, Tabib), monster (Goblin, Kerangka, Slime Es, Golem Besi, Naga Api), dan Boss Iblis kini memakai sprite ilustrasi 2.5D transparan.'
+          ]
+        },
+        {
+          version: '1.7.1',
+          date: '20 Des 2026',
+          items: [
+            'Background arena batu medieval & ruang boss ber-rune 2.5D asli tertanam langsung di game.',
+            'Aura bintang ★1–★7 di kaki hero lebih terang dan bar HP Boss lebar di atas canvas.'
+          ]
+        },
+        {
+          version: '1.7.0',
+          date: '20 Des 2026',
+          items: [
+            'BGM otomatis medieval santai (menu/lantai biasa) dan boss menegangkan (wave Boss & World Boss).'
+          ]
+        },
+        {
+          version: '1.6.1',
+          date: '20 Des 2026',
+          items: [
+            'Peluang berhasil Evolusi Bintang & Upgrade Material Legend+ dengan biaya lebih ringan.',
+            'World Boss global siklus 5 jam, aktif 1 jam, tanpa permadeath, dan hadiah siklus.'
+          ]
+        },
+        {
+          version: '1.6.0',
+          date: '20 Des 2026',
+          items: [
+            'UI 5 Tab bersih dengan menu cepat (☰), batas level hero per bintang, dan fitur Evolusi Bintang.'
+          ]
+        }
+      ];
+
+      function isPatchUnread() {
+        return localStorage.getItem(PATCH_SEEN_KEY) !== APP_VERSION;
+      }
+
+      function updatePatchNotifUI() {
+        const unread = isPatchUnread();
+        ['patch-dot-more', 'patch-dot-drawer', 'patch-dot-bnav'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('hidden', !unread);
+        });
+
+        const badge = document.getElementById('patch-more-badge');
+        if (badge) badge.textContent = `v${APP_VERSION}`;
+      }
+
+      function openPatchModal() {
+        const modal = document.getElementById('patch-modal');
+        const listEl = document.getElementById('patch-notes-list');
+        if (!modal || !listEl) return;
+        localStorage.setItem(PATCH_SEEN_KEY, APP_VERSION);
+        updatePatchNotifUI();
+        listEl.innerHTML = PATCH_NOTES.map((p, idx) => `
+          <div class="rounded-xl p-2.5 border ${idx === 0 ? 'bg-cyan-950/35 border-cyan-400/50' : 'bg-[#0b101b] border-[#24324f]'}">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs font-extrabold ${idx === 0 ? 'text-cyan-300' : 'text-amber-200'} font-mono-num">v${p.version}${idx === 0 ? ' • Terbaru' : ''}</span>
+              <span class="text-[10px] text-slate-400">${p.date}</span>
+            </div>
+            <ul class="list-disc pl-4 space-y-0.5 text-[11px] text-slate-200 leading-snug">
+              ${p.items.map(it => `<li>${it}</li>`).join('')}
+            </ul>
+          </div>
+        `).join('');
+        modal.classList.remove('hidden');
+      }
+
+      const patchMoreBtn = document.getElementById('btn-open-patch-more');
+      if (patchMoreBtn) patchMoreBtn.addEventListener('click', openPatchModal);
+      const patchDrawerBtn = document.getElementById('cmd-patch');
+      if (patchDrawerBtn) patchDrawerBtn.addEventListener('click', () => {
+        const dr = document.getElementById('menu-drawer-modal');
+        if (dr) dr.classList.add('hidden');
+        openPatchModal();
+      });
+      const patchCloseBtn = document.getElementById('btn-close-patch');
+      if (patchCloseBtn) patchCloseBtn.addEventListener('click', () => {
+        document.getElementById('patch-modal').classList.add('hidden');
+      });
+      const patchModalEl = document.getElementById('patch-modal');
+      if (patchModalEl) patchModalEl.addEventListener('click', (ev) => {
+        if (ev.target === patchModalEl) patchModalEl.classList.add('hidden');
+      });
+      updatePatchNotifUI();
+
       function checkAppUpdate() {
         if (!/^https?:$/i.test(location.protocol)) return;
-        fetch('https://balun19.github.io/menara-gacha/version.json?_=' + Date.now(), { cache: 'no-store' })
+        fetch('../version.json?_=' + Date.now(), { cache: 'no-store' })
           .then(r => (r.ok ? r.json() : null))
           .then(data => {
             if (!data || !data.version || String(data.version) === APP_VERSION) return;
