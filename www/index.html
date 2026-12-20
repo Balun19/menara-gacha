@@ -170,6 +170,9 @@
             <button id="cmd-defend" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-bold cursor-pointer">
               🛡️ Bertahan
             </button>
+            <button id="btn-heal-all" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg border border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold cursor-pointer">
+              💚 Pulihkan (🪙 <span id="heal-cost" class="font-mono-num">20</span>)
+            </button>
           </div>
           <div class="flex items-center gap-1.5">
             <button id="cmd-autorun" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-bold cursor-pointer">
@@ -185,15 +188,11 @@
         <div>
           <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5 px-0.5">
             <span class="font-semibold">Tim Aktif (<span id="party-count" class="font-mono-num text-white">1</span>/<span id="party-cap" class="font-mono-num text-amber-300">4</span>)</span>
-            <button id="btn-heal-all" type="button" class="btn-tap text-emerald-300 hover:text-emerald-200 font-bold cursor-pointer">
-              Pulihkan Tim (🪙 <span id="heal-cost" class="font-mono-num">20</span>)
-            </button>
+            <span class="text-[9.5px] text-slate-500">⋮⋮ Seret untuk atur posisi</span>
           </div>
           <div id="party-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
 
-        <!-- Daily Bounty -->
-        <div id="daily-bounty-box" class="rounded-xl border border-[#273452] bg-[#0b101b]/80 p-2.5 flex flex-col gap-1.5"></div>
       </div>
     </section>
 
@@ -262,7 +261,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <!-- Roster Grid -->
-          <div id="roster-grid" class="md:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[380px] overflow-y-auto pr-1"></div>
+          <div id="roster-grid" class="md:col-span-2 grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-1.5 max-h-[420px] overflow-y-auto pr-0.5 content-start"></div>
 
           <!-- Selected Hero Inspector / Synthesis -->
           <div id="hero-inspector" class="bg-[#0b101b] border border-[#273452] rounded-xl p-3 flex flex-col gap-2.5">
@@ -554,20 +553,35 @@
             <span id="chat-dot-more" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
           </button>
         </div>
-        <button id="btn-open-worldboss" type="button" class="relative btn-tap w-full bg-gradient-to-r from-[#2c0d18] via-[#1b1124] to-[#131b2e] hover:brightness-110 border border-rose-500/60 rounded-xl p-3 text-left flex items-center justify-between gap-2 cursor-pointer">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-2xl shrink-0">👹</span>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs font-extrabold text-rose-300">World Boss</span>
-                <span id="wb-more-badge" class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono-num font-bold">MEMUAT</span>
+        <div class="grid grid-cols-2 gap-2">
+            <button id="btn-open-worldboss" type="button" class="relative btn-tap w-full bg-gradient-to-br from-[#2c0d18] via-[#1b1124] to-[#131b2e] hover:brightness-110 border border-rose-500/60 rounded-xl p-2.5 text-left flex flex-col justify-between gap-1.5 cursor-pointer">
+              <div class="flex items-start gap-1.5 min-w-0">
+                <span class="text-xl shrink-0">👹</span>
+                <div class="min-w-0">
+                  <div class="text-[11px] font-extrabold text-rose-300 leading-tight">World Boss</div>
+                  <span id="wb-more-badge" class="inline-block mt-0.5 text-[8px] px-1.5 py-0.5 rounded bg-slate-800/90 text-slate-200 font-mono-num font-bold">MEMUAT</span>
+                </div>
               </div>
-              <div id="wb-more-sub" class="text-[10px] text-slate-300 truncate">Siklus 5 jam • Aktif 1 jam • Tanpa Permadeath</div>
-            </div>
+              <div class="flex items-end justify-between gap-1">
+                <div id="wb-more-sub" class="text-[9px] text-slate-300 leading-tight">Siklus 5 jam • Co-op</div>
+                <span class="text-[10px] font-extrabold text-rose-200 shrink-0">Masuk →</span>
+              </div>
+              <span id="wb-dot-more" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-400 border border-[#0f1626] animate-pulse"></span>
+            </button>
+            <button id="btn-open-training-dungeon" type="button" class="relative btn-tap w-full bg-gradient-to-br from-[#0e2228] via-[#131f2e] to-[#131b2e] hover:brightness-110 border border-emerald-500/60 rounded-xl p-2.5 text-left flex flex-col justify-between gap-1.5 cursor-pointer">
+              <div class="flex items-start justify-between gap-1 min-w-0">
+                <div class="flex items-start gap-1.5 min-w-0">
+                  <span class="text-xl shrink-0">📘</span>
+                  <div class="text-[11px] font-extrabold text-emerald-300 leading-tight">Dungeon Latihan</div>
+                </div>
+                <span id="td-more-badge" class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-mono-num font-bold shrink-0">3/3</span>
+              </div>
+              <div class="flex items-end justify-between gap-1">
+                <div class="text-[9px] text-slate-300 leading-tight">EXP, Buku &amp; Gold</div>
+                <span class="text-[10px] font-extrabold text-emerald-200 shrink-0">Masuk →</span>
+              </div>
+            </button>
           </div>
-          <span class="text-xs font-extrabold text-rose-200 shrink-0">Masuk →</span>
-          <span id="wb-dot-more" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-amber-400 border border-[#0f1626] animate-pulse"></span>
-        </button>
         <button id="btn-open-patch-more" type="button" class="relative btn-tap w-full bg-[#0b101b] hover:bg-[#1a243d] border border-cyan-400/45 rounded-xl px-3 py-2.5 text-left flex items-center justify-between gap-2 cursor-pointer">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="text-lg shrink-0">📜</span>
@@ -592,6 +606,8 @@
           </div>
           <span class="text-amber-300 text-xs font-bold">›</span>
         </button>
+        <!-- Misi Harian (Dipindah dari Menara) -->
+        <div id="daily-bounty-box" class="rounded-xl border border-[#273452] bg-[#0b101b]/85 p-2.5 flex flex-col gap-1.5"></div>
         <div class="mt-1 pt-2.5 border-t border-[#24324f]">
           <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Segera Hadir</div>
           <div class="grid grid-cols-2 gap-1.5 text-center">
@@ -716,6 +732,38 @@
     </div>
   </div>
   <div id="toast" class="toast-msg hidden px-4 py-2 rounded-xl bg-[#0b101b]/95 border border-amber-400/70 text-amber-200 text-xs font-bold shadow-2xl"></div>
+
+  
+  <!-- MODAL: DUNGEON LATIHAN -->
+  <div id="modal-training-dungeon" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-md bg-[#11192c] border border-emerald-500/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-4 py-3 bg-[#0b101b] border-b border-[#273452] flex items-center justify-between">
+        <div>
+          <div class="text-sm font-extrabold text-emerald-300">📘 Dungeon Latihan</div>
+          <div class="text-[10px] text-slate-400">EXP Party + Buku EXP + Bonus Gold Melimpah</div>
+        </div>
+        <button id="td-close" type="button" class="btn-tap px-2 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-3 overflow-y-auto flex flex-col gap-2.5">
+        <div class="bg-[#0b101b] border border-[#273452] rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div class="text-[11px] font-bold text-slate-200">Tiket: <span id="td-tickets-txt" class="text-emerald-300 font-mono-num">3/3</span></div>
+          <div class="text-[10px] font-bold text-slate-400">Reset 00:00 &amp; 12:00 WIB</div>
+        </div>
+        <div id="td-book-bar" class="bg-[#0b101b] border border-[#273452] rounded-xl px-2.5 py-1.5 flex items-center justify-between text-[10px] text-slate-300 font-mono-num"></div>
+        <div id="td-battle-box" class="hidden bg-emerald-950/50 border border-emerald-400/40 rounded-xl p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between text-xs font-bold text-emerald-200">
+            <span id="td-battle-title">Pertarungan Berlangsung...</span>
+            <span id="td-battle-wave" class="font-mono-num">Wave 1/3</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden">
+            <div id="td-battle-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300" style="width:0%"></div>
+          </div>
+          <div id="td-battle-log" class="text-[10px] text-slate-300">Melawan Slime Kristal &amp; Boneka Latihan...</div>
+        </div>
+        <div id="td-tier-list" class="flex flex-col gap-2"></div>
+      </div>
+    </div>
+  </div>
 
   <script>
     (() => {
@@ -1329,6 +1377,8 @@
           inventory: [],
           heroes: [starter],
           party: [starter.id],
+          expBooks: { small: 0, medium: 0, large: 0 },
+          trainingDungeon: { date: '', tickets: 3, clearedTiers: [] },
           graveyard: [],
           upgrades: {
             forge: 0, // +8% ATK per lvl
@@ -1418,6 +1468,10 @@
         game.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
         game.bossCooldowns = (parsed.bossCooldowns && typeof parsed.bossCooldowns === 'object') ? parsed.bossCooldowns : {};
         game.lang = 'id';
+        if (!game.expBooks || typeof game.expBooks !== 'object') game.expBooks = { small: 0, medium: 0, large: 0 };
+        if (!game.trainingDungeon || typeof game.trainingDungeon !== 'object') game.trainingDungeon = { date: '', tickets: 3, clearedTiers: [] };
+        game.gems = Math.max(0, Number(game.gems) || 0);
+        game.gold = Math.max(0, Number(game.gold) || 0);
         game.heroes.forEach(h => {
           if (!h.equip) h.equip = { weapon: null, armor: null };
           recalcHeroStats(h, false);
@@ -1742,6 +1796,7 @@
           pulled.push(h);
           if (game.party.length < getPartyCapForFloor(game.selectedFloor)) game.party.push(h.id);
         }
+        { const dbS = ensureDailyBounty(); dbS.summons = (dbS.summons || 0) + pulled.length; }
         sfx.summon(maxR);
         saveGame();
         renderSummonResults(pulled);
@@ -1905,6 +1960,26 @@
               <div class="h-full bg-amber-400" style="width:${Math.min(100, (h.exp / h.maxExp) * 100)}%"></div>
             </div>
           </div>
+          <div class="bg-[#0b101b]/60 border border-cyan-500/25 rounded-xl px-2.5 py-2 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-[9px]">
+              <span class="font-bold text-cyan-300">📘 Pakai Buku EXP</span>
+              <span class="text-slate-400 font-mono-num">${h.level >= getHeroMaxLevel(h.stars) ? 'MAX LV' : `Lv.${h.level}/${getHeroMaxLevel(h.stars)}`}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${[
+                { key: 'small',  label: 'Kecil',  exp: 500,   txt: '+500' },
+                { key: 'medium', label: 'Sedang', exp: 2500,  txt: '+2,5K' },
+                { key: 'large',  label: 'Besar',  exp: 12000, txt: '+12K' }
+              ].map(bk => {
+                const cnt = Number((game.expBooks && game.expBooks[bk.key]) || 0);
+                const dis = cnt <= 0 || h.level >= getHeroMaxLevel(h.stars);
+                return `<button type="button" data-hm-book="${bk.key}" ${dis ? 'disabled' : ''} class="btn-tap min-h-[34px] px-1.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-[10px] font-bold text-cyan-100 cursor-pointer flex flex-col items-center justify-center leading-tight ${dis ? 'opacity-40' : ''}">
+                  <span>${bk.label} (${cnt})</span>
+                  <span class="text-[9px] text-cyan-300 font-mono-num">${bk.txt}</span>
+                </button>`;
+              }).join('')}
+            </div>
+          </div>
           <div><div class="text-[9px] text-slate-400 mb-1">Skill Dimiliki <span class="text-cyan-300/80">(tap untuk detail)</span></div><div class="flex flex-wrap gap-1">${skillHtml}</div>${skillDetailHtml}</div>
           <div class="bg-[#0b101b]/60 border border-[#24324f] rounded-xl p-2.5 flex flex-col gap-2">
             <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Pasang / Lepas Equipment</div>
@@ -2026,6 +2101,30 @@
           saveGame();
           renderAllUI();
           openHeroModal(h.id);
+        });
+        body.querySelectorAll('button[data-hm-book]').forEach(btn => {
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (!game.expBooks) game.expBooks = { small: 0, medium: 0, large: 0 };
+            const bkKey = btn.dataset.hmBook;
+            const bkMap = { small: { label: 'Kecil', exp: 500 }, medium: { label: 'Sedang', exp: 2500 }, large: { label: 'Besar', exp: 12000 } };
+            const def = bkMap[bkKey];
+            if (!def) return;
+            const cnt = Number(game.expBooks[bkKey]) || 0;
+            if (cnt <= 0) { showToast(`Stok Buku ${def.label} habis!`); return; }
+            const maxLv = getHeroMaxLevel(h.stars);
+            if (h.level >= maxLv) { showToast(`${h.name} sudah level maks (Lv.${maxLv})!`); return; }
+            const prevLv = h.level;
+            game.expBooks[bkKey] = cnt - 1;
+            grantHeroExp(h, def.exp);
+            recalcHeroStats(h, true);
+            try { if (sfx && sfx.levelUp) sfx.levelUp(); else if (sfx && sfx.summon) sfx.summon(3); } catch (_) {}
+            const lvTxt = h.level > prevLv ? `NAIK Lv.${prevLv} → Lv.${h.level}/${maxLv}!` : `Lv.${h.level}/${maxLv}`;
+            showToast(`📘 ${h.name} +${def.exp.toLocaleString('id-ID')} EXP (${lvTxt})`);
+            saveGame();
+            renderAllUI();
+            openHeroModal(h.id);
+          });
         });
       }
 
@@ -2364,6 +2463,17 @@
 
       function renderAllUI() {
         applyLanguage();
+        {
+          const _tdEl = document.getElementById('td-more-badge');
+          if (_tdEl) {
+            const _wib = new Date(Date.now() + 7 * 3600000);
+            const _slot = _wib.getUTCFullYear() + '-' + String(_wib.getUTCMonth() + 1).padStart(2, '0') + '-' + String(_wib.getUTCDate()).padStart(2, '0') + '_' + (_wib.getUTCHours() >= 12 ? '12' : '00');
+            if (!game.trainingDungeon || typeof game.trainingDungeon !== 'object') game.trainingDungeon = { date: _slot, tickets: 3, clearedTiers: [] };
+            if (game.trainingDungeon.date !== _slot) { game.trainingDungeon.date = _slot; game.trainingDungeon.tickets = 3; }
+            if (game.trainingDungeon.tickets > 3) game.trainingDungeon.tickets = 3;
+            _tdEl.textContent = `${Math.max(0, Number(game.trainingDungeon.tickets) || 0)}/3`;
+          }
+        }
         const t = T();
         const pName = (game.profileName || 'MENARA GACHA').trim() || 'MENARA GACHA';
         const pColor = game.profileColor || '#fcd34d';
@@ -2463,10 +2573,76 @@
           } else {
             const c = CLASSES[h.classId];
             const pct = Math.max(0, Math.min(100, (h.hp / h.maxHp) * 100));
-            el.className = `rounded-xl border rarity-${h.stars} bg-[#0b101b] p-2 flex flex-col gap-1 cursor-pointer hover:border-amber-400 transition`;
-            el.addEventListener('click', () => { selectedHeroId = h.id; switchTab('hero'); });
+            el.dataset.partyIdx = String(i);
+            el.style.touchAction = 'none';
+            el.className = `party-drag-card rounded-xl border rarity-${h.stars} bg-[#0b101b] p-2 flex flex-col gap-1 cursor-grab active:cursor-grabbing hover:border-amber-400 transition select-none`;
+            let _pStartX = 0, _pStartY = 0, _pDragging = false, _pActive = false;
+            const _onMove = (ev) => {
+              if (!_pActive) return;
+              const dx = ev.clientX - _pStartX, dy = ev.clientY - _pStartY;
+              if (!_pDragging && Math.hypot(dx, dy) > 8) {
+                _pDragging = true;
+                el.classList.add('ring-2', 'ring-amber-400', 'opacity-80', 'scale-[1.03]');
+              }
+              if (_pDragging) {
+                el.style.transform = `translate(${dx}px, ${dy}px)`;
+                el.style.zIndex = '40';
+                el.style.position = 'relative';
+                strip.querySelectorAll('.party-drag-card').forEach(card => card.classList.remove('ring-2', 'ring-cyan-400'));
+                const prevPE = el.style.pointerEvents;
+                el.style.pointerEvents = 'none';
+                const over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.party-drag-card');
+                el.style.pointerEvents = prevPE;
+                if (over && over !== el) over.classList.add('ring-2', 'ring-cyan-400');
+              }
+            };
+            const _onUp = (ev) => {
+              if (!_pActive) return;
+              _pActive = false;
+              window.removeEventListener('pointermove', _onMove);
+              window.removeEventListener('pointerup', _onUp);
+              window.removeEventListener('pointercancel', _onUp);
+              el.style.transform = '';
+              el.style.zIndex = '';
+              el.style.position = '';
+              el.classList.remove('ring-2', 'ring-amber-400', 'opacity-80', 'scale-[1.03]');
+              strip.querySelectorAll('.party-drag-card').forEach(card => card.classList.remove('ring-2', 'ring-cyan-400'));
+              if (_pDragging) {
+                _pDragging = false;
+                const prevPE = el.style.pointerEvents;
+                el.style.pointerEvents = 'none';
+                const over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.party-drag-card');
+                el.style.pointerEvents = prevPE;
+                if (over && over !== el && over.dataset.partyIdx !== undefined) {
+                  const fromIdx = i;
+                  const toIdx = Number(over.dataset.partyIdx);
+                  if (!Number.isNaN(toIdx) && fromIdx !== toIdx && game.party[fromIdx] && game.party[toIdx]) {
+                    const tmp = game.party[fromIdx];
+                    game.party[fromIdx] = game.party[toIdx];
+                    game.party[toIdx] = tmp;
+                    saveGame();
+                    renderAllUI();
+                    showToast(`Posisi ditukar: #${fromIdx + 1} ⇄ #${toIdx + 1}`);
+                  }
+                }
+              } else {
+                selectedHeroId = h.id;
+                switchTab('hero');
+              }
+            };
+            el.addEventListener('pointerdown', (ev) => {
+              if (ev.button !== undefined && ev.button !== 0) return;
+              _pStartX = ev.clientX;
+              _pStartY = ev.clientY;
+              _pDragging = false;
+              _pActive = true;
+              window.addEventListener('pointermove', _onMove);
+              window.addEventListener('pointerup', _onUp);
+              window.addEventListener('pointercancel', _onUp);
+            });
             el.innerHTML = `
               <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[9px] text-slate-500 font-bold leading-none shrink-0" title="Seret untuk atur posisi">⋮⋮</span>
                 <span class="text-base">${c.icon}</span>
                 <div class="min-w-0 flex-1">
                   <div class="text-[11px] font-bold text-white truncate">${h.name}</div>
@@ -2498,29 +2674,21 @@
           const isSel = h.id === selectedHeroId;
           const card = document.createElement('button');
           card.type = 'button';
-          card.className = `btn-tap text-left rounded-xl border-2 p-2 flex flex-col gap-1 cursor-pointer ${
+          const eqW = h.equip?.weapon ? game.inventory.find(x => x.id === h.equip.weapon) : null;
+          const eqA = h.equip?.armor ? game.inventory.find(x => x.id === h.equip.armor) : null;
+          card.className = `btn-tap relative text-center rounded-lg border p-1.5 flex flex-col items-center gap-0.5 cursor-pointer min-w-0 ${
             isSel ? 'ring-2 ring-amber-400 ' : ''
           }rarity-${h.stars} bg-[#0b101b]`;
           card.innerHTML = `
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold text-r${h.stars}">${'★'.repeat(h.stars)}</span>
-              <div class="flex items-center gap-1">
-                ${(() => {
-                  const w = h.equip?.weapon ? game.inventory.find(x => x.id === h.equip.weapon) : null;
-                  const a = h.equip?.armor ? game.inventory.find(x => x.id === h.equip.armor) : null;
-                  if (!w && !a) return '';
-                  return `<span class="text-[9px] px-1 rounded bg-amber-500/25 border border-amber-400/50 text-amber-200 font-bold" title="Memakai equipment">${w ? w.icon : ''}${a ? a.icon : ''}</span>`;
-                })()}
-                ${inParty ? '<span class="text-[9px] px-1.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">TIM</span>' : ''}
-              </div>
+            <div class="w-full flex items-center justify-between leading-none min-h-[12px]">
+              <span class="text-[9px] font-extrabold text-r${h.stars} font-mono-num">★${h.stars}</span>
+              ${inParty ? '<span class="text-[7px] px-1 py-[1px] rounded bg-emerald-500/25 text-emerald-300 font-extrabold">TIM</span>' : ((eqW || eqA) ? '<span class="text-[8px] text-amber-300" title="Memakai equipment">◆</span>' : '')}
             </div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-lg px-1 rounded" style="background:${h.color || c.color}28">${c.icon}</span>
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-white truncate">${h.name}</div>
-                <div class="text-[10px] text-slate-400 font-mono-num">Lv.${h.level} • ${classNameOf(h.classId)}</div>
-              </div>
+            <div class="relative w-7 h-7 rounded-md flex items-center justify-center text-base leading-none" style="background:${h.color || c.color}28">
+              ${c.icon}
             </div>
+            <div class="w-full text-[9px] font-bold text-white truncate leading-tight">${h.name}</div>
+            <div class="text-[8px] text-slate-400 font-mono-num leading-none">Lv.${h.level}</div>
           `;
           card.addEventListener('click', () => {
             selectedHeroId = h.id;
@@ -2909,31 +3077,133 @@
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
       }
-      const BOUNTY_DEFS = [
-        { id: 'wins', label: 'Menang 5 Lantai', target: 5, rewardText: '🪙350 • 💎40', give: () => { game.gold += 350; game.gems += 40; } },
-        { id: 'crafts', label: 'Craft 2 Equipment', target: 2, rewardText: '🪙250 • 🦷×3', give: () => { game.gold += 250; game.materials.fang = (game.materials.fang || 0) + 3; } },
-        { id: 'bosses', label: 'Kalahkan 1 Boss', target: 1, rewardText: '🪙500 • 💎80', give: () => { game.gold += 500; game.gems += 80; } }
+      const BOUNTY_POOL = [
+        { id: 'wins_10',   stat: 'wins',     label: 'Menang 10 Lantai',        target: 10, tier: 'Biasa' },
+        { id: 'wins_25',   stat: 'wins',     label: 'Menang 25 Lantai',        target: 25, tier: 'Langka' },
+        { id: 'wins_45',   stat: 'wins',     label: 'Menang 45 Lantai',        target: 45, tier: 'Besar' },
+        { id: 'boss_3',    stat: 'bosses',   label: 'Kalahkan 3 Boss',         target: 3,  tier: 'Biasa' },
+        { id: 'boss_6',    stat: 'bosses',   label: 'Kalahkan 6 Boss',         target: 6,  tier: 'Langka' },
+        { id: 'boss_10',   stat: 'bosses',   label: 'Kalahkan 10 Boss',        target: 10, tier: 'Besar' },
+        { id: 'craft_5',   stat: 'crafts',   label: 'Craft 5 Equipment',       target: 5,  tier: 'Biasa' },
+        { id: 'craft_10',  stat: 'crafts',   label: 'Craft 10 Equipment',      target: 10, tier: 'Langka' },
+        { id: 'summon_10', stat: 'summons',  label: 'Summon 10 Hero',          target: 10, tier: 'Langka' },
+        { id: 'dungeon_3', stat: 'dungeons', label: '3× Dungeon Latihan',      target: 3,  tier: 'Besar' }
       ];
+      const BOUNTY_DEFS = BOUNTY_POOL;
+
+      function pickDailyQuests(seedStr) {
+        let h = 2166136261;
+        for (let i = 0; i < seedStr.length; i++) {
+          h ^= seedStr.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        const rng = () => {
+          h += 0x6D2B79F5;
+          let t = Math.imul(h ^ (h >>> 15), 1 | h);
+          t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+        const arr = BOUNTY_POOL.map(q => q.id);
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+        }
+        return arr.slice(0, 6);
+      }
+
+      function rollBountyReward(tier) {
+        const floor = Math.max(1, Number(game.maxFloor) || 1);
+        const mult = tier === 'Besar' ? 2.4 : (tier === 'Langka' ? 1.55 : 1);
+        const goldBase = Math.round((1500 + floor * 380) * mult);
+        const got = [];
+        const pool = ['gold', 'gems', 'book', 'mat'];
+        const picks = [];
+        while (picks.length < 2) {
+          const idx = Math.floor(Math.random() * pool.length);
+          picks.push(pool.splice(idx, 1)[0]);
+        }
+        if (tier === 'Besar' && Math.random() < 0.5 && pool.length > 0) {
+          picks.push(pool[Math.floor(Math.random() * pool.length)]);
+        }
+        picks.forEach(kind => {
+          if (kind === 'gold') {
+            const amt = Math.round(goldBase * (0.85 + Math.random() * 0.55));
+            game.gold = (Number(game.gold) || 0) + amt;
+            got.push(`🪙 ${amt.toLocaleString('id-ID')} G`);
+          } else if (kind === 'gems') {
+            const base = tier === 'Besar' ? 110 : (tier === 'Langka' ? 65 : 35);
+            const amt = base + Math.floor(Math.random() * (tier === 'Besar' ? 75 : (tier === 'Langka' ? 45 : 30)));
+            game.gems = (Number(game.gems) || 0) + amt;
+            got.push(`💎 ${amt}`);
+          } else if (kind === 'book') {
+            if (!game.expBooks) game.expBooks = { small: 0, medium: 0, large: 0 };
+            const r = Math.random();
+            if (tier === 'Besar' && r < 0.55) {
+              game.expBooks.large = (game.expBooks.large || 0) + 1;
+              got.push('📘 1× Besar');
+            } else if ((tier !== 'Biasa' && r < 0.75) || r < 0.35) {
+              const qty = tier === 'Besar' ? 2 : 1;
+              game.expBooks.medium = (game.expBooks.medium || 0) + qty;
+              got.push(`📘 ${qty}× Sedang`);
+            } else {
+              const qty = 2 + Math.floor(Math.random() * 2);
+              game.expBooks.small = (game.expBooks.small || 0) + qty;
+              got.push(`📘 ${qty}× Kecil`);
+            }
+          } else if (kind === 'mat') {
+            const matPool = (typeof MAT_KEYS !== 'undefined' && MAT_KEYS.length) ? MAT_KEYS : ['fang', 'bone', 'ice', 'iron'];
+            const mk = matPool[Math.floor(Math.random() * Math.min(matPool.length, floor >= 35 ? matPool.length : 4))];
+            const qty = tier === 'Besar' ? (4 + Math.floor(Math.random() * 4)) : (2 + Math.floor(Math.random() * 3));
+            if (!game.materials) game.materials = {};
+            game.materials[mk] = (game.materials[mk] || 0) + qty;
+            const mInfo = (typeof MATERIALS !== 'undefined' && MATERIALS[mk]) ? MATERIALS[mk] : { icon: '📦', name: mk };
+            got.push(`${mInfo.icon} ${qty}× ${mInfo.name}`);
+          }
+        });
+        return got.join(' • ');
+      }
+
       function ensureDailyBounty() {
         const today = todayKey();
         if (!game.dailyBounty || game.dailyBounty.date !== today) {
-          game.dailyBounty = { date: today, wins: 0, crafts: 0, bosses: 0, claimed: {} };
+          game.dailyBounty = {
+            date: today,
+            wins: 0,
+            crafts: 0,
+            bosses: 0,
+            summons: 0,
+            dungeons: 0,
+            claimed: {},
+            quests: pickDailyQuests(today)
+          };
         }
         if (!game.dailyBounty.claimed) game.dailyBounty.claimed = {};
+        if (!Array.isArray(game.dailyBounty.quests) || game.dailyBounty.quests.length < 6 || game.dailyBounty.quests.some(qid => !BOUNTY_POOL.some(x => x.id === qid))) {
+          game.dailyBounty.quests = pickDailyQuests(today);
+        }
         return game.dailyBounty;
       }
+
       function renderDailyBounty() {
         const box = document.getElementById('daily-bounty-box');
         if (!box) return;
         const b = ensureDailyBounty();
-        box.innerHTML = `<div class="flex items-center justify-between">
-          <span class="text-[11px] font-extrabold text-amber-300">🎯 Misi Harian (Reset Harian)</span>
-          <span class="text-[10px] font-mono-num text-slate-400">${b.date}</span>
-        </div>` + BOUNTY_DEFS.map(def => {
-          const cur = Math.min(def.target, Number(b[def.id] || 0));
+        const activeDefs = b.quests
+          .map(qid => BOUNTY_POOL.find(x => x.id === qid))
+          .filter(Boolean);
+        const claimableCount = activeDefs.filter(def => !b.claimed[def.id] && Number(b[def.stat] || 0) >= def.target).length;
+        box.innerHTML = `<div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-extrabold text-amber-300">🎯 Misi Harian ${claimableCount > 0 ? `<span class="ml-1 px-1.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 text-[9px] font-mono-num">${claimableCount} siap klaim</span>` : ''}</span>
+          <span class="text-[9.5px] font-mono-num text-slate-400">${b.date}</span>
+        </div>
+        <div class="text-[9.5px] text-slate-400 -mt-0.5">6 misi acak setiap hari • hadiah acak (Gold, Gems, Buku EXP, atau Bahan)</div>` + activeDefs.map(def => {
+          const cur = Math.min(def.target, Number(b[def.stat] || 0));
           const done = cur >= def.target;
           const claimed = Boolean(b.claimed[def.id]);
           const pct = Math.round((cur / def.target) * 100);
+          const tierCls = def.tier === 'Besar'
+            ? 'text-amber-300 bg-amber-500/15 border-amber-400/35'
+            : (def.tier === 'Langka' ? 'text-cyan-300 bg-cyan-500/15 border-cyan-400/35' : 'text-slate-300 bg-slate-800 border-slate-700');
           const btnHtml = claimed
             ? `<span class="px-2 py-1 rounded-lg bg-slate-800 text-slate-400 text-[10px] font-bold shrink-0">Selesai</span>`
             : `<button data-bounty="${def.id}" type="button" ${done ? '' : 'disabled'} class="btn-tap px-2.5 py-1 rounded-lg ${done ? 'bg-emerald-400 hover:bg-emerald-300 text-[#0b101b] cursor-pointer' : 'bg-[#17223a] text-slate-500 cursor-not-allowed'} font-extrabold text-[10px] shrink-0">${done ? 'Klaim' : `${cur}/${def.target}`}</button>`;
@@ -2941,24 +3211,24 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1 text-[10px]">
                 <span class="font-bold text-slate-200 truncate">${def.label}</span>
-                <span class="font-mono-num text-amber-200 shrink-0">${def.rewardText}</span>
+                <span class="text-[8.5px] px-1.5 py-[1px] rounded border font-bold shrink-0 ${tierCls}">🎲 ${def.tier}</span>
               </div>
-              <div class="mt-1 h-1 rounded-full bg-[#0b101b] overflow-hidden"><div class="h-full bg-amber-400" style="width:${pct}%"></div></div>
+              <div class="mt-1 h-1 rounded-full bg-[#0b101b] overflow-hidden"><div class="h-full ${done ? 'bg-emerald-400' : 'bg-amber-400'}" style="width:${pct}%"></div></div>
             </div>
             ${btnHtml}
           </div>`;
         }).join('');
         box.querySelectorAll('button[data-bounty]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const def = BOUNTY_DEFS.find(x => x.id === btn.dataset.bounty);
+            const def = BOUNTY_POOL.find(x => x.id === btn.dataset.bounty);
             const st = ensureDailyBounty();
-            if (!def || st.claimed[def.id] || Number(st[def.id] || 0) < def.target) return;
+            if (!def || st.claimed[def.id] || Number(st[def.stat] || 0) < def.target) return;
             st.claimed[def.id] = true;
-            def.give();
+            const lootTxt = rollBountyReward(def.tier);
             sfx.win();
             saveGame();
             renderAllUI();
-            showToast(`Misi selesai: ${def.label}! (${def.rewardText})`);
+            showToast(`🎲 Hadiah Misi: ${lootTxt}`);
           });
         });
       }
@@ -5038,7 +5308,159 @@
 
       // Boot
       window.addEventListener('load', () => {
-        loadGame();
+        // ---- v1.9.7: Dungeon Latihan (Clean Standalone Feature) ----
+      const TD_TIERS = [
+        { id: 1, name: 'T1 Pemula',   minFloor: 1,   exp: 400,   gold: 5000,    books: { small: 2 } },
+        { id: 2, name: 'T2 Prajurit', minFloor: 15,  exp: 1200,  gold: 25000,   books: { small: 3, medium: 1 } },
+        { id: 3, name: 'T3 Veteran',  minFloor: 30,  exp: 2800,  gold: 75000,   books: { medium: 2 } },
+        { id: 4, name: 'T4 Ahli',     minFloor: 50,  exp: 6000,  gold: 200000,  books: { medium: 3, large: 1 } },
+        { id: 5, name: 'T5 Master',   minFloor: 75,  exp: 11000, gold: 750000,  books: { large: 2 } },
+        { id: 6, name: 'T6 Legenda',  minFloor: 100, exp: 18000, gold: 2500000, books: { medium: 1, large: 3 } }
+      ];
+      let _tdRunning = false;
+
+      function getTdResetSlotWib() {
+        const wib = new Date(Date.now() + 7 * 3600000);
+        const slot = wib.getUTCHours() >= 12 ? '12' : '00';
+        return wib.getUTCFullYear() + '-' + String(wib.getUTCMonth() + 1).padStart(2, '0') + '-' + String(wib.getUTCDate()).padStart(2, '0') + '_' + slot;
+      }
+
+      function ensureTrainingDungeon() {
+        if (!game.expBooks) game.expBooks = { small: 0, medium: 0, large: 0 };
+        if (!game.trainingDungeon || typeof game.trainingDungeon !== 'object') {
+          game.trainingDungeon = { date: '', tickets: 3, clearedTiers: [] };
+        }
+        if (!Array.isArray(game.trainingDungeon.clearedTiers)) game.trainingDungeon.clearedTiers = [];
+        const slotKey = getTdResetSlotWib();
+        if (game.trainingDungeon.date !== slotKey) {
+          game.trainingDungeon.date = slotKey;
+          game.trainingDungeon.tickets = 3;
+        }
+        if (game.trainingDungeon.tickets > 3) game.trainingDungeon.tickets = 3;
+        return game.trainingDungeon;
+      }
+
+      function formatTdBooks(books) {
+        return Object.entries(books || {}).map(([k, v]) => {
+          const n = k === 'large' ? 'Besar' : (k === 'medium' ? 'Sedang' : 'Kecil');
+          return `${v}× ${n}`;
+        }).join(', ');
+      }
+
+      function renderTrainingDungeonBadge() {
+        const td = ensureTrainingDungeon();
+        const el = document.getElementById('td-more-badge');
+        if (el) el.textContent = `${td.tickets}/3`;
+      }
+
+      function renderTrainingDungeonModal() {
+        const td = ensureTrainingDungeon();
+        renderTrainingDungeonBadge();
+        const ticketsEl = document.getElementById('td-tickets-txt');
+        if (ticketsEl) ticketsEl.textContent = `${td.tickets}/3`;
+        const b = game.expBooks || { small: 0, medium: 0, large: 0 };
+        const bookBar = document.getElementById('td-book-bar');
+        if (bookBar) {
+          bookBar.innerHTML = `<span>📘 Stok Buku EXP:</span><span>Kecil <b>${b.small || 0}</b> • Sedang <b>${b.medium || 0}</b> • Besar <b>${b.large || 0}</b></span>`;
+        }
+        const listEl = document.getElementById('td-tier-list');
+        if (!listEl) return;
+        listEl.innerHTML = TD_TIERS.map(tier => {
+          const unlocked = (game.maxFloor || 1) >= tier.minFloor;
+          const cleared = td.clearedTiers.includes(tier.id);
+          const disabled = !unlocked || td.tickets <= 0 || _tdRunning;
+          return `
+            <div class="bg-[#0b101b] border ${unlocked ? 'border-emerald-500/35' : 'border-slate-800 opacity-55'} rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-extrabold ${unlocked ? 'text-white' : 'text-slate-400'}">${tier.name}</span>
+                  ${cleared ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">LULUS</span>' : ''}
+                  ${!unlocked ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-mono-num">Buka L${tier.minFloor}</span>` : ''}
+                </div>
+                <div class="text-[10px] text-slate-300 mt-0.5">
+                  +${tier.exp.toLocaleString('id-ID')} EXP • 📘 ${formatTdBooks(tier.books)} • <span class="text-amber-300 font-bold">+${tier.gold.toLocaleString('id-ID')} G</span>
+                </div>
+              </div>
+              <button type="button" data-td-start="${tier.id}" ${disabled ? 'disabled' : ''} class="btn-tap px-3 py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/50 text-[10px] font-bold text-emerald-200 cursor-pointer shrink-0 ${disabled ? 'opacity-40' : ''}">Mulai</button>
+            </div>
+          `;
+        }).join('');
+        listEl.querySelectorAll('button[data-td-start]').forEach(btn => {
+          btn.addEventListener('click', () => runTrainingDungeon(Number(btn.dataset.tdStart)));
+        });
+      }
+
+      function grantTrainingDungeonReward(tier) {
+        if (!game.expBooks) game.expBooks = { small: 0, medium: 0, large: 0 };
+        game.party.forEach(pid => {
+          const h = game.heroes.find(x => x.id === pid);
+          if (h) { grantHeroExp(h, tier.exp); recalcHeroStats(h, true); }
+        });
+        Object.entries(tier.books || {}).forEach(([k, v]) => {
+          game.expBooks[k] = (game.expBooks[k] || 0) + v;
+        });
+        game.gold = (Number(game.gold) || 0) + (tier.gold || 0);
+        const td = ensureTrainingDungeon();
+        if (!td.clearedTiers.includes(tier.id)) td.clearedTiers.push(tier.id);
+        const dbD = ensureDailyBounty();
+        dbD.dungeons = (dbD.dungeons || 0) + 1;
+        try { sfx.summon(5); } catch (_) {}
+        showToast(`📘 ${tier.name} Selesai! +${tier.exp.toLocaleString('id-ID')} EXP, ${formatTdBooks(tier.books)}, +${tier.gold.toLocaleString('id-ID')} G`);
+        saveGame();
+        renderAllUI();
+        renderTrainingDungeonModal();
+      }
+
+      function runTrainingDungeon(tierId) {
+        if (_tdRunning) return;
+        const td = ensureTrainingDungeon();
+        const tier = TD_TIERS.find(t => t.id === tierId);
+        if (!tier || (game.maxFloor || 1) < tier.minFloor) return;
+        if (td.tickets <= 0) { showToast('Tiket habis! Tunggu reset berikutnya (00:00 / 12:00 WIB).'); return; }
+        td.tickets -= 1;
+        _tdRunning = true;
+        renderTrainingDungeonModal();
+        const box = document.getElementById('td-battle-box');
+        const title = document.getElementById('td-battle-title');
+        const waveEl = document.getElementById('td-battle-wave');
+        const bar = document.getElementById('td-battle-bar');
+        const log = document.getElementById('td-battle-log');
+        if (box) box.classList.remove('hidden');
+        if (title) title.textContent = `Menyerang ${tier.name}...`;
+        const steps = [
+          { w: 'Wave 1/3', p: 33, msg: 'Menghancurkan gerombolan Slime Kristal...' },
+          { w: 'Wave 2/3', p: 66, msg: 'Membabat Boneka Latihan...' },
+          { w: 'Wave 3/3', p: 100, msg: 'Roh EXP berhasil dikalahkan!' }
+        ];
+        steps.forEach((st, idx) => {
+          setTimeout(() => {
+            if (waveEl) waveEl.textContent = st.w;
+            if (bar) bar.style.width = st.p + '%';
+            if (log) log.textContent = st.msg;
+            if (idx === steps.length - 1) {
+              setTimeout(() => {
+                _tdRunning = false;
+                if (box) box.classList.add('hidden');
+                grantTrainingDungeonReward(tier);
+              }, 350);
+            }
+          }, (idx + 1) * 700);
+        });
+      }
+
+      document.getElementById('btn-open-training-dungeon')?.addEventListener('click', () => {
+        const m = document.getElementById('modal-training-dungeon');
+        if (m) { m.classList.remove('hidden'); renderTrainingDungeonModal(); }
+      });
+      document.getElementById('td-close')?.addEventListener('click', () => {
+        document.getElementById('modal-training-dungeon')?.classList.add('hidden');
+      });
+      document.getElementById('modal-training-dungeon')?.addEventListener('click', (ev) => {
+        if (ev.target && ev.target.id === 'modal-training-dungeon') ev.target.classList.add('hidden');
+      });
+      // ---- end Dungeon Latihan ----
+
+      loadGame();
         selectedHeroId = game.heroes[0]?.id || null;
         renderAllUI();
         if (cloudState.configured) initFirebaseCloud();
@@ -5952,9 +6374,21 @@
         }
       }, 1000);
 
-      const APP_VERSION = '1.9.6';
+      const APP_VERSION = '1.9.7';
       const PATCH_SEEN_KEY = 'menara_gacha_last_patch_seen';
       const PATCH_NOTES = [
+        {
+          version: '1.9.7',
+          date: '21 Des 2026',
+          items: [
+            'Tambah Dungeon Latihan (6 tier, reset 00:00 & 12:00 WIB, maks 3 tiket, bonus Gold melimpah).',
+            'Tombol pakai Buku EXP ringkas di pop-up detail hero (antara EXP dan Skill).',
+            'Grid hero diperkecil jadi 4 kolom di HP agar 50+ hero mudah dicari.',
+            'Badge tiket Dungeon Latihan selalu sinkron dengan Menu Lainnya.',
+            'Tombol Pulihkan dipindah ke kotak kontrol taktis & Tim Aktif bisa di-drag untuk tukar posisi.',
+            'Misi Harian dipindah ke Menu Lainnya: 6 misi acak dari 10 pool menantang dengan hadiah acak.'
+          ]
+        },
         {
           version: '1.9.6',
           date: '20 Des 2026',
