@@ -636,6 +636,10 @@
         <span class="flex items-center gap-2.5"><span>📜</span><span>Info Patch</span></span>
         <span id="patch-dot-drawer" class="hidden w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
       </button>
+      <button id="btn-open-admin-drawer" type="button" class="hidden btn-tap w-full bg-[#1b1026] hover:bg-[#2a173d] border border-amber-400/60 rounded-xl px-3.5 py-2.5 text-left text-xs font-bold text-amber-300 flex items-center justify-between cursor-pointer">
+        <span class="flex items-center gap-2.5"><span>🛠️</span><span>Panel Admin</span></span>
+        <span class="text-amber-300">›</span>
+      </button>
     </div>
   </div>
 
@@ -1459,6 +1463,7 @@
       }
 
       function renderCloudUI() {
+        if (typeof syncAdminUI === 'function') syncAdminUI();
         const t = T();
         const titleEl = document.getElementById('cloud-title');
         const pillEl = document.getElementById('cloud-status-pill');
@@ -5947,9 +5952,16 @@
         }
       }, 1000);
 
-      const APP_VERSION = '1.9.4';
+      const APP_VERSION = '1.9.5';
       const PATCH_SEEN_KEY = 'menara_gacha_last_patch_seen';
       const PATCH_NOTES = [
+        {
+          version: '1.9.5',
+          date: '20 Des 2026',
+          items: [
+            'Perapian tampilan menu samping dan stabilitas UI.'
+          ]
+        },
         {
           version: '1.9.4',
           date: '20 Des 2026',
@@ -6147,8 +6159,11 @@
         return Boolean(cloudState && cloudState.user && ADMIN_UIDS.includes(cloudState.user.uid));
       }
       function syncAdminUI() {
-        const b = document.getElementById('btn-open-admin-more');
-        if (b) b.classList.toggle('hidden', !isAdminUser());
+        const ok = isAdminUser();
+        const b1 = document.getElementById('btn-open-admin-more');
+        const b2 = document.getElementById('btn-open-admin-drawer');
+        if (b1) b1.classList.toggle('hidden', !ok);
+        if (b2) b2.classList.toggle('hidden', !ok);
       }
       function openAdminModal() {
         if (!isAdminUser()) return;
@@ -6172,6 +6187,12 @@
         const btn = document.getElementById('btn-open-admin-more');
         const m = document.getElementById('admin-modal');
         if (btn) btn.addEventListener('click', openAdminModal);
+        const btnDrw = document.getElementById('btn-open-admin-drawer');
+        if (btnDrw) btnDrw.addEventListener('click', () => {
+          const dm = document.getElementById('menu-modal');
+          if (dm) dm.classList.add('hidden');
+          openAdminModal();
+        });
         const cls = document.getElementById('adm-close');
         if (cls) cls.addEventListener('click', () => m && m.classList.add('hidden'));
         if (m) {
