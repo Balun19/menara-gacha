@@ -1,5 +1,1 @@
-{
-  "version": "1.8.1",
-  "date": "2026-12-20",
-  "notes": "Chat global auto-hilang 2 jam setelah dilihat, pengumuman ter-pin di paling atas chat, menu Info Patch dengan tanda sudah dibaca, dan dukungan path relatif untuk Cloudflare Pages."
-}
+{ "version": "1.8.3", "date": "2026-12-20", "notes": "Perbaikan bug damage World Boss tidak tersimpan." }
