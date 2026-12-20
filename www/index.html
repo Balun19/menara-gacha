@@ -4397,13 +4397,14 @@
       const WB_CLOCK_COLLECTION = 'menara_gacha_worldboss_clock';
       const WB_CYCLE_MS = 5 * 60 * 60 * 1000;   // Spawn setiap 5 jam
       const WB_ACTIVE_MS = 1 * 60 * 60 * 1000;  // Durasi aktif maksimal 1 jam
-      const WB_MAX_HP = 500000;
-      const WB_BASE_ATK = 180;
-      const WB_DEF = 25;
-      const WB_MAX_TICKETS = 3;
+      const WB_MAX_HP = 5000000;
+      const WB_BASE_ATK = 340;
+      const WB_DEF = 95;
+      const WB_MAX_TICKETS = 2;
       const WB_FIGHT_SEC = 60;
+      const WB_BREAK_THRESHOLD = 25000;
       const WB_NAMES = ['Ignis, Naga Kuno', 'Varkos, Raja Iblis', 'Aetheris, Titan Langit', 'Morgul, Penjaga Jurang'];
-      const WB_CLASSES = ['warrior', 'archer', 'mage', 'healer'];
+      const WB_CLASSES = ['knight', 'archer', 'mage', 'healer'];
       const WB_RARE_MATS = ['scale', 'astral', 'divine'];
 
       let wbServerBaseMs = 0;
@@ -4414,6 +4415,9 @@
       let wbPrevCycleId = null;
       let wbFightTimer = null;
       let wbFighting = false;
+      let wbActiveFight = null;
+      let wbAnimRaf = null;
+      let wbLastEntryPoll = 0;
 
       function wbServerNow() {
         if (!wbTimeSynced) return 0;
@@ -4705,7 +4709,7 @@
 
           ${isActive
             ? `<button id="wb-btn-attack" type="button" ${leftTickets > 0 && !wbFighting ? '' : 'disabled'} class="btn-tap w-full py-2.5 rounded-xl ${leftTickets > 0 ? 'bg-gradient-to-r from-rose-500 to-amber-500 hover:brightness-110 text-[#0b101b]' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} text-xs font-extrabold cursor-pointer">
-                ${leftTickets > 0 ? '⚔️ Serang World Boss (60 dtk • Tanpa Permadeath)' : 'Tiket Habis (Tunggu Spawn Berikutnya)'}
+                ${wbFighting ? '🔥 Serangan Sedang Berlangsung...' : (leftTickets > 0 ? `⚔️ Serang World Boss (${WB_FIGHT_SEC} dtk • Tanpa Permadeath)` : 'Tiket Habis (Tunggu Spawn Berikutnya)')}
               </button>`
             : rewardPlan && !myClaimed
               ? `<button id="wb-btn-claim" type="button" class="btn-tap w-full py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-[#0b101b] text-xs font-extrabold cursor-pointer">
@@ -4800,36 +4804,292 @@
         }
       }
 
+      function extractWbCoopParties(entries) {
+        const myUid = cloudState.user ? cloudState.user.uid : '';
+        const now = Date.now();
+        const others = (entries || []).filter(e => e && e.uid && e.uid !== myUid);
+        // Utamakan pemain yang sedang aktif menyerang (<90 dtk terakhir)
+        const live = others.filter(e => (now - Number(e.activeAt || 0)) < 90000);
+        const list = (live.length > 0 ? live : others.filter(e => Number(e.damage || 0) > 0)).slice(0, 3);
+        const palette = ['#38bdf8', '#c084fc', '#2dd4bf'];
+        const clsCycle = ['knight', 'archer', 'mage', 'healer'];
+        return list.map((e, idx) => ({
+          uid: e.uid,
+          name: String(e.name || 'PEMAIN').slice(0, 12),
+          color: palette[idx % palette.length],
+          isLive: live.some(x => x.uid === e.uid),
+          classId: clsCycle[(idx + (String(e.name || '').length)) % clsCycle.length],
+          partnerClassId: clsCycle[(idx + 2) % clsCycle.length],
+          atkAnim: 0,
+          timer: idx * 0.45
+        }));
+      }
+
+      function renderWbFightPanel() {
+        const area = document.getElementById('wb-fight-area');
+        if (!area || !wbActiveFight) return;
+        area.classList.remove('hidden');
+        if (!document.getElementById('wb-canvas')) {
+          area.innerHTML = `
+            <div class="relative w-full rounded-lg overflow-hidden border border-rose-500/40 bg-[#0b101b]">
+              <canvas id="wb-canvas" width="760" height="300" class="w-full h-auto block"></canvas>
+            </div>
+            <div class="flex justify-between items-center text-[11px] font-bold">
+              <span id="wb-timer-txt" class="text-amber-300 font-mono-num">⏱ ${wbActiveFight.timeLeft} dtk</span>
+              <span id="wb-coop-txt" class="text-cyan-300 text-[10px]"></span>
+              <span id="wb-dmg-txt" class="text-emerald-300 font-mono-num">Total: ${wbActiveFight.totalDmg.toLocaleString('id-ID')}</span>
+            </div>
+            <div id="wb-log-txt" class="text-[10px] text-slate-200">${wbActiveFight.lastLog}</div>
+            <div id="wb-team-bars" class="flex gap-1"></div>
+            <button id="wb-btn-finish-early" type="button" class="btn-tap mt-0.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200 cursor-pointer">Selesai &amp; Kirim Damage</button>
+          `;
+          const fe = document.getElementById('wb-btn-finish-early');
+          if (fe) fe.addEventListener('click', () => { if (wbActiveFight && wbActiveFight.finishFight) wbActiveFight.finishFight(); });
+        }
+        const tEl = document.getElementById('wb-timer-txt');
+        const cEl = document.getElementById('wb-coop-txt');
+        const dEl = document.getElementById('wb-dmg-txt');
+        const lEl = document.getElementById('wb-log-txt');
+        const bEl = document.getElementById('wb-team-bars');
+        if (tEl) tEl.textContent = `⏱ ${Math.max(0, wbActiveFight.timeLeft)} dtk`;
+        if (cEl) {
+          const liveCnt = wbActiveFight.coopParties.filter(p => p.isLive).length;
+          cEl.textContent = liveCnt > 0 ? `👥 +${liveCnt} party aktif` : (wbActiveFight.coopParties.length ? `👥 +${wbActiveFight.coopParties.length} party lain` : '');
+        }
+        if (dEl) dEl.textContent = `Total: ${wbActiveFight.totalDmg.toLocaleString('id-ID')}`;
+        if (lEl) lEl.textContent = wbActiveFight.lastLog;
+        if (bEl) {
+          bEl.innerHTML = wbActiveFight.team.map(h =>
+            `<div class="flex-1 bg-slate-900 rounded h-2 overflow-hidden"><div class="h-full ${h.hp > 0 ? 'bg-emerald-400' : 'bg-rose-900'}" style="width:${Math.round((Math.max(0, h.hp)/h.maxHp)*100)}%"></div></div>`
+          ).join('');
+        }
+      }
+
+      function startWbCanvasLoop() {
+        if (wbAnimRaf) cancelAnimationFrame(wbAnimRaf);
+        const draw = () => {
+          if (!wbFighting || !wbActiveFight) { wbAnimRaf = null; return; }
+          const modal = document.getElementById('worldboss-modal');
+          const cv = document.getElementById('wb-canvas');
+          if (modal && !modal.classList.contains('hidden') && cv) {
+            const c = cv.getContext('2d');
+            const W = cv.width, H = cv.height;
+            const now = performance.now();
+            const f = wbActiveFight;
+
+            c.save();
+            if (f.shake > 0) {
+              c.translate((Math.random() - 0.5) * f.shake, (Math.random() - 0.5) * f.shake);
+              f.shake = Math.max(0, f.shake - 0.7);
+            }
+            // Background Arena Boss 2.5D
+            if (arenaImgs.boss && arenaImgs.boss.complete && arenaImgs.boss.naturalWidth > 0) {
+              c.drawImage(arenaImgs.boss, 0, 0, W, H);
+            } else {
+              c.fillStyle = '#1a0712';
+              c.fillRect(0, 0, W, H);
+            }
+            // Flicker ember overlay
+            c.fillStyle = `rgba(249,115,22,${0.05 + 0.03 * Math.sin(now * 0.01)})`;
+            c.fillRect(0, 0, W, H);
+
+            // Top Crimson Boss HP Bar
+            const pct = Math.max(0, Math.min(1, f.simHp / f.maxHp));
+            f.bossTrail += (pct - f.bossTrail) * 0.08;
+            const barW = W - 120, barX = 60, barY = 18, barH = 14;
+            c.fillStyle = 'rgba(11,16,27,0.88)';
+            c.strokeStyle = '#f59e0b';
+            c.lineWidth = 1.8;
+            c.beginPath(); c.roundRect(barX - 6, barY - 10, barW + 12, barH + 28, 7); c.fill(); c.stroke();
+            c.font = '800 11px Inter, sans-serif';
+            c.textAlign = 'left'; c.fillStyle = '#fef08a';
+            c.fillText(`👹 ${f.bossName}${f.stunned > 0 ? '  [STUN!]' : ''}`, barX + 2, barY + 1);
+            c.textAlign = 'right'; c.fillStyle = '#fda4af';
+            c.fillText(`${Math.ceil(f.simHp).toLocaleString('id-ID')} / ${Math.ceil(f.maxHp).toLocaleString('id-ID')} (${(pct * 100).toFixed(1)}%)`, barX + barW - 2, barY + 1);
+            c.fillStyle = '#1f0b12'; c.fillRect(barX, barY + 5, barW, barH);
+            c.fillStyle = 'rgba(251,191,36,0.75)'; c.fillRect(barX, barY + 5, barW * Math.max(pct, f.bossTrail), barH);
+            const bg = c.createLinearGradient(barX, barY + 5, barX, barY + 5 + barH);
+            bg.addColorStop(0, '#f43f5e'); bg.addColorStop(0.55, '#dc2626'); bg.addColorStop(1, '#7f1d1d');
+            c.fillStyle = bg; c.fillRect(barX, barY + 5, barW * pct, barH);
+
+            // Render Other Players' Co-op Parties (back/side lane)
+            f.coopParties.forEach((p, idx) => {
+              const bx = 92 + idx * 72;
+              const by = 186 + (idx % 2) * 18;
+              p.atkAnim = Math.max(0, p.atkAnim - 0.045);
+              const lunge = Math.sin(p.atkAnim * Math.PI) * 18;
+              c.save();
+              c.globalAlpha = p.isLive ? 0.9 : 0.62;
+              c.translate(bx + lunge, by);
+              // Cyan co-op aura
+              c.fillStyle = 'rgba(56,189,248,0.22)';
+              c.beginPath(); c.ellipse(0, 2, 26, 8, 0, 0, Math.PI * 2); c.fill();
+              c.strokeStyle = p.isLive ? 'rgba(56,189,248,0.85)' : 'rgba(148,163,184,0.55)';
+              c.lineWidth = 1.6; c.stroke();
+              const spr = UNIT_SPRITES[p.classId] || UNIT_SPRITES.knight;
+              if (spr && spr.complete && spr.naturalWidth > 0) {
+                const dh = 54, dw = dh * (spr.naturalWidth / spr.naturalHeight);
+                c.drawImage(spr, -dw / 2, -dh + 4, dw, dh);
+              }
+              c.font = '700 9px Inter, sans-serif';
+              c.textAlign = 'center';
+              c.strokeStyle = '#0b101b'; c.lineWidth = 2.6;
+              const tag = `${p.isLive ? '● ' : ''}${p.name}`;
+              c.strokeText(tag, 0, -56);
+              c.fillStyle = p.isLive ? '#7dd3fc' : '#cbd5e1';
+              c.fillText(tag, 0, -56);
+              c.restore();
+            });
+
+            // Render Player's Own Party
+            f.team.forEach((h, i) => {
+              if (h.hp <= 0) return;
+              const tx = 200 - i * 38;
+              const ty = 228 + (i % 2) * 34;
+              h.atkAnim = Math.max(0, (h.atkAnim || 0) - 0.055);
+              h.hitFlash = Math.max(0, (h.hitFlash || 0) - 0.06);
+              const lunge = Math.sin(h.atkAnim * Math.PI) * 26;
+              const bob = Math.sin(now * 0.005 + i * 1.3) * 2.4;
+              const auraHex = STAR_AURA_COLORS[Math.max(1, Math.min(7, h.stars || 1))] || '#facc15';
+              c.save();
+              c.translate(tx + lunge, ty);
+              c.fillStyle = hexToRgba(auraHex, 0.36);
+              c.beginPath(); c.ellipse(0, 2, 28, 9, 0, 0, Math.PI * 2); c.fill();
+              c.strokeStyle = hexToRgba(auraHex, 0.9);
+              c.lineWidth = 2; c.stroke();
+              const spr = UNIT_SPRITES[h.classId] || UNIT_SPRITES.knight;
+              if (spr && spr.complete && spr.naturalWidth > 0) {
+                const dh = 74, dw = dh * (spr.naturalWidth / spr.naturalHeight);
+                if (h.hitFlash > 0) c.filter = 'brightness(2.5) saturate(0.2)';
+                c.drawImage(spr, -dw / 2, -dh + 6 + bob, dw, dh);
+                c.filter = 'none';
+              }
+              c.restore();
+            });
+
+            // Render Giant World Boss Demon Lord
+            f.bossAtkAnim = Math.max(0, f.bossAtkAnim - 0.045);
+            f.bossHitFlash = Math.max(0, f.bossHitFlash - 0.06);
+            const bX = 565 - Math.sin(f.bossAtkAnim * Math.PI) * 32;
+            const bY = 258;
+            const bBob = Math.sin(now * 0.004) * 3;
+            c.save();
+            c.translate(bX, bY);
+            const brg = c.createRadialGradient(0, 4, 6, 0, 4, 96);
+            brg.addColorStop(0, f.stunned > 0 ? 'rgba(250,204,21,0.5)' : 'rgba(239,68,68,0.55)');
+            brg.addColorStop(1, 'rgba(0,0,0,0)');
+            c.fillStyle = brg;
+            c.beginPath(); c.ellipse(0, 4, 94, 28, 0, 0, Math.PI * 2); c.fill();
+            c.strokeStyle = f.stunned > 0 ? '#facc15' : '#fb7185';
+            c.lineWidth = 2.6; c.setLineDash([10, 6]); c.lineDashOffset = now * 0.024;
+            c.beginPath(); c.ellipse(0, 4, 72, 22, 0, 0, Math.PI * 2); c.stroke();
+            c.setLineDash([]);
+            if (UNIT_SPRITES.boss && UNIT_SPRITES.boss.complete && UNIT_SPRITES.boss.naturalWidth > 0) {
+              const dh = 165, dw = dh * (UNIT_SPRITES.boss.naturalWidth / UNIT_SPRITES.boss.naturalHeight);
+              if (f.bossHitFlash > 0) c.filter = 'brightness(2.5) saturate(0.2)';
+              c.drawImage(UNIT_SPRITES.boss, -dw / 2, -dh + 10 + bBob, dw, dh);
+              c.filter = 'none';
+            }
+            c.restore();
+
+            // Skill/Hit VFX rings
+            for (let k = f.fx.length - 1; k >= 0; k--) {
+              const fx = f.fx[k];
+              fx.life -= 0.032;
+              if (fx.life <= 0) { f.fx.splice(k, 1); continue; }
+              const prog = 1 - fx.life / fx.maxLife;
+              c.save();
+              c.globalAlpha = Math.max(0, fx.life / fx.maxLife);
+              c.strokeStyle = fx.color;
+              c.lineWidth = 6 * (fx.life / fx.maxLife) + 2;
+              c.beginPath();
+              c.ellipse(fx.x, fx.y, 20 + prog * (fx.r || 95), (20 + prog * (fx.r || 95)) * 0.42, 0, 0, Math.PI * 2);
+              c.stroke();
+              c.restore();
+            }
+
+            // Floating Damage Texts
+            for (let k = f.texts.length - 1; k >= 0; k--) {
+              const t = f.texts[k];
+              t.y += t.vy;
+              t.life -= 0.025;
+              if (t.life <= 0) { f.texts.splice(k, 1); continue; }
+              c.save();
+              c.globalAlpha = Math.min(1, t.life * 1.4);
+              c.font = `800 ${t.sz || 15}px Inter, sans-serif`;
+              c.textAlign = 'center';
+              c.strokeStyle = '#0b101b'; c.lineWidth = 4;
+              c.strokeText(t.text, t.x, t.y);
+              c.fillStyle = t.color;
+              c.fillText(t.text, t.x, t.y);
+              c.restore();
+            }
+            c.restore();
+          }
+          wbAnimRaf = requestAnimationFrame(draw);
+        };
+        wbAnimRaf = requestAnimationFrame(draw);
+      }
+
       function startWbBattle(cycleId, boss) {
         if (wbFighting) return;
         if (!game.party.length) { showToast('Pilih minimal 1 hero di Party terlebih dahulu!'); return; }
-        const area = document.getElementById('wb-fight-area');
-        if (!area) return;
         wbFighting = true;
         setBgmMode('boss');
         const atkBtn = document.getElementById('wb-btn-attack');
-        if (atkBtn) atkBtn.disabled = true;
-        area.classList.remove('hidden');
+        if (atkBtn) { atkBtn.disabled = true; atkBtn.textContent = '🔥 Serangan Sedang Berlangsung...'; }
+
+        // Tandai kehadiran live pemain di Firestore agar party lain melihat kita
+        if (cloudState.user && cloudState.db) {
+          const myEntryRef = cloudState.db.collection(WB_COLLECTION).doc(String(cycleId)).collection('entries').doc(cloudState.user.uid);
+          myEntryRef.set({
+            uid: cloudState.user.uid,
+            name: game.profileName || 'PEMAIN',
+            activeAt: Date.now()
+          }, { merge: true }).catch(() => {});
+        }
 
         // Snapshot hero tim (tanpa permadeath!)
         const team = game.party.map(id => game.heroes.find(h => h.id === id)).filter(Boolean).map(h => ({
-          name: h.name, classId: h.classId, atk: h.atk, def: h.def, hp: h.maxHp, maxHp: h.maxHp
+          name: h.name, classId: h.classId, stars: h.stars || 1, atk: h.atk, def: h.def, hp: h.maxHp, maxHp: h.maxHp, atkAnim: 0, hitFlash: 0
         }));
         const weakClass = boss.weakClass || wbScheduleInfo(cycleId * WB_CYCLE_MS).weakClass;
-        let simHp = Math.max(1, Number(boss.hp || WB_MAX_HP));
         const maxHp = Number(boss.maxHp || WB_MAX_HP);
-        let timeLeft = WB_FIGHT_SEC;
-        let totalDmg = 0;
-        let chargeTimer = 0;
-        let chargeDmg = 0;
-        let stunned = 0;
-        let lastLog = 'Pertarungan dimulai!';
+        const startHp = Math.max(1, Number(boss.hp || maxHp));
+
+        const f = {
+          cycleId,
+          bossName: boss.name || wbScheduleInfo(cycleId * WB_CYCLE_MS).bossName,
+          team,
+          coopParties: extractWbCoopParties(wbState.entries),
+          simHp: startHp,
+          maxHp,
+          bossTrail: startHp / maxHp,
+          timeLeft: WB_FIGHT_SEC,
+          totalDmg: 0,
+          chargeTimer: 0,
+          chargeDmg: 0,
+          stunned: 0,
+          bossAtkAnim: 0,
+          bossHitFlash: 0,
+          shake: 0,
+          fx: [],
+          texts: [],
+          lastLog: 'Pertarungan dimulai!',
+          finishFight: null
+        };
+        wbActiveFight = f;
 
         const finishFight = async () => {
+          if (!wbFighting) return;
           if (wbFightTimer) { clearInterval(wbFightTimer); wbFightTimer = null; }
+          if (wbAnimRaf) { cancelAnimationFrame(wbAnimRaf); wbAnimRaf = null; }
           wbFighting = false;
+          const finalDmg = f.totalDmg;
+          wbActiveFight = null;
           setBgmMode('normal');
-          area.innerHTML = `<div class="text-center text-xs text-amber-300 font-bold py-2">Mengirim total damage (${totalDmg.toLocaleString('id-ID')}) ke server...</div>`;
+          const area = document.getElementById('wb-fight-area');
+          if (area) area.innerHTML = `<div class="text-center text-xs text-amber-300 font-bold py-2">Mengirim total damage (${finalDmg.toLocaleString('id-ID')}) ke server...</div>`;
           try {
             const bossRef = cloudState.db.collection(WB_COLLECTION).doc(String(cycleId));
             const entryRef = bossRef.collection('entries').doc(cloudState.user.uid);
@@ -4845,7 +5105,7 @@
               if (Number(prevEntry.attempts || 0) >= WB_MAX_TICKETS) throw new Error('NO_TICKET');
               const prevHp = Math.max(0, Number(curBoss.hp || 0));
               if (prevHp <= 0) throw new Error('BOSS_DEAD');
-              const applied = Math.min(prevHp, totalDmg);
+              const applied = Math.min(prevHp, finalDmg);
               const nextHp = Math.max(0, prevHp - applied);
               if (nextHp === 0) {
                 curBoss.lastHitUid = cloudState.user.uid;
@@ -4859,7 +5119,8 @@
                 name: game.profileName || 'PEMAIN',
                 damage: Number(prevEntry.damage || 0) + applied,
                 attempts: Number(prevEntry.attempts || 0) + 1,
-                claimed: Boolean(prevEntry.claimed)
+                claimed: Boolean(prevEntry.claimed),
+                activeAt: 0
               });
             });
             if (didLastHit) {
@@ -4873,86 +5134,121 @@
               }).catch(() => {});
             }
             sfx.summon(didLastHit ? 7 : 5);
-            showToast(didLastHit ? `🔥 LAST HIT! Damage ${totalDmg.toLocaleString('id-ID')}!` : `⚔️ Serangan selesai! +${totalDmg.toLocaleString('id-ID')} damage.`);
+            showToast(didLastHit ? `🔥 LAST HIT! Damage ${finalDmg.toLocaleString('id-ID')}!` : `⚔️ Serangan selesai! +${finalDmg.toLocaleString('id-ID')} damage.`);
           } catch (err) {
             if (String(err.message) === 'BOSS_DEAD') showToast('Boss keburu dikalahkan pemain lain!');
             else if (String(err.message) === 'NO_TICKET') showToast('Tiket sudah habis!');
             else showToast('Gagal menyimpan damage ke server.');
           }
           await loadWbData(cycleId);
-          renderWorldBossModal();
+          const modal = document.getElementById('worldboss-modal');
+          if (modal && !modal.classList.contains('hidden')) renderWorldBossModal();
         };
+        f.finishFight = finishFight;
 
         const tick = () => {
-          timeLeft -= 1;
-          const pct = (simHp / maxHp) * 100;
-          const bAtk = pct < 25 ? 252 : (pct < 60 ? 225 : WB_BASE_ATK);
-          const executeMult = pct < 25 ? 1.3 : 1.0;
-          const stunMult = stunned > 0 ? 1.5 : 1.0;
+          f.timeLeft -= 1;
+          // Refresh daftar party pemain lain setiap 10 detik
+          if (Date.now() - wbLastEntryPoll > 10000 && cloudState.db) {
+            wbLastEntryPoll = Date.now();
+            cloudState.db.collection(WB_COLLECTION).doc(String(cycleId)).collection('entries').get().then(snap => {
+              const list = [];
+              snap.forEach(d => list.push(d.data()));
+              f.coopParties = extractWbCoopParties(list);
+            }).catch(() => {});
+          }
+
+          const pct = (f.simHp / f.maxHp) * 100;
+          const bAtk = pct < 25 ? 580 : (pct < 60 ? 460 : WB_BASE_ATK);
+          const executeMult = pct < 25 ? 1.25 : 1.0;
+          const stunMult = f.stunned > 0 ? 1.5 : 1.0;
 
           // Hero attacks
           let tickDmg = 0;
-          team.forEach(h => {
+          f.team.forEach(h => {
             if (h.hp <= 0) return;
+            h.atkAnim = 1;
             if (h.classId === 'healer') {
-              const healAmt = Math.round(h.atk * 1.4);
-              team.forEach(a => { if (a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + healAmt); });
+              const healAmt = Math.round(h.atk * 1.15);
+              f.team.forEach(a => { if (a.hp > 0) a.hp = Math.min(a.maxHp, a.hp + healAmt); });
             }
             const weakMult = h.classId === weakClass ? 1.35 : 1.0;
-            const raw = Math.max(10, h.atk - WB_DEF * 0.4) * weakMult * executeMult * stunMult * (0.9 + Math.random() * 0.25);
+            const raw = Math.max(8, h.atk - WB_DEF * 0.55) * weakMult * executeMult * stunMult * (0.9 + Math.random() * 0.22);
             tickDmg += Math.round(raw);
           });
-          totalDmg += tickDmg;
-          simHp = Math.max(0, simHp - tickDmg);
+          f.totalDmg += tickDmg;
+          f.simHp = Math.max(0, f.simHp - tickDmg);
+          f.bossHitFlash = 0.7;
+          f.texts.push({ x: 540 + (Math.random() - 0.5) * 60, y: 150 + (Math.random() - 0.5) * 28, vy: -1.1, life: 1.0, text: `-${tickDmg.toLocaleString('id-ID')}`, color: f.stunned > 0 ? '#facc15' : '#fef08a', sz: 16 });
+          f.fx.push({ x: 555, y: 230, r: 75, life: 0.45, maxLife: 0.45, color: f.stunned > 0 ? '#facc15' : '#38bdf8' });
+
+          // Animasi serangan party pemain lain (visual co-op)
+          f.coopParties.forEach((p, idx) => {
+            if (Math.random() < 0.75) {
+              p.atkAnim = 1;
+              if (Math.random() < 0.55) {
+                f.texts.push({ x: 515 + idx * 24, y: 175 - idx * 14, vy: -0.9, life: 0.85, text: p.name, color: '#7dd3fc', sz: 10 });
+              }
+            }
+          });
 
           // Charge / Stagger Break mechanic
-          if (stunned > 0) {
-            stunned -= 1;
-            lastLog = `Boss STUN (${stunned} dtk)! Damage ×1.5 (+${tickDmg.toLocaleString('id-ID')})`;
+          if (f.stunned > 0) {
+            f.stunned -= 1;
+            f.lastLog = `Boss STUN (${f.stunned} dtk)! Damage ×1.5 (+${tickDmg.toLocaleString('id-ID')})`;
           } else {
-            chargeTimer += 1;
-            if (chargeTimer >= 15 && chargeTimer < 20) {
-              chargeDmg += tickDmg;
-              if (chargeDmg >= 8000) {
-                stunned = 4; chargeTimer = 0; chargeDmg = 0;
-                lastLog = '💥 BREAK! Meteor Kehancuran gagal, Boss STUN 4 dtk!';
+            f.chargeTimer += 1;
+            if (f.chargeTimer >= 15 && f.chargeTimer < 20) {
+              f.chargeDmg += tickDmg;
+              if (f.chargeDmg >= WB_BREAK_THRESHOLD) {
+                f.stunned = 4; f.chargeTimer = 0; f.chargeDmg = 0;
+                f.shake = 10;
+                f.fx.push({ x: 555, y: 220, r: 160, life: 0.7, maxLife: 0.7, color: '#facc15' });
+                f.lastLog = '💥 BREAK! Meteor Kehancuran gagal, Boss STUN 4 dtk!';
               } else {
-                lastLog = `⚠️ Charge Meteor! Break ${chargeDmg.toLocaleString('id-ID')}/8.000`;
+                f.lastLog = `⚠️ Charge Meteor! Break ${f.chargeDmg.toLocaleString('id-ID')}/${WB_BREAK_THRESHOLD.toLocaleString('id-ID')}`;
               }
-            } else if (chargeTimer >= 20) {
-              chargeTimer = 0; chargeDmg = 0;
-              team.forEach(h => { if (h.hp > 0) h.hp = Math.max(0, h.hp - Math.max(10, Math.round(bAtk * 1.8 - h.def * 0.6))); });
-              lastLog = '☄️ Meteor Kehancuran menghantam seluruh tim!';
-            } else if (timeLeft % 9 === 0) {
-              team.forEach(h => { if (h.hp > 0) h.hp = Math.max(0, h.hp - Math.max(5, Math.round(bAtk * 0.7 - h.def * 0.5))); });
-              lastLog = '🔥 Nafas Api mengenai seluruh tim!';
+            } else if (f.chargeTimer >= 20) {
+              f.chargeTimer = 0; f.chargeDmg = 0;
+              f.bossAtkAnim = 1; f.shake = 14;
+              f.fx.push({ x: 185, y: 230, r: 165, life: 0.75, maxLife: 0.75, color: '#ef4444' });
+              f.team.forEach(h => {
+                if (h.hp > 0) {
+                  h.hitFlash = 1;
+                  h.hp = Math.max(0, h.hp - Math.max(15, Math.round(bAtk * 2.1 - h.def * 0.5)));
+                }
+              });
+              f.lastLog = '☄️ Meteor Kehancuran menghantam seluruh tim!';
+            } else if (f.timeLeft % 7 === 0) {
+              f.bossAtkAnim = 1; f.shake = 8;
+              f.fx.push({ x: 205, y: 230, r: 130, life: 0.6, maxLife: 0.6, color: '#fb923c' });
+              f.team.forEach(h => {
+                if (h.hp > 0) {
+                  h.hitFlash = 0.8;
+                  h.hp = Math.max(0, h.hp - Math.max(10, Math.round(bAtk * 0.85 - h.def * 0.45)));
+                }
+              });
+              f.lastLog = '🔥 Nafas Api mengenai seluruh tim!';
             } else {
-              const alive = team.filter(h => h.hp > 0);
+              f.bossAtkAnim = 0.8;
+              const alive = f.team.filter(h => h.hp > 0);
               if (alive.length) {
                 const target = alive[0];
-                const d = Math.max(5, Math.round(bAtk - target.def * 0.6));
+                target.hitFlash = 0.7;
+                const d = Math.max(8, Math.round(bAtk - target.def * 0.5));
                 target.hp = Math.max(0, target.hp - d);
               }
-              lastLog = `Tim memberi +${tickDmg.toLocaleString('id-ID')} damage`;
+              f.lastLog = `Tim memberi +${tickDmg.toLocaleString('id-ID')} damage`;
             }
           }
 
-          const aliveCount = team.filter(h => h.hp > 0).length;
-          area.innerHTML = `
-            <div class="flex justify-between text-[11px] font-bold">
-              <span class="text-amber-300 font-mono-num">⏱ ${timeLeft} dtk</span>
-              <span class="text-emerald-300 font-mono-num">Total: ${totalDmg.toLocaleString('id-ID')}</span>
-            </div>
-            <div class="text-[10px] text-slate-200">${lastLog}</div>
-            <div class="flex gap-1">${team.map(h => `<div class="flex-1 bg-slate-900 rounded h-2 overflow-hidden"><div class="h-full ${h.hp > 0 ? 'bg-emerald-400' : 'bg-rose-900'}" style="width:${Math.round((h.hp/h.maxHp)*100)}%"></div></div>`).join('')}</div>
-            <button id="wb-btn-finish-early" type="button" class="btn-tap mt-0.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200 cursor-pointer">Selesai & Kirim Damage</button>
-          `;
-          const fe = document.getElementById('wb-btn-finish-early');
-          if (fe) fe.addEventListener('click', () => finishFight());
-
-          if (timeLeft <= 0 || aliveCount === 0 || simHp <= 0) finishFight();
+          renderWbFightPanel();
+          const aliveCount = f.team.filter(h => h.hp > 0).length;
+          if (f.timeLeft <= 0 || aliveCount === 0 || f.simHp <= 0) finishFight();
         };
 
+        renderWbFightPanel();
+        startWbCanvasLoop();
         tick();
         wbFightTimer = setInterval(tick, 1000);
       }
@@ -4961,11 +5257,17 @@
       if (wbOpenBtn) wbOpenBtn.addEventListener('click', async () => {
         document.getElementById('worldboss-modal').classList.remove('hidden');
         await renderWorldBossModal();
+        if (wbFighting && wbActiveFight) {
+          renderWbFightPanel();
+          startWbCanvasLoop();
+        }
       });
       const wbCloseBtn = document.getElementById('btn-close-wb');
       if (wbCloseBtn) wbCloseBtn.addEventListener('click', () => {
-        if (wbFightTimer) { clearInterval(wbFightTimer); wbFightTimer = null; wbFighting = false; }
+        // Serangan World Boss tetap berjalan di latar belakang meski modal ditutup!
+        if (wbAnimRaf) { cancelAnimationFrame(wbAnimRaf); wbAnimRaf = null; }
         document.getElementById('worldboss-modal').classList.add('hidden');
+        if (wbFighting) showToast('⚔️ Serangan World Boss tetap berjalan di latar belakang!');
       });
       setInterval(() => {
         if (cloudState.user && cloudState.db && !wbTimeSynced && !wbSyncPromise) syncWbServerTime();
@@ -4986,7 +5288,7 @@
         }
       }, 1000);
 
-      const APP_VERSION = '1.7.2';
+      const APP_VERSION = '1.8.0';
       function checkAppUpdate() {
         if (!/^https?:$/i.test(location.protocol)) return;
         fetch('https://balun19.github.io/menara-gacha/version.json?_=' + Date.now(), { cache: 'no-store' })
