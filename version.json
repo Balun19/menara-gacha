@@ -1,5 +1,5 @@
 {
-  "version": "1.7.2",
+  "version": "1.8.0",
   "date": "2026-12-20",
-  "notes": "Semua hero (Ksatria, Pemanah, Penyihir, Tabib), monster (Goblin, Kerangka, Slime Es, Golem Besi, Naga Api), dan Boss Iblis kini memakai sprite ilustrasi 2.5D transparan (tanpa kotak)."
+  "notes": "Animasi arena 2.5D di World Boss + party pemain lain ikut tampil secara co-op, serangan tetap berjalan meski modal ditutup, tiket dikurangi jadi 2x, dan World Boss jauh lebih kuat (HP 5 juta)."
 }
