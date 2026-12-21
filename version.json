@@ -1,5 +1,5 @@
 {
-  "version": "1.9.10",
-  "date": "2026-12-21",
-  "notes": "Rapikan kotak tombol taktis jadi 2 baris simetris & perluas format angka ringkas K/M/B ke Dungeon Latihan, Fasilitas Markas, Misi Harian, Crafting, dan Pulihkan Tim."
+  "version": "1.9.11",
+  "date": "21 Des 2026",
+  "notes": "Rebalance pendapatan EXP menara (×1,07), bonus First Clear (×2,5), Boss Lantai (×2/×5), dan EXP World Boss (×5–×8)."
 }
