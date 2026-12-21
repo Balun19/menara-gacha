@@ -1,5 +1,5 @@
 {
-  "version": "1.9.8",
+  "version": "1.9.9",
   "date": "2026-12-21",
-  "notes": "Ikon equipment SVG baru dengan warna Tier T1-T7 & sistem trigger skill variatif (Hero + Boss) dengan Cooldown detik (dtk). Perbaikan bug hero ★3 tidak mengeluarkan skill."
+  "notes": "Format angka ringkas (K/M/B) di header & fitur Kunci Hero (🔒) agar aman dari Sintesis, Evolusi, dan Hapus."
 }
