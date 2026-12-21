@@ -1,5 +1,5 @@
 {
-  "version": "1.9.11",
+  "version": "1.9.12",
   "date": "21 Des 2026",
-  "notes": "Rebalance pendapatan EXP menara (×1,07), bonus First Clear (×2,5), Boss Lantai (×2/×5), dan EXP World Boss (×5–×8)."
+  "notes": "Perbaiki bug ikon SVG equipment di kartu Tim Aktif & dropdown Modal Hero, serta turunkan pengali EXP menara menjadi ×1,04."
 }
