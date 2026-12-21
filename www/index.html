@@ -1292,6 +1292,14 @@
       };
 
       
+      function fmtCompactNum(n) {
+        const v = Math.floor(Number(n) || 0);
+        const abs = Math.abs(v);
+        if (abs >= 1e9) return (v / 1e9).toFixed(abs >= 1e10 ? 1 : 2).replace(/\.0+$/, '').replace(/(\.\d)0$/, '$1') + 'B';
+        if (abs >= 1e6) return (v / 1e6).toFixed(abs >= 1e7 ? 1 : 2).replace(/\.0+$/, '').replace(/(\.\d)0$/, '$1') + 'M';
+        if (abs >= 1e4) return (v / 1e3).toFixed(abs >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'K';
+        return String(v);
+      }
       const EQ_TIER_ACCENTS = {
         1: ['#cbd5e1', '#64748b'],
         2: ['#6ee7b7', '#059669'],
@@ -2073,7 +2081,8 @@
             <button id="hm-toggle-party" type="button" class="btn-tap flex-1 py-2 rounded-xl font-extrabold text-xs cursor-pointer ${inParty ? 'bg-rose-950/70 border border-rose-500/50 text-rose-200' : 'bg-emerald-500 text-[#0b101b]'}">
               ${inParty ? 'Keluarkan dari Tim' : 'Masukkan ke Tim'}
             </button>
-            <button id="hm-dismiss" type="button" class="btn-tap px-3 py-2 rounded-xl bg-[#0b101b] hover:bg-rose-950/60 border border-[#334155] text-rose-300 text-xs font-bold cursor-pointer" title="Lepas / Hapus Hero">🗑️</button>
+            <button id="hm-lock" type="button" class="btn-tap px-3 py-2 rounded-xl border text-xs font-extrabold cursor-pointer ${h.locked ? 'bg-amber-500/25 border-amber-400/70 text-amber-200' : 'bg-[#0b101b] hover:bg-[#1a243d] border-[#334155] text-slate-300'}" title="${h.locked ? 'Buka Kunci Hero' : 'Kunci Hero agar aman dari Sintesis/Evolusi/Hapus'}">${h.locked ? '🔒' : '🔓'}</button>
+            <button id="hm-dismiss" type="button" class="btn-tap px-3 py-2 rounded-xl bg-[#0b101b] ${h.locked ? 'opacity-40 cursor-not-allowed border-[#24324f] text-slate-500' : 'hover:bg-rose-950/60 border-[#334155] text-rose-300 cursor-pointer'} border text-xs font-bold" title="${h.locked ? 'Hero terkunci — buka kunci dulu' : 'Lepas / Hapus Hero'}">🗑️</button>
           </div>
           <div class="bg-[#0b101b]/60 border border-[#24324f] rounded-xl p-2.5 flex flex-col gap-1.5">
             <div class="flex items-center justify-between">
@@ -2144,7 +2153,16 @@
             showToast(`${it.name} dibongkar menjadi +1 bahan!`);
           });
         });
+        const lockBtn = document.getElementById('hm-lock');
+        if (lockBtn) lockBtn.addEventListener('click', () => {
+          h.locked = !h.locked;
+          saveGame();
+          showToast(h.locked ? `🔒 ${h.name} dikunci` : `🔓 Kunci ${h.name} dibuka`);
+          renderAllUI();
+          openHeroModal(h.id);
+        });
         document.getElementById('hm-dismiss').addEventListener('click', () => {
+          if (h.locked) { showToast('Hero sedang dikunci (🔒). Buka kunci dulu!'); return; }
           if (battle.active) { showToast('Selesaikan pertarungan dulu!'); return; }
           if (game.heroes.length <= 1) { showToast('Minimal harus ada 1 hero tersisa!'); return; }
           ['weapon', 'armor'].forEach(slot => {
@@ -2223,7 +2241,8 @@
         const c = CLASSES[h.classId];
         const maxLv = getHeroMaxLevel(h.stars);
         const isMaxLv = h.level >= maxLv;
-        const fodder = game.heroes.filter(x => x.id !== h.id && !game.party.includes(x.id));
+        const lockedReserveCnt = game.heroes.filter(x => x.id !== h.id && !game.party.includes(x.id) && x.locked).length;
+        const fodder = game.heroes.filter(x => x.id !== h.id && !game.party.includes(x.id) && !x.locked);
 
         const headerHtml = `
           <div class="flex items-center justify-between gap-2 text-xs pb-1.5 border-b border-[#24324f]">
@@ -2256,7 +2275,7 @@
               ${isMaxLv
                 ? `<div class="text-[11px] text-amber-200 bg-amber-950/40 border border-amber-500/40 rounded-lg p-2 text-center">Hero sudah mencapai <b>Lv.${maxLv} (MAX)</b>. ${h.stars < 7 ? 'Pindah ke tab <b>Evolusi (★)</b> untuk naik bintang.' : 'Bintang sudah maksimal!'}</div>`
                 : fodder.length === 0
-                  ? '<div class="text-[11px] text-slate-500">Tidak ada hero cadangan. Keluarkan hero dari tim atau Summon dulu.</div>'
+                  ? `<div class="text-[11px] text-slate-500">Tidak ada hero cadangan yang bisa dipakai${lockedReserveCnt > 0 ? ' (' + lockedReserveCnt + ' hero sedang dikunci 🔒)' : '. Keluarkan hero dari tim atau Summon dulu.'}</div>`
                   : (() => {
                       const validIds = new Set(fodder.map(f => f.id));
                       synthSelected = new Set([...synthSelected].filter(id => validIds.has(id)));
@@ -2573,8 +2592,8 @@
         if (pPicker) pPicker.value = pColor;
         const pTitle = document.getElementById('profile-editor-title');
         if (pTitle) pTitle.textContent = game.lang === 'id' ? 'Nama Akun & Warna Font' : 'Account Name & Font Color';
-        document.getElementById('hdr-gems').textContent = String(game.gems);
-        document.getElementById('hdr-gold').textContent = String(game.gold);
+        const _gEl = document.getElementById('hdr-gems'); _gEl.textContent = fmtCompactNum(game.gems); _gEl.title = String(game.gems);
+        const _gdEl = document.getElementById('hdr-gold'); _gdEl.textContent = fmtCompactNum(game.gold); _gdEl.title = String(game.gold);
         document.getElementById('hdr-roster').textContent = `${game.heroes.length}/${getMaxRoster()}`;
         document.getElementById('hdr-max-floor').textContent = String(game.maxFloor);
 
@@ -2764,6 +2783,7 @@
             isSel ? 'ring-2 ring-amber-400 ' : ''
           }rarity-${h.stars} bg-[#0b101b]`;
           card.innerHTML = `
+            ${h.locked ? '<span class="absolute -top-1 -left-1 text-[9px] leading-none bg-[#0b101b] border border-amber-400/70 rounded px-0.5" title="Terkunci">🔒</span>' : ''}
             <div class="w-full flex items-center justify-between leading-none min-h-[12px]">
               <span class="text-[9px] font-extrabold text-r${h.stars} font-mono-num">★${h.stars}</span>
               ${inParty ? '<span class="text-[7px] px-1 py-[1px] rounded bg-emerald-500/25 text-emerald-300 font-extrabold">TIM</span>' : ((eqW || eqA) ? '<span class="text-[8px] text-amber-300" title="Memakai equipment">◆</span>' : '')}
@@ -6583,9 +6603,17 @@
         }
       }, 1000);
 
-      const APP_VERSION = '1.9.8';
+      const APP_VERSION = '1.9.9';
       const PATCH_SEEN_KEY = 'menara_gacha_last_patch_seen';
       const PATCH_NOTES = [
+        {
+          version: '1.9.9',
+          date: '21 Des 2026',
+          items: [
+            'Format angka ringkas (K/M/B) untuk jumlah Gems dan Gold di header agar tidak memakan lebar layar HP.',
+            'Fitur Kunci Hero (🔒): kunci/buka kunci hero di pop-up Detail Hero untuk melindunginya dari Sintesis, Pilih Semua, Evolusi, dan Hapus.'
+          ]
+        },
         {
           version: '1.9.8',
           date: '21 Des 2026',
