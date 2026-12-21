@@ -180,23 +180,23 @@
         </div>
 
         <!-- Master Tactical Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0b101b] border border-[#24324f] rounded-xl p-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button id="cmd-attack" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg border border-amber-400/70 bg-amber-500/20 text-amber-300 text-xs font-bold cursor-pointer">
+        <div class="flex flex-col gap-1.5 bg-[#0b101b] border border-[#24324f] rounded-xl p-2">
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="cmd-attack" type="button" class="btn-tap px-2 py-1.5 rounded-lg border border-amber-400/70 bg-amber-500/20 text-amber-300 text-xs font-bold cursor-pointer whitespace-nowrap truncate">
               ⚔️ Serang
             </button>
-            <button id="cmd-defend" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-bold cursor-pointer">
+            <button id="cmd-defend" type="button" class="btn-tap px-2 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-bold cursor-pointer whitespace-nowrap truncate">
               🛡️ Bertahan
             </button>
-            <button id="btn-heal-all" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg border border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold cursor-pointer">
-              💚 Pulihkan (🪙 <span id="heal-cost" class="font-mono-num">20</span>)
+            <button id="btn-heal-all" type="button" class="btn-tap px-2 py-1.5 rounded-lg border border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold cursor-pointer whitespace-nowrap truncate" title="Pulihkan Tim">
+              💚 <span id="heal-cost" class="font-mono-num">20</span>
             </button>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button id="cmd-autorun" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-bold cursor-pointer">
+          <div class="grid grid-cols-[2fr_1fr] gap-1.5">
+            <button id="cmd-autorun" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-bold cursor-pointer whitespace-nowrap">
               🔁 Auto Run: OFF
             </button>
-            <button id="cmd-speed" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-mono-num font-bold cursor-pointer">
+            <button id="cmd-speed" type="button" class="btn-tap px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#131b2e] text-slate-200 text-xs font-bold cursor-pointer whitespace-nowrap">
               1x
             </button>
           </div>
@@ -1297,7 +1297,7 @@
         const abs = Math.abs(v);
         if (abs >= 1e9) return (v / 1e9).toFixed(abs >= 1e10 ? 1 : 2).replace(/\.0+$/, '').replace(/(\.\d)0$/, '$1') + 'B';
         if (abs >= 1e6) return (v / 1e6).toFixed(abs >= 1e7 ? 1 : 2).replace(/\.0+$/, '').replace(/(\.\d)0$/, '$1') + 'M';
-        if (abs >= 1e4) return (v / 1e3).toFixed(abs >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'K';
+        if (abs >= 1e3) return (v / 1e3).toFixed(abs >= 1e4 ? 0 : 1).replace(/\.0$/, '') + 'K';
         return String(v);
       }
       const EQ_TIER_ACCENTS = {
@@ -2658,7 +2658,7 @@
         document.getElementById('party-count').textContent = String(activePartyCount);
         const partyCapEl = document.getElementById('party-cap');
         if (partyCapEl) partyCapEl.textContent = String(floorCap);
-        document.getElementById('heal-cost').textContent = String(getPartyHealCost());
+        document.getElementById('heal-cost').textContent = fmtCompactNum(getPartyHealCost());
 
         strip.innerHTML = '';
         for (let i = 0; i < 4; i++) {
@@ -2916,7 +2916,7 @@
           const goldCost = r.goldCost || CRAFT_GOLD_COST[r.rarity] || 50;
           const lockBadge = r.classLock ? `<span class="px-1 py-0.5 rounded bg-cyan-950/80 border border-cyan-500/40 text-cyan-300 text-[9px] font-bold">🔒 ${classNameOf(r.classLock)}</span>` : '';
           const canCraft = game.gold >= goldCost && Object.entries(r.cost).every(([k, v]) => (game.materials[k] || 0) >= v);
-          const costStr = Object.entries(r.cost).map(([k, v]) => `${MATERIALS[k].icon}${v}`).join(' ') + ` • 🪙${goldCost}`;
+          const costStr = Object.entries(r.cost).map(([k, v]) => `${MATERIALS[k].icon}${v}`).join(' ') + ` • 🪙${fmtCompactNum(goldCost)}`;
           const statStr = [r.atk ? `ATK+${r.atk}` : '', r.hp ? `HP+${r.hp}` : '', r.def ? `DEF+${r.def}` : ''].filter(Boolean).join(' ');
           const rateBadge = tier.success < 100
             ? `<span class="px-1.5 py-0.5 rounded bg-rose-950/70 border border-rose-500/40 text-rose-300 text-[9px] font-mono-num">${t.success} ${tier.success}%</span>`
@@ -2966,7 +2966,7 @@
             const matMax = Math.min(...Object.entries(rec.cost).map(([k, v]) => Math.floor((game.materials[k] || 0) / v)));
             if (matMax <= 0) return;
             const maxAff = Math.min(matMax, Math.floor(game.gold / goldCost));
-            if (maxAff <= 0) { showToast(`Gold tidak cukup untuk craft! Butuh 🪙${goldCost}.`); return; }
+            if (maxAff <= 0) { showToast(`Gold tidak cukup untuk craft! Butuh 🪙${fmtCompactNum(goldCost)}.`); return; }
             const attempts = craftQty === 'MAX' ? maxAff : Math.min(Number(craftQty) || 1, maxAff);
             const tier = ITEM_TIERS[rec.rarity] || ITEM_TIERS[1];
             let okCount = 0;
@@ -3075,7 +3075,7 @@
               </div>
             </div>
             <button data-upg="${u.key}" data-cost="${cost}" type="button" ${isMax ? 'disabled' : ''} class="btn-tap px-3 py-1.5 rounded-lg ${isMax ? 'bg-slate-700 border border-slate-500 text-slate-300 cursor-not-allowed' : 'bg-amber-400 hover:bg-amber-300 text-[#0b101b] cursor-pointer'} font-extrabold text-xs font-mono-num shrink-0">
-              ${isMax ? 'MAKS' : `🪙${cost}`}
+              ${isMax ? 'MAKS' : `🪙 ${fmtCompactNum(cost)}`}
             </button>
           `;
           upgBox.appendChild(row);
@@ -3089,7 +3089,7 @@
               return;
             }
             const cost = Number(btn.dataset.cost);
-            if (game.gold < cost) { showToast(`Emas tidak cukup! Butuh 🪙${cost}.`); return; }
+            if (game.gold < cost) { showToast(`Emas tidak cukup! Butuh 🪙${fmtCompactNum(cost)}.`); return; }
             game.gold -= cost;
             game.upgrades[key] = (game.upgrades[key] || 0) + 1;
             game.heroes.forEach(h => { ensureHeroSkills(h); recalcHeroStats(h, false); });
@@ -3233,7 +3233,7 @@
           if (kind === 'gold') {
             const amt = Math.round(goldBase * (0.85 + Math.random() * 0.55));
             game.gold = (Number(game.gold) || 0) + amt;
-            got.push(`🪙 ${amt.toLocaleString('id-ID')} G`);
+            got.push(`🪙 ${fmtCompactNum(amt)} G`);
           } else if (kind === 'gems') {
             const base = tier === 'Besar' ? 110 : (tier === 'Langka' ? 65 : 35);
             const amt = base + Math.floor(Math.random() * (tier === 'Besar' ? 75 : (tier === 'Langka' ? 45 : 30)));
@@ -3584,13 +3584,13 @@
         const cost = getPartyHealCost();
         if (cost <= 0) return true;
         if (game.gold < cost) {
-          stopAutoRun(`Auto Run berhenti: Gold kurang untuk pulihkan tim (butuh 🪙${cost})!`);
+          stopAutoRun(`Auto Run berhenti: Gold kurang untuk pulihkan tim (butuh 🪙${fmtCompactNum(cost)})!`);
           return false;
         }
         game.gold -= cost;
         partyHeroes.forEach(h => { h.hp = h.maxHp; });
         sfx.heal();
-        showToast(`Auto Heal tim: -🪙${cost}`);
+        showToast(`Auto Heal tim: -🪙${fmtCompactNum(cost)}`);
         saveGame();
         renderAllUI();
         return true;
@@ -5421,7 +5421,7 @@
         if (battle.active) { showToast('Tidak bisa pulihkan saat bertarung!'); return; }
         const cost = getPartyHealCost();
         if (cost === 0) { showToast('Semua hero di tim sudah sehat!'); return; }
-        if (game.gold < cost) { showToast(`Emas tidak cukup! Butuh 🪙${cost}.`); return; }
+        if (game.gold < cost) { showToast(`Emas tidak cukup! Butuh 🪙${fmtCompactNum(cost)}.`); return; }
         game.gold -= cost;
         game.party.forEach(id => {
           const h = game.heroes.find(x => x.id === id);
@@ -5607,7 +5607,7 @@
                   ${!unlocked ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-mono-num">Buka L${tier.minFloor}</span>` : ''}
                 </div>
                 <div class="text-[10px] text-slate-300 mt-0.5">
-                  +${tier.exp.toLocaleString('id-ID')} EXP • 📘 ${formatTdBooks(tier.books)} • <span class="text-amber-300 font-bold">+${tier.gold.toLocaleString('id-ID')} G</span>
+                  +${tier.exp.toLocaleString('id-ID')} EXP • 📘 ${formatTdBooks(tier.books)} • <span class="text-amber-300 font-bold">+${fmtCompactNum(tier.gold)} G</span>
                 </div>
               </div>
               <button type="button" data-td-start="${tier.id}" ${disabled ? 'disabled' : ''} class="btn-tap px-3 py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/50 text-[10px] font-bold text-emerald-200 cursor-pointer shrink-0 ${disabled ? 'opacity-40' : ''}">Mulai</button>
@@ -5634,7 +5634,7 @@
         const dbD = ensureDailyBounty();
         dbD.dungeons = (dbD.dungeons || 0) + 1;
         try { sfx.summon(5); } catch (_) {}
-        showToast(`📘 ${tier.name} Selesai! +${tier.exp.toLocaleString('id-ID')} EXP, ${formatTdBooks(tier.books)}, +${tier.gold.toLocaleString('id-ID')} G`);
+        showToast(`📘 ${tier.name} Selesai! +${tier.exp.toLocaleString('id-ID')} EXP, ${formatTdBooks(tier.books)}, +${fmtCompactNum(tier.gold)} G`);
         saveGame();
         renderAllUI();
         renderTrainingDungeonModal();
@@ -6603,9 +6603,17 @@
         }
       }, 1000);
 
-      const APP_VERSION = '1.9.9';
+      const APP_VERSION = '1.9.10';
       const PATCH_SEEN_KEY = 'menara_gacha_last_patch_seen';
       const PATCH_NOTES = [
+        {
+          version: '1.9.10',
+          date: '21 Des 2026',
+          items: [
+            'Rapikan kotak tombol taktis (Serang, Bertahan, Pulihkan, Auto Run, 1x/2x) menjadi grid 2 baris yang sejajar dan rapi di layar HP.',
+            'Perluas format angka ringkas (K/M/B) ke hadiah Dungeon Latihan, Misi Harian, biaya upgrade Fasilitas Markas, biaya Crafting, dan biaya Pulihkan Tim.'
+          ]
+        },
         {
           version: '1.9.9',
           date: '21 Des 2026',
