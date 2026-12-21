@@ -2473,6 +2473,14 @@
         });
       }
 
+      function calcFloorExpReward(floor, isFirstClear) {
+        const fl = Math.max(1, Number(floor) || 1);
+        const baseExp = Math.round((60 + fl * 24) * Math.pow(1.07, Math.max(0, fl - 1)));
+        const isBoss = fl % 5 === 0;
+        const mult = (isBoss ? 2 : 1) * (isFirstClear ? 2.5 : 1);
+        return Math.max(1, Math.round(baseExp * mult));
+      }
+
       function grantHeroExp(h, amount) {
         const maxLv = getHeroMaxLevel(h.stars);
         if (h.level >= maxLv) { h.exp = h.maxExp; return; }
@@ -3720,7 +3728,8 @@
           const db = ensureDailyBounty();
           db.wins = (db.wins || 0) + 1;
           if (battle.floor % 5 === 0) db.bosses = (db.bosses || 0) + 1;
-          const rewardExp = 45 + battle.floor * 22;
+          const isBossFloorWin = battle.floor % 5 === 0;
+          const rewardExp = calcFloorExpReward(battle.floor, isFirstClear);
           game.gold += rewardGold;
           game.gems += rewardGems;
           battle.allies.forEach(a => {
@@ -3754,7 +3763,7 @@
           descEl.dataset.resultMsg = '1';
           document.getElementById('battle-status-badge').textContent = isEn ? 'Victory!' : 'Menang!';
           descEl.innerHTML =
-            `<span class="text-emerald-300 font-bold">Lantai ${battle.floor} Berhasil!</span><br/>Hadiah: 🪙${rewardGold} • 💎${rewardGems} • +${rewardExp} EXP${progressFloor >= 50 ? ' <span class="text-rose-300 font-bold text-[10px]">(Ekonomi Ketat)</span>' : ''}${!isFirstClear ? ' <span class="text-amber-300 font-bold text-[10px]">(Ulang: Gold -25%, Gems -50%)</span>' : ''}${floorGap >= 5 ? ' <span class="text-orange-300 font-bold text-[10px]">(Lantai Rendah: Gold -50%)</span>' : ''}<div class="mt-1.5 flex flex-wrap justify-center gap-1">${dropTextHtml}</div>${slotNote}${bossCdNote}`;
+            `<span class="text-emerald-300 font-bold">Lantai ${battle.floor} Berhasil!</span><br/>Hadiah: 🪙${rewardGold} • 💎${rewardGems} • +${fmtCompactNum(rewardExp)} EXP${isFirstClear ? (isBossFloorWin ? ' <span class="text-cyan-300 font-bold text-[10px]">(First Boss ×5)</span>' : ' <span class="text-cyan-300 font-bold text-[10px]">(First ×2,5)</span>') : (isBossFloorWin ? ' <span class="text-amber-300 font-bold text-[10px]">(Boss ×2)</span>' : '')}${progressFloor >= 50 ? ' <span class="text-rose-300 font-bold text-[10px]">(Ekonomi Ketat)</span>' : ''}${!isFirstClear ? ' <span class="text-amber-300 font-bold text-[10px]">(Ulang: Gold -25%, Gems -50%)</span>' : ''}${floorGap >= 5 ? ' <span class="text-orange-300 font-bold text-[10px]">(Lantai Rendah: Gold -50%)</span>' : ''}<div class="mt-1.5 flex flex-wrap justify-center gap-1">${dropTextHtml}</div>${slotNote}${bossCdNote}`;
           showToast(`${isEn ? `Floor ${battle.floor} Clear!` : `Lantai ${battle.floor} Selesai!`} 🪙${rewardGold} 💎${rewardGems} | ${dropToast}${newMaxRoster > prevMaxRoster ? ` | 👥 Slot +${newMaxRoster - prevMaxRoster}` : ''}`);
         } else {
           sfx.lose();
@@ -5880,22 +5889,25 @@
         const isLastHit = isDefeated && boss && boss.lastHitUid === myUid;
         let rareCount = 0, extraIron = 0, gold = 0, gems = 0, exp = 0, label = 'Partisipasi';
 
+        const wbRefFloor = Math.max(1, Number((typeof game !== 'undefined' && game.maxFloor) || 1));
+        const wbBaseExp = calcFloorExpReward(wbRefFloor, false);
+
         if (isDefeated) {
-          if (rank === 1) { rareCount = 3; gold = 10000; gems = 1000; exp = 60000; label = 'Top 1 Damage'; }
-          else if (rank <= 3) { rareCount = 2; gold = 6000; gems = 500; exp = 35000; label = `Top ${rank} Damage`; }
-          else { rareCount = 1; gold = 3000; gems = 250; exp = 15000; label = 'Partisipasi'; }
+          if (rank === 1) { rareCount = 3; gold = 10000; gems = 1000; exp = Math.max(60000, Math.round(wbBaseExp * 8)); label = 'Top 1 Damage'; }
+          else if (rank <= 3) { rareCount = 2; gold = 6000; gems = 500; exp = Math.max(35000, Math.round(wbBaseExp * 6.5)); label = `Top ${rank} Damage`; }
+          else { rareCount = 1; gold = 3000; gems = 250; exp = Math.max(15000, Math.round(wbBaseExp * 5)); label = 'Partisipasi'; }
           if (isLastHit) {
             rareCount += 3;
             gold += 8000;
             gems += 800;
-            exp += 50000;
+            exp += Math.max(50000, Math.round(wbBaseExp * 5));
             label += ' + Last Hit';
           }
         } else {
           // Timeout 1 jam (Boss tidak mati): -50% Gold/Gems/EXP, tanpa Last Hit
-          if (rank === 1) { rareCount = 2; gold = 5000; gems = 500; exp = 30000; label = 'Top 1 (Timeout)'; }
-          else if (rank <= 3) { rareCount = 1; gold = 3000; gems = 250; exp = 17500; label = `Top ${rank} (Timeout)`; }
-          else { extraIron = 1; gold = 1500; gems = 125; exp = 7500; label = 'Partisipasi (Timeout)'; }
+          if (rank === 1) { rareCount = 2; gold = 5000; gems = 500; exp = Math.max(30000, Math.round(wbBaseExp * 4)); label = 'Top 1 (Timeout)'; }
+          else if (rank <= 3) { rareCount = 1; gold = 3000; gems = 250; exp = Math.max(17500, Math.round(wbBaseExp * 3.25)); label = `Top ${rank} (Timeout)`; }
+          else { extraIron = 1; gold = 1500; gems = 125; exp = Math.max(7500, Math.round(wbBaseExp * 2.5)); label = 'Partisipasi (Timeout)'; }
         }
         return { rank, isLastHit, rareCount, extraIron, gold, gems, exp, label };
       }
@@ -6083,7 +6095,7 @@
           const matTxt = plan.rareCount > 3
             ? '2× Semua Material Langka'
             : (rares.length ? rares.map(k => MATERIALS[k].icon + MATERIALS[k].name).join(', ') : `${plan.extraIron}× Iron Ore`);
-          showToast(`🎁 Hadiah WB (${plan.label}): +${plan.gold}G, +${plan.gems}💎, +${plan.exp} EXP, ${matTxt}!`);
+          showToast(`🎁 Hadiah WB (${plan.label}): +${plan.gold}G, +${plan.gems}💎, +${fmtCompactNum(plan.exp)} EXP, ${matTxt}!`);
           saveGame();
           await loadWbData(wbState.cycleId);
           renderAllUI();
@@ -6603,9 +6615,18 @@
         }
       }, 1000);
 
-      const APP_VERSION = '1.9.10';
+      const APP_VERSION = '1.9.11';
       const PATCH_SEEN_KEY = 'menara_gacha_last_patch_seen';
       const PATCH_NOTES = [
+        {
+          version: '1.9.11',
+          date: '21 Des 2026',
+          items: [
+            'Rebalance pendapatan EXP menara dengan kurva ×1,07 per lantai (tanpa mengubah batas maxExp hero agar nuansa hardcore tetap terjaga).',
+            'Tambahkan bonus First Clear (×2,5), Boss Lantai kelipatan 5 (×2 repeat, ×5 First Clear), serta peningkatan EXP World Boss (×5 hingga ×8 sesuai lantai tertinggi).',
+            'Format tampilan EXP besar di log menang dan klaim World Boss menggunakan angka ringkas (K/M/B).'
+          ]
+        },
         {
           version: '1.9.10',
           date: '21 Des 2026',
