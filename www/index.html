@@ -42,6 +42,20 @@
       .eq-ico-tier { position: absolute; right: 1px; bottom: 0px; font-size: 7px; font-weight: 900; line-height: 1; padding: 1px 2px; border-radius: 3px; background: rgba(7,11,20,.88); letter-spacing: -.02em; }
       .eq-ico-sm { border-radius: 5px; border-width: 1.5px; }
       .eq-ico-sm svg { width: 84%; height: 84%; }
+      .tr-box { border-radius: 10px; padding: 7px 9px; border: 1.5px solid #3a4f7a; background: #0f1626; }
+      .tr-c { border-color: #64748b; }
+      .tr-r { border-color: #22d3ee; background: linear-gradient(135deg, rgba(34,211,238,.12), #0f1626 65%); }
+      .tr-sr { border-color: #a78bfa; background: linear-gradient(135deg, rgba(167,139,250,.18), #0f1626 65%); }
+      .tr-leg { border-color: #f59e0b; background: linear-gradient(135deg, rgba(245,158,11,.22), #0f1626 65%); }
+      .tr-myt { border-color: #f43f5e; background: linear-gradient(135deg, rgba(244,63,94,.24), #0f1626 68%); }
+      .tr-div { border-color: #67e8f9; background: linear-gradient(135deg, rgba(103,232,249,.26), rgba(232,121,249,.20) 52%, #0f1626 88%); box-shadow: 0 0 14px rgba(103,232,249,.22); }
+      .tr-badge { font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 999px; letter-spacing: .03em; white-space: nowrap; }
+      .trb-c { background: rgba(148,163,184,.22); color: #e2e8f0; }
+      .trb-r { background: rgba(34,211,238,.22); color: #67e8f9; }
+      .trb-sr { background: rgba(167,139,250,.24); color: #ddd6fe; }
+      .trb-leg { background: rgba(245,158,11,.26); color: #fde68a; }
+      .trb-myt { background: rgba(244,63,94,.26); color: #fda4af; }
+      .trb-div { background: linear-gradient(90deg, rgba(103,232,249,.35), rgba(232,121,249,.35)); color: #f8fafc; border: 1px solid rgba(255,255,255,.35); }
       .eq-t1 { border-color: #64748b; background: radial-gradient(circle at 50% 45%, rgba(148,163,184,.22), #0b1220 75%); }
       .eq-t1 .eq-ico-tier { color: #cbd5e1; }
       .eq-t2 { border-color: #10b981; background: radial-gradient(circle at 50% 45%, rgba(16,185,129,.26), #071713 75%); box-shadow: inset 0 0 8px rgba(16,185,129,.2); }
@@ -1524,6 +1538,126 @@
       let evoPickSame = null;
       let evoPickLower = null;
 
+      // === TRAIT UNIK HERO & ENHANCE TRAIT EQUIPMENT T6-T7 (v1.9.13) ===
+      const TRAIT_HERO_GOLD = 5000, TRAIT_HERO_GEMS = 25, TRAIT_PITY_MAX = 150;
+      const TRAIT_EQ_GOLD = 15000, TRAIT_EQ_GEMS = 50;
+      const TRAIT_TIERS = {
+        c:   { label: 'Umum',   short: 'UMM', rank: 1, cls: 'tr-c',   badge: 'trb-c',   color: '#cbd5e1' },
+        r:   { label: 'Langka', short: 'LNG', rank: 2, cls: 'tr-r',   badge: 'trb-r',   color: '#67e8f9' },
+        sr:  { label: 'Epik',   short: 'EPK', rank: 3, cls: 'tr-sr',  badge: 'trb-sr',  color: '#c4b5fd' },
+        leg: { label: 'Legend', short: 'LEG', rank: 4, cls: 'tr-leg', badge: 'trb-leg', color: '#fde68a' },
+        myt: { label: 'Mythic', short: 'MYT', rank: 5, cls: 'tr-myt', badge: 'trb-myt', color: '#fda4af' },
+        div: { label: 'Divine', short: 'DIV', rank: 6, cls: 'tr-div', badge: 'trb-div', color: '#e879f9' }
+      };
+      const TRAITS_POOL = [
+        // Umum (72% hero / 80% equip)
+        { id: 'baja_ringan',    name: 'Baja Ringan',     tier: 'c',   hp: 0,     atk: 0,     def: 0.06,  exp: 0,    desc: '+6% DEF' },
+        { id: 'lincah',         name: 'Lincah',          tier: 'c',   hp: 0,     atk: 0.05,  def: 0,     exp: 0,    desc: '+5% ATK' },
+        { id: 'tahan_uji',      name: 'Tahan Uji',       tier: 'c',   hp: 0.08,  atk: 0,     def: 0,     exp: 0,    desc: '+8% HP' },
+        { id: 'pemburu_emas',   name: 'Pemburu Emas',    tier: 'c',   hp: 0,     atk: 0,     def: 0,     exp: 0,    desc: '+8% Gold dari lantai' },
+        { id: 'mata_waspada',   name: 'Mata Waspada',    tier: 'c',   hp: 0,     atk: 0.03,  def: 0,     exp: 0,    desc: '+3% ATK & +5% Crit Chance' },
+        { id: 'pejuang_awal',   name: 'Pejuang Awal',    tier: 'c',   hp: 0.05,  atk: 0.03,  def: 0,     exp: 0,    desc: '+5% HP & +3% ATK' },
+        { id: 'penghemat_mp',   name: 'Penghemat MP',    tier: 'c',   hp: 0,     atk: 0,     def: 0,     exp: 0,    desc: 'Regen MP +10% lebih cepat' },
+        { id: 'murid_tekun',    name: 'Murid Tekun',     tier: 'c',   hp: 0,     atk: 0,     def: 0,     exp: 0.06, desc: '+6% EXP diterima hero' },
+        // Langka (20% hero / 15% equip)
+        { id: 'mata_tajam',     name: 'Mata Tajam',      tier: 'r',   hp: 0,     atk: 0.09,  def: 0,     exp: 0,    desc: '+9% ATK & +10% Crit Chance' },
+        { id: 'darah_besi',     name: 'Darah Besi',      tier: 'r',   hp: 0.14,  atk: 0,     def: 0.07,  exp: 0,    desc: '+14% HP & +7% DEF' },
+        { id: 'pelajar_cepat',  name: 'Pelajar Cepat',   tier: 'r',   hp: 0,     atk: 0,     def: 0,     exp: 0.12, desc: '+12% EXP diterima hero' },
+        { id: 'sihir_efisien',  name: 'Sihir Efisien',   tier: 'r',   hp: 0,     atk: 0,     def: 0,     exp: 0,    desc: '-12% Cooldown semua skill' },
+        { id: 'jurus_mematikan',name: 'Jurus Mematikan', tier: 'r',   hp: 0,     atk: 0.06,  def: 0,     exp: 0,    desc: '+6% ATK & +20% Crit Damage' },
+        { id: 'perisai_kokoh',  name: 'Perisai Kokoh',   tier: 'r',   hp: 0.06,  atk: 0,     def: 0.14,  exp: 0,    desc: '+14% DEF & +6% HP' },
+        { id: 'pemulih_alam',   name: 'Pemulih Alam',    tier: 'r',   hp: 0.10,  atk: 0,     def: 0,     exp: 0,    desc: '+10% HP & +15% efek Heal' },
+        { id: 'pencerahan',     name: 'Pencerahan',      tier: 'r',   hp: 0,     atk: 0.05,  def: 0,     exp: 0,    desc: '+5% ATK & +10% Drop Material' },
+        // Epik (6% hero / 3.8% equip)
+        { id: 'berani_mati',    name: 'Berani Mati',     tier: 'sr',  hp: -0.10, atk: 0.24,  def: 0,     exp: 0,    desc: '+24% ATK, -10% HP (berisiko)' },
+        { id: 'tembok_hidup',   name: 'Tembok Hidup',    tier: 'sr',  hp: 0.26,  atk: -0.08, def: 0.18,  exp: 0,    desc: '+26% HP, +18% DEF, -8% ATK' },
+        { id: 'vampirik',       name: 'Vampirik',        tier: 'sr',  hp: 0,     atk: 0.10,  def: 0,     exp: 0,    desc: '+10% ATK & Lifesteal 8%' },
+        { id: 'tangan_kilat',   name: 'Tangan Kilat',    tier: 'sr',  hp: 0,     atk: 0.12,  def: -0.05, exp: 0,    desc: '+12% ATK, +15% SPD, -5% DEF' },
+        { id: 'dukun_perang',   name: 'Dukun Perang',    tier: 'sr',  hp: 0.12,  atk: 0.10,  def: 0.05,  exp: 0,    desc: '+12% HP, +10% ATK, +20% Heal' },
+        { id: 'penembus_zirah', name: 'Penembus Zirah',  tier: 'sr',  hp: 0,     atk: 0.14,  def: 0,     exp: 0,    desc: '+14% ATK & abaikan 15% DEF' },
+        { id: 'jiwa_petarung',  name: 'Jiwa Petarung',   tier: 'sr',  hp: 0.15,  atk: 0.10,  def: 0.08,  exp: 0,    desc: '+15% HP, +10% ATK, +8% DEF' },
+        // Legend (1.65% hero / 1.0% equip)
+        { id: 'penguasa_medan', name: 'Penguasa Medan',  tier: 'leg', hp: 0.16,  atk: 0.20,  def: 0.12,  exp: 0,    desc: '+20% ATK, +16% HP, +12% DEF, -12% CD' },
+        { id: 'algojo_bayangan',name: 'Algojo Bayangan', tier: 'leg', hp: -0.06, atk: 0.30,  def: 0,     exp: 0,    desc: '+30% ATK, +30% Crit Dmg, -6% HP' },
+        { id: 'benteng_besi',   name: 'Benteng Besi',    tier: 'leg', hp: 0.35,  atk: 0,     def: 0.28,  exp: 0,    desc: '+35% HP, +28% DEF, kebal Crit 25%' },
+        { id: 'darah_naga',     name: 'Darah Naga',      tier: 'leg', hp: 0.20,  atk: 0.16,  def: 0.10,  exp: 0,    desc: '+20% HP, +16% ATK, +10% DEF, LS 10%' },
+        { id: 'juru_taktik',    name: 'Juru Taktik',     tier: 'leg', hp: 0.10,  atk: 0.15,  def: 0.10,  exp: 0,    desc: '+15% ATK, +10% HP/DEF, -20% CD' },
+        // Mythic (0.3% hero / 0.18% equip)
+        { id: 'dewa_perang',    name: 'Dewa Perang',     tier: 'myt', hp: 0.22,  atk: 0.34,  def: 0.14,  exp: 0,    desc: '+34% ATK, +22% HP, +14% DEF, Pen 22%' },
+        { id: 'jantung_abadi',  name: 'Jantung Abadi',   tier: 'myt', hp: 0.45,  atk: 0.10,  def: 0.32,  exp: 0,    desc: '+45% HP, +32% DEF, Bangkit 25% HP' },
+        { id: 'gerhana_malam',  name: 'Gerhana Malam',   tier: 'myt', hp: 0.10,  atk: 0.38,  def: 0.08,  exp: 0,    desc: '+38% ATK, +20% SPD, LS 12%' },
+        { id: 'pemberkah_suci', name: 'Pemberkah Suci',  tier: 'myt', hp: 0.28,  atk: 0.18,  def: 0.20,  exp: 0,    desc: '+28% HP, +20% DEF, Heal +35%' },
+        { id: 'katalis_astral', name: 'Katalis Astral',  tier: 'myt', hp: 0.18,  atk: 0.28,  def: 0.12,  exp: 0.20, desc: '+28% ATK, -25% CD, +20% EXP' },
+        // Divine (0.05% hero / 0.02% equip)
+        { id: 'titah_ilahi',    name: 'Titah Ilahi',     tier: 'div', hp: 0.35,  atk: 0.45,  def: 0.28,  exp: 0,    desc: '+45% ATK, +35% HP, +28% DEF, -25% CD, LS 12%' },
+        { id: 'avatar_abadi',   name: 'Avatar Abadi',    tier: 'div', hp: 0.60,  atk: 0.25,  def: 0.45,  exp: 0,    desc: '+60% HP, +45% DEF, +25% ATK, Bangkit 50%' },
+        { id: 'mahakarya_dewa', name: 'Mahakarya Dewa',  tier: 'div', hp: 0.30,  atk: 0.55,  def: 0.20,  exp: 0,    desc: '+55% ATK, +30% HP, Pen 30%, Crit Dmg +35%' }
+      ];
+      function getTraitDef(id) {
+        return id ? (TRAITS_POOL.find(t => t.id === id) || null) : null;
+      }
+      function rollRandomTrait(isEquip, usePity) {
+        let tier = 'c';
+        if (isEquip) {
+          // Ultra-endgame Equipment Trait T6-T7 (tanpa pity): 80 / 15 / 3.8 / 1 / 0.18 / 0.02
+          const r = Math.random() * 100;
+          if (r < 0.02) tier = 'div';
+          else if (r < 0.20) tier = 'myt';
+          else if (r < 1.20) tier = 'leg';
+          else if (r < 5.00) tier = 'sr';
+          else if (r < 20.0) tier = 'r';
+        } else {
+          if (usePity) {
+            game.traitPity = Number(game.traitPity || 0) + 1;
+            if (game.traitPity >= TRAIT_PITY_MAX) {
+              const pr = Math.random() * 100;
+              tier = pr < 0.15 ? 'div' : (pr < 1.50 ? 'myt' : (pr < 12.0 ? 'leg' : 'sr'));
+              game.traitPity = 0;
+            } else {
+              const r = Math.random() * 100;
+              if (r < 0.05) { tier = 'div'; game.traitPity = 0; }
+              else if (r < 0.35) { tier = 'myt'; game.traitPity = 0; }
+              else if (r < 2.00) { tier = 'leg'; game.traitPity = 0; }
+              else if (r < 8.00) { tier = 'sr'; game.traitPity = 0; }
+              else if (r < 28.0) tier = 'r';
+            }
+          } else {
+            const r = Math.random() * 100;
+            if (r < 0.05) tier = 'div';
+            else if (r < 0.35) tier = 'myt';
+            else if (r < 2.00) tier = 'leg';
+            else if (r < 8.00) tier = 'sr';
+            else if (r < 28.0) tier = 'r';
+          }
+        }
+        const pool = TRAITS_POOL.filter(t => t.tier === tier);
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+      function ensureHeroTrait(h) {
+        if (!h) return null;
+        if (!h.traitId || !getTraitDef(h.traitId)) {
+          const picked = rollRandomTrait(false, false);
+          h.traitId = picked.id;
+        }
+        return getTraitDef(h.traitId);
+      }
+      function getHeroTraitMultipliers(h) {
+        let hpP = 0, atkP = 0, defP = 0, expP = 0;
+        const ht = h && h.traitId ? getTraitDef(h.traitId) : null;
+        if (ht) { hpP += ht.hp || 0; atkP += ht.atk || 0; defP += ht.def || 0; expP += ht.exp || 0; }
+        const inv = (game && Array.isArray(game.inventory)) ? game.inventory : [];
+        if (h && h.equip) {
+          ['weapon', 'armor'].forEach(slot => {
+            const it = inv.find(x => x.id === h.equip[slot]);
+            const et = it && it.traitId ? getTraitDef(it.traitId) : null;
+            if (et) { hpP += et.hp || 0; atkP += et.atk || 0; defP += et.def || 0; expP += et.exp || 0; }
+          });
+        }
+        return { hpMult: Math.max(0.5, 1 + hpP), atkMult: Math.max(0.5, 1 + atkP), defMult: Math.max(0.5, 1 + defP), expMult: Math.max(1, 1 + expP) };
+      }
+      window._pendingHeroTrait = null;
+      window._pendingEqTrait = null;
+
       function recalcHeroStats(h, fullHeal = false) {
         const lvMult = 1 + (h.level - 1) * 0.13;
         const upg = (game && game.upgrades) ? game.upgrades : { clinic: 0, forge: 0 };
@@ -1537,9 +1671,10 @@
             if (it) { eqHp += it.hp || 0; eqAtk += it.atk || 0; eqDef += it.def || 0; }
           });
         }
-        h.maxHp = Math.round(h.baseHp * lvMult * clinicBonus) + eqHp;
-        h.atk = Math.round(h.baseAtk * lvMult * forgeBonus) + eqAtk;
-        h.def = Math.round(h.baseDef * lvMult) + eqDef;
+        const tMult = getHeroTraitMultipliers(h);
+        h.maxHp = Math.max(1, Math.round((Math.round(h.baseHp * lvMult * clinicBonus) + eqHp) * tMult.hpMult));
+        h.atk = Math.max(1, Math.round((Math.round(h.baseAtk * lvMult * forgeBonus) + eqAtk) * tMult.atkMult));
+        h.def = Math.max(0, Math.round((Math.round(h.baseDef * lvMult) + eqDef) * tMult.defMult));
         if (fullHeal) h.hp = h.maxHp;
         else h.hp = Math.min(h.hp, h.maxHp);
       }
@@ -1982,6 +2117,7 @@
         if (!modal || !body) return;
 
         ensureHeroSkills(h);
+        const _heroTr = ensureHeroTrait(h);
         const sks = getHeroSkills(h.classId, h.stars, h);
         const maxShow = h.stars >= 7 ? 5 : (h.stars >= 3 ? Math.min(5, (h.stars - 2) + 1) : 1);
         const lockStar = h.stars < 3 ? 3 : (h.stars < 7 ? h.stars + 1 : null);
@@ -2030,10 +2166,32 @@
                 <option value="">— Kosong —</option>
                 ${options.map(it => {
                   const st = [it.atk ? `A+${it.atk}` : '', it.hp ? `H+${it.hp}` : '', it.def ? `D+${it.def}` : ''].filter(Boolean).join(' ');
-                  return `<option value="${it.id}" ${String(curId) === String(it.id) ? 'selected' : ''}>[T${it.rarity || 1}] ${it.name}${st ? ` · ${st}` : ''}</option>`;
+                  const etr = it.traitId ? getTraitDef(it.traitId) : null;
+                  const trTag = etr ? ` [${TRAIT_TIERS[etr.tier].short}]` : '';
+                  return `<option value="${it.id}" ${String(curId) === String(it.id) ? 'selected' : ''}>[T${it.rarity || 1}] ${it.name}${trTag}${st ? ` · ${st}` : ''}</option>`;
                 }).join('')}
               </select>
             </div>
+            ${(curIt && (curIt.rarity || 1) >= 6) ? (() => {
+              const etr = curIt.traitId ? getTraitDef(curIt.traitId) : null;
+              const eti = etr ? TRAIT_TIERS[etr.tier] : null;
+              const pend = (window._pendingEqTrait && String(window._pendingEqTrait.itemId) === String(curIt.id)) ? window._pendingEqTrait.trait : null;
+              const pti = pend ? TRAIT_TIERS[pend.tier] : null;
+              return `<div class="mt-0.5 rounded-lg p-1.5 bg-[#0f1626] border border-[#24324f] flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-1 text-[10px]">
+                  <span class="truncate">${etr ? `<span class="tr-badge ${eti.badge}">${eti.label}</span> <b style="color:${eti.color}">${etr.name}</b> <span class="text-slate-400">${etr.desc}</span>` : '<span class="text-slate-400">Belum ada trait (T6–T7)</span>'}</span>
+                  <button data-hm-eqtrait="${curIt.id}" type="button" class="btn-tap shrink-0 px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-[9px] font-extrabold cursor-pointer">⚒️ Enhance (15K+50💎)</button>
+                </div>
+                ${pend ? `<div class="tr-box ${pti.cls} flex flex-col gap-1">
+                  <div class="flex items-center justify-between text-[10px]"><b style="color:${pti.color}">Baru: ${pend.name}</b><span class="tr-badge ${pti.badge}">${pti.label}</span></div>
+                  <div class="text-[9px] text-slate-300">${pend.desc}</div>
+                  <div class="grid grid-cols-2 gap-1 mt-0.5">
+                    <button data-hm-eqkeep="${curIt.id}" type="button" class="btn-tap py-0.5 rounded bg-[#1f2c47] border border-slate-600 text-slate-200 text-[9px] font-bold cursor-pointer">Simpan Lama</button>
+                    <button data-hm-eqapply="${curIt.id}" type="button" class="btn-tap py-0.5 rounded bg-emerald-500 text-[#062118] text-[9px] font-extrabold cursor-pointer">Pasang Baru</button>
+                  </div>
+                </div>` : ''}
+              </div>`;
+            })() : ''}
           </div>`;
         }).join('');
 
@@ -2083,6 +2241,30 @@
             </div>
           </div>
           <div><div class="text-[9px] text-slate-400 mb-1">Skill Dimiliki <span class="text-cyan-300/80">(tap untuk detail)</span></div><div class="flex flex-wrap gap-1">${skillHtml}</div>${skillDetailHtml}</div>
+          <div class="bg-[#0b101b]/60 border border-[#24324f] rounded-xl p-2.5 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">🧬 Trait Unik Hero</div>
+              <span class="text-[9px] text-slate-400 font-mono-num">Pity Epik+: ${game.traitPity || 0}/${TRAIT_PITY_MAX}</span>
+            </div>
+            ${(() => {
+              const ti = TRAIT_TIERS[_heroTr.tier];
+              const pendH = (window._pendingHeroTrait && window._pendingHeroTrait.heroId === h.id) ? window._pendingHeroTrait.trait : null;
+              const pti = pendH ? TRAIT_TIERS[pendH.tier] : null;
+              return `<div class="tr-box ${ti.cls}">
+                <div class="flex items-center justify-between gap-2"><b class="text-[11px]" style="color:${ti.color}">${_heroTr.name}</b><span class="tr-badge ${ti.badge}">${ti.label}</span></div>
+                <div class="text-[10px] text-slate-300 mt-0.5">${_heroTr.desc}</div>
+              </div>
+              ${pendH ? `<div class="tr-box ${pti.cls} flex flex-col gap-1">
+                <div class="flex items-center justify-between text-[10px]"><b style="color:${pti.color}">Baru: ${pendH.name}</b><span class="tr-badge ${pti.badge}">${pti.label}</span></div>
+                <div class="text-[9px] text-slate-300">${pendH.desc}</div>
+                <div class="grid grid-cols-2 gap-1 mt-0.5">
+                  <button id="hm-tr-keep" type="button" class="btn-tap py-1 rounded bg-[#1f2c47] border border-slate-600 text-slate-200 text-[10px] font-bold cursor-pointer">Simpan Lama</button>
+                  <button id="hm-tr-apply" type="button" class="btn-tap py-1 rounded bg-emerald-500 text-[#062118] text-[10px] font-extrabold cursor-pointer">Ganti Baru</button>
+                </div>
+              </div>` : ''}
+              <button id="hm-tr-roll" type="button" class="btn-tap w-full py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-[10px] font-extrabold cursor-pointer">🎲 Reroll Trait (${fmtCompactNum(TRAIT_HERO_GOLD)} G + ${TRAIT_HERO_GEMS}💎)</button>`;
+            })()}
+          </div>
           <div class="bg-[#0b101b]/60 border border-[#24324f] rounded-xl p-2.5 flex flex-col gap-2">
             <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Pasang / Lepas Equipment</div>
             ${slotHtml}
@@ -2115,6 +2297,7 @@
                       </div>
                     </div>
                     <div class="flex gap-1 shrink-0">
+                      ${(it.rarity || 1) >= 6 ? `<button data-hm-eqtrait="${it.id}" type="button" title="Enhance Trait (15K G + 50💎)" class="btn-tap px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-[10px] font-extrabold cursor-pointer">⚒️</button>` : ''}
                       <button data-hm-equip="${it.id}" data-hm-slot="${it.slot}" type="button" class="btn-tap px-2 py-0.5 rounded bg-emerald-500 hover:bg-emerald-400 text-[#0b101b] text-[10px] font-extrabold cursor-pointer">Pasang</button>
                       <button data-hm-salvage="${it.id}" type="button" class="btn-tap px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-950/70 border border-slate-600 text-rose-300 text-[10px] font-bold cursor-pointer" title="Bongkar">♻</button>
                     </div>
@@ -2137,6 +2320,81 @@
               window._hmActiveSkill = { heroId: h.id, skillId: sid };
             }
             openHeroModal(h.id);
+          });
+        });
+        const trRollBtn = document.getElementById('hm-tr-roll');
+        if (trRollBtn) trRollBtn.addEventListener('click', () => {
+          if (game.gold < TRAIT_HERO_GOLD || game.gems < TRAIT_HERO_GEMS) {
+            showToast(`Butuh ${fmtCompactNum(TRAIT_HERO_GOLD)} Gold & ${TRAIT_HERO_GEMS} Gems untuk Reroll Trait!`);
+            return;
+          }
+          game.gold -= TRAIT_HERO_GOLD;
+          game.gems -= TRAIT_HERO_GEMS;
+          const rolled = rollRandomTrait(false, true);
+          window._pendingHeroTrait = { heroId: h.id, trait: rolled };
+          if (TRAIT_TIERS[rolled.tier].rank >= 4) try { sfx.summon(5); } catch (_) {}
+          showToast(`Hasil Reroll: [${TRAIT_TIERS[rolled.tier].label}] ${rolled.name}!`);
+          saveGame();
+          renderAllUI();
+          openHeroModal(h.id);
+        });
+        const trKeepBtn = document.getElementById('hm-tr-keep');
+        if (trKeepBtn) trKeepBtn.addEventListener('click', () => { window._pendingHeroTrait = null; openHeroModal(h.id); });
+        const trApplyBtn = document.getElementById('hm-tr-apply');
+        if (trApplyBtn) trApplyBtn.addEventListener('click', () => {
+          if (window._pendingHeroTrait && window._pendingHeroTrait.heroId === h.id) {
+            h.traitId = window._pendingHeroTrait.trait.id;
+            window._pendingHeroTrait = null;
+            recalcHeroStats(h, false);
+            saveGame();
+            renderAllUI();
+            showToast(`Trait ${h.name} diganti ke ${getTraitDef(h.traitId).name}!`);
+            openHeroModal(h.id);
+          }
+        });
+        body.querySelectorAll('button[data-hm-eqtrait]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = game.inventory.find(x => String(x.id) === String(btn.dataset.hmEqtrait));
+            if (!it || (it.rarity || 1) < 6) return;
+            if (game.gold < TRAIT_EQ_GOLD || game.gems < TRAIT_EQ_GEMS) {
+              showToast(`Butuh ${fmtCompactNum(TRAIT_EQ_GOLD)} Gold & ${TRAIT_EQ_GEMS} Gems untuk Enhance Trait!`);
+              return;
+            }
+            game.gold -= TRAIT_EQ_GOLD;
+            game.gems -= TRAIT_EQ_GEMS;
+            const rolled = rollRandomTrait(true, false);
+            window._pendingEqTrait = { itemId: it.id, trait: rolled };
+            if (!it.traitId && TRAIT_TIERS[rolled.tier].rank <= 2) {
+              it.traitId = rolled.id;
+              window._pendingEqTrait = null;
+              recalcHeroStats(h, false);
+              showToast(`${it.name} mendapat [${TRAIT_TIERS[rolled.tier].label}] ${rolled.name}!`);
+            } else {
+              if (TRAIT_TIERS[rolled.tier].rank >= 4) try { sfx.summon(6); } catch (_) {}
+              showToast(`Enhance ${it.name}: [${TRAIT_TIERS[rolled.tier].label}] ${rolled.name}!`);
+            }
+            saveGame();
+            renderAllUI();
+            openHeroModal(h.id);
+          });
+        });
+        body.querySelectorAll('button[data-hm-eqkeep]').forEach(btn => {
+          btn.addEventListener('click', () => { window._pendingEqTrait = null; openHeroModal(h.id); });
+        });
+        body.querySelectorAll('button[data-hm-eqapply]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (window._pendingEqTrait && String(window._pendingEqTrait.itemId) === String(btn.dataset.hmEqapply)) {
+              const it = game.inventory.find(x => String(x.id) === String(btn.dataset.hmEqapply));
+              if (it) {
+                it.traitId = window._pendingEqTrait.trait.id;
+                recalcHeroStats(h, false);
+                showToast(`Trait ${it.name} dipasang: ${window._pendingEqTrait.trait.name}!`);
+              }
+              window._pendingEqTrait = null;
+              saveGame();
+              renderAllUI();
+              openHeroModal(h.id);
+            }
           });
         });
         body.querySelectorAll('button[data-hm-equip]').forEach(btn => {
@@ -2494,7 +2752,8 @@
       function grantHeroExp(h, amount) {
         const maxLv = getHeroMaxLevel(h.stars);
         if (h.level >= maxLv) { h.exp = h.maxExp; return; }
-        h.exp += amount;
+        const _tExp = getHeroTraitMultipliers(h).expMult;
+        h.exp += Math.round(amount * _tExp);
         while (h.exp >= h.maxExp && h.level < maxLv) {
           h.exp -= h.maxExp;
           h.level += 1;
@@ -6625,9 +6884,18 @@
         }
       }, 1000);
 
-      const APP_VERSION = '1.9.12';
+      const APP_VERSION = '1.9.13';
       const PATCH_SEEN_KEY = 'menara_gacha_last_patch_seen';
       const PATCH_NOTES = [
+        {
+          version: '1.9.13',
+          date: '21 Des 2026',
+          items: [
+            'Fitur baru: Trait Unik Hero (36 trait, 6 tier: Umum, Langka, Epik, Legend, Mythic, Divine) langsung di Modal Hero beserta fitur Reroll (5K G + 25💎, Pity Epik+ 150×) dan opsi Simpan Lama / Ganti Baru.',
+            'Fitur baru: Enhance Trait untuk semua Senjata & Armor Mythic (T6) dan Divine (T7) di inventory (15K G + 50💎, tanpa pity, peluang sangat langka).',
+            'Bonus HP, ATK, DEF, dan EXP dari Trait Hero maupun Trait Equipment langsung aktif memengaruhi statistik hero.'
+          ]
+        },
         {
           version: '1.9.12',
           date: '21 Des 2026',
