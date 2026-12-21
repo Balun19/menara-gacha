@@ -1,5 +1,5 @@
 {
-  "version": "1.9.9",
+  "version": "1.9.10",
   "date": "2026-12-21",
-  "notes": "Format angka ringkas (K/M/B) di header & fitur Kunci Hero (🔒) agar aman dari Sintesis, Evolusi, dan Hapus."
+  "notes": "Rapikan kotak tombol taktis jadi 2 baris simetris & perluas format angka ringkas K/M/B ke Dungeon Latihan, Fasilitas Markas, Misi Harian, Crafting, dan Pulihkan Tim."
 }
