@@ -116,6 +116,37 @@
       background: rgba(245, 158, 11, 0.2);
       border-color: rgba(251, 191, 36, 0.65);
     }
+
+    /* === v1.9.14: Gacha Special Reveal Overlay (B5/B6/B7) === */
+    @keyframes mgShake {
+      0%,100%{transform:translate(0,0)} 15%{transform:translate(-6px,4px)}
+      30%{transform:translate(6px,-4px)} 45%{transform:translate(-5px,-3px)}
+      60%{transform:translate(5px,3px)} 75%{transform:translate(-3px,2px)}
+    }
+    .mg-shake { animation: mgShake 0.48s ease-out; }
+    @keyframes mgRaySpin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    .mg-rays {
+      position:absolute; width:560px; height:560px; border-radius:50%;
+      background:repeating-conic-gradient(from 0deg, var(--mg-rc, rgba(245,158,11,0.30)) 0deg 10deg, transparent 10deg 24deg);
+      animation: mgRaySpin 11s linear infinite; pointer-events:none; filter:blur(1px);
+    }
+    @keyframes mgFlash { 0%{opacity:0.95} 100%{opacity:0} }
+    .mg-flash { position:absolute; inset:0; background:#fff; animation:mgFlash 0.55s ease-out forwards; pointer-events:none; }
+    @keyframes mgBurst {
+      0%{transform:translate(0,0) scale(1); opacity:1}
+      100%{transform:translate(var(--tx),var(--ty)) scale(0.15); opacity:0}
+    }
+    .mg-spark {
+      position:absolute; width:8px; height:8px; border-radius:9999px;
+      background:var(--sc,#fde047); box-shadow:0 0 10px var(--sc,#fde047);
+      animation:mgBurst 0.95s cubic-bezier(.16,.84,.44,1) forwards; pointer-events:none;
+    }
+    @keyframes mgCardZoom {
+      0%{transform:scale(0.32) rotate(-6deg); opacity:0}
+      65%{transform:scale(1.08) rotate(1.5deg); opacity:1}
+      100%{transform:scale(1) rotate(0deg); opacity:1}
+    }
+    .mg-card-zoom { animation: mgCardZoom 0.62s cubic-bezier(.22,1.28,.36,1) forwards; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center py-1.5 px-2 sm:px-3 pb-24">
@@ -232,49 +263,95 @@
 
     <!-- TAB 2: SUMMON (GACHA ALTAR) -->
     <section id="view-summon" class="hidden flex flex-col gap-2.5">
-      <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-4 sm:p-5 shadow-xl text-center">
-        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-[11px] font-bold uppercase tracking-wider mb-2">
+      <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-3.5 sm:p-4 shadow-xl text-center">
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-[10px] font-bold uppercase tracking-wider mb-1.5">
           Altar Pemanggilan Townia
         </div>
-        <h2 class="text-xl sm:text-2xl font-extrabold text-white mb-1">Panggil Hero dari Dunia Lain</h2>
-        <p class="text-xs text-slate-300 max-w-md mx-auto mb-4">
-          Setiap <strong>50 tarikan</strong> menjamin minimal <strong class="text-purple-300">★4 Epik</strong>. Hero <strong class="text-cyan-300">★7</strong> sangat langka (0.0001%). Hero duplikat atau bintang rendah bisa dikorbankan di menu <strong class="text-amber-300">Hero → Sintesis</strong> untuk memperkuat jagoanmu!
-        </p>
+        <h2 class="text-lg sm:text-xl font-extrabold text-white mb-2">Panggil Hero dari Dunia Lain</h2>
 
-        <!-- Pity Bar -->
-        <div class="max-w-sm mx-auto bg-[#0b101b] border border-[#273452] rounded-xl p-2.5 mb-4">
-          <div class="flex justify-between text-[11px] font-semibold mb-1">
-            <span class="text-slate-300">Jaminan ★4+ (Pity)</span>
-            <span class="font-mono-num text-purple-300"><span id="pity-count">0</span>/50</span>
+        <!-- Banner Selector Tabs -->
+        <div class="grid grid-cols-2 gap-2 max-w-md mx-auto mb-3">
+          <button id="btn-banner-std" type="button" class="btn-tap px-3 py-2 rounded-xl border-2 text-left cursor-pointer transition-all">
+            <div class="text-xs font-extrabold text-white">Banner Standar</div>
+            <div class="text-[10px] text-cyan-200 font-mono-num">💎100 · 10x 💎950</div>
+          </button>
+          <button id="btn-banner-rateup" type="button" class="btn-tap px-3 py-2 rounded-xl border-2 text-left cursor-pointer transition-all">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold text-amber-200">Rate-Up Class</span>
+              <span id="gacha-rateup-timer" class="text-[9px] font-mono-num px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">59:59</span>
+            </div>
+            <div class="text-[10px] text-amber-100/80 font-mono-num">💎120 · 10x 💎1,140</div>
+          </button>
+        </div>
+
+        <!-- Active Banner Info -->
+        <div id="gacha-banner-info" class="max-w-md mx-auto bg-[#0b101b] border border-[#273452] rounded-xl p-2.5 mb-3 text-[11px] text-slate-300"></div>
+
+        <!-- Dual Pity Bars -->
+        <div class="max-w-md mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
+          <div class="bg-[#0b101b] border border-[#273452] rounded-xl p-2">
+            <div class="flex justify-between text-[10px] font-bold mb-1">
+              <span class="text-purple-200">Pity ★4+</span>
+              <span class="font-mono-num text-purple-300"><span id="pity-count">0</span>/35</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="pity-bar" class="h-full bg-gradient-to-r from-cyan-400 to-purple-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
           </div>
-          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-            <div id="pity-bar" class="h-full bg-gradient-to-r from-cyan-400 to-purple-400 transition-all duration-300" style="width: 0%"></div>
+          <div class="bg-[#0b101b] border border-[#273452] rounded-xl p-2">
+            <div class="flex justify-between text-[10px] font-bold mb-1">
+              <span class="text-amber-200">Pity ★5+</span>
+              <span class="font-mono-num text-amber-300"><span id="pity5-count">0</span>/120</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="pity5-bar" class="h-full bg-gradient-to-r from-amber-400 to-rose-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
           </div>
         </div>
 
         <!-- Summon Buttons -->
-        <div class="flex flex-wrap items-center justify-center gap-3 mb-4">
-          <button id="btn-summon-1" type="button" class="btn-tap px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#0b101b] font-extrabold text-sm shadow-lg cursor-pointer">
-            Summon 1x <span class="font-mono-num ml-1 opacity-85">(💎100)</span>
+        <div class="flex flex-wrap items-stretch justify-center gap-2 mb-3">
+          <button id="btn-summon-1" type="button" class="btn-tap px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#0b101b] font-extrabold text-xs sm:text-sm shadow-lg cursor-pointer flex flex-col items-center justify-center">
+            <span>Summon 1x</span>
+            <span id="summon-1-cost" class="font-mono-num text-[11px] opacity-85">(💎100)</span>
           </button>
-          <button id="btn-summon-5" type="button" class="btn-tap px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-[#0b101b] font-extrabold text-sm shadow-lg cursor-pointer">
-            Summon 5x <span class="font-mono-num ml-1 opacity-85">(💎450)</span>
+          <button id="btn-summon-5" type="button" class="btn-tap px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-400 to-purple-400 hover:from-indigo-300 hover:to-purple-300 text-[#0b101b] font-extrabold text-xs sm:text-sm shadow-lg cursor-pointer flex flex-col items-center justify-center">
+            <span>Summon 5x</span>
+            <span id="summon-5-cost" class="font-mono-num text-[11px] opacity-85">(💎475)</span>
+            <span class="text-[9px] font-bold opacity-80">Diskon 5%</span>
+          </button>
+          <button id="btn-summon-10" type="button" class="btn-tap px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-[#0b101b] font-extrabold text-xs sm:text-sm shadow-lg cursor-pointer flex flex-col items-center justify-center">
+            <span>Summon 10x</span>
+            <span id="summon-10-cost" class="font-mono-num text-[11px] opacity-85">(💎950)</span>
+            <span class="text-[9px] font-bold opacity-80">Diskon 5% • Min. 1× ★3+</span>
           </button>
         </div>
 
         <!-- Rates -->
-        <div class="flex flex-wrap justify-center gap-1.5 text-[10px] sm:text-[11px] font-mono-num text-slate-300 mb-4">
-          <span class="px-2 py-0.5 rounded bg-r1/60 text-r1">★1: 55%</span>
-          <span class="px-2 py-0.5 rounded bg-r2/60 text-r2">★2: 30%</span>
-          <span class="px-2 py-0.5 rounded bg-r3/60 text-r3">★3: 12.39%</span>
-          <span class="px-2 py-0.5 rounded bg-r4/60 text-r4">★4: 2.2%</span>
-          <span class="px-2 py-0.5 rounded bg-r5/60 text-r5">★5: 0.38%</span>
-          <span class="px-2 py-0.5 rounded bg-r6/60 text-r6">★6: 0.0299%</span>
-          <span class="px-2 py-0.5 rounded bg-r7/70 text-r7 border border-cyan-300/40">★7: 0.0001%</span>
+        <div class="flex flex-wrap justify-center gap-1 text-[10px] font-mono-num text-slate-300 mb-3">
+          <span class="px-1.5 py-0.5 rounded bg-r1/60 text-r1">★1: 55%</span>
+          <span class="px-1.5 py-0.5 rounded bg-r2/60 text-r2">★2: 30%</span>
+          <span class="px-1.5 py-0.5 rounded bg-r3/60 text-r3">★3: 12.39%</span>
+          <span class="px-1.5 py-0.5 rounded bg-r4/60 text-r4">★4: 2.2%</span>
+          <span class="px-1.5 py-0.5 rounded bg-r5/60 text-r5">★5: 0.38%</span>
+          <span class="px-1.5 py-0.5 rounded bg-r6/60 text-r6">★6: 0.0299%</span>
+          <span class="px-1.5 py-0.5 rounded bg-r7/70 text-r7 border border-cyan-300/40">★7: 0.0001%</span>
         </div>
 
         <!-- Last Summon Results -->
         <div id="summon-results" class="grid grid-cols-2 sm:grid-cols-5 gap-2 empty:hidden"></div>
+      </div>
+
+      <!-- Token Panggil (Spark Shop Material) -->
+      <div class="bg-[#131b2e] border border-[#273452] rounded-2xl p-3.5 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div>
+            <h3 class="text-xs sm:text-sm font-extrabold text-amber-300">🎟️ Token Panggil (Spark Material)</h3>
+            <p class="text-[10px] text-slate-400">Setiap 1 tarikan memberi +1 Token. Tukarkan dengan Buku EXP atau Paket Material.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-[#0b101b] border border-amber-400/40 text-amber-300 text-xs font-extrabold font-mono-num shrink-0">🎟️ <span id="gacha-token-count">0</span></span>
+        </div>
+        <div id="gacha-token-shop" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
       </div>
     </section>
 
@@ -360,13 +437,16 @@
         </div>
 
         <div class="flex items-center justify-between gap-2 px-0.5">
-          <div>
-            <h2 id="shop-items-title" class="text-xs sm:text-sm font-extrabold text-amber-300">Limited Supply Shop</h2>
-            <p id="shop-items-sub" class="text-[10px] text-slate-400">Strict stock • Grind the tower for Rare–Divine materials.</p>
+          <div class="min-w-0">
+            <h2 id="shop-items-title" class="text-xs sm:text-sm font-extrabold text-amber-300">Supply Shop Terbatas</h2>
+            <p id="shop-items-sub" class="text-[10px] text-slate-400">6 slot • Restock otomatis tiap 1 jam.</p>
           </div>
-          <span id="shop-restock-timer" class="text-[10px] font-mono-num px-2 py-0.5 rounded bg-[#0b101b] border border-[#2a3859] text-cyan-300 shrink-0">24:00:00</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="shop-restock-timer" class="text-[10px] font-mono-num px-2 py-0.5 rounded bg-[#0b101b] border border-[#2a3859] text-cyan-300">01:00:00</span>
+            <button id="btn-shop-refresh" type="button" class="btn-tap text-[10px] font-extrabold font-mono-num px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">🔄 💎50 (<span id="shop-refresh-left">3</span>/3)</button>
+          </div>
         </div>
-        <div id="shop-items-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-1.5"></div>
+        <div id="shop-items-grid" class="flex flex-col gap-2.5"></div>
       </div>
     </section>
 
@@ -650,8 +730,8 @@
               <div class="text-[10px] font-bold text-slate-300">PvP / Ranked</div>
             </div>
             <div class="bg-[#0b101b]/70 border border-[#23304d] rounded-xl py-2 px-1 opacity-75">
-              <div class="text-sm">🧬</div>
-              <div class="text-[10px] font-bold text-slate-300">Trait Hero</div>
+              <div class="text-sm">🏕️</div>
+              <div class="text-[10px] font-bold text-slate-300">Kamp AFK</div>
             </div>
           </div>
         </div>
@@ -799,7 +879,24 @@
     </div>
   </div>
 
-  <script>
+    <!-- v1.9.14: Special Gacha Reveal Overlay (★5/★6/★7) -->
+  <div id="gacha-reveal-ov" class="hidden fixed inset-0 z-[120] bg-[#04070f]/92 backdrop-blur-sm flex flex-col items-center justify-center p-4 overflow-hidden">
+    <div id="gacha-reveal-flash" class="hidden mg-flash"></div>
+    <div id="gacha-reveal-rays" class="mg-rays"></div>
+    <div id="gacha-reveal-sparks" class="absolute inset-0 flex items-center justify-center pointer-events-none"></div>
+    <div id="gacha-reveal-card" class="relative z-10 max-w-xs w-full rounded-2xl border-2 bg-[#0b101b]/95 p-5 text-center shadow-2xl">
+      <div id="gacha-reveal-tier" class="text-[11px] font-extrabold uppercase tracking-widest mb-1">LEGENDARY SUMMON</div>
+      <div id="gacha-reveal-stars" class="text-2xl tracking-wider mb-2">★★★★★</div>
+      <div id="gacha-reveal-icon" class="w-20 h-20 mx-auto rounded-2xl border-2 flex items-center justify-center text-5xl mb-3 shadow-inner">🛡️</div>
+      <div id="gacha-reveal-name" class="text-xl font-extrabold text-white mb-0.5">Hero</div>
+      <div id="gacha-reveal-class" class="text-xs font-bold mb-3">Ksatria</div>
+      <div id="gacha-reveal-stats" class="grid grid-cols-3 gap-1.5 text-[10px] font-mono-num bg-[#131b2e] border border-[#273452] rounded-xl p-2 mb-4"></div>
+      <button id="gacha-reveal-close" type="button" class="btn-tap w-full py-2.5 rounded-xl font-extrabold text-sm text-[#0b101b] cursor-pointer">Lanjut</button>
+    </div>
+    <div id="gacha-reveal-queue" class="relative z-10 mt-3 text-[11px] font-bold text-slate-300"></div>
+  </div>
+
+<script>
     (() => {
       const SAVE_KEY = 'menara_gacha_save_v1';
 
@@ -968,8 +1065,8 @@
           enterFloor: (n) => `MASUKI LANTAI ${n}`,
           floorDesc: 'Bentuk tim hingga 4 hero lalu daki menara! Tidak ada tombol mundur: hero yang gugur beserta <strong class="text-rose-400">equipment yang dipakai akan hilang permanen</strong>.',
           summonBadge: 'Altar Pemanggilan Townia', summonTitle: 'Panggil Hero dari Dunia Lain',
-          summonSub: 'Setiap <strong>50 tarikan</strong> menjamin minimal <strong class="text-purple-300">★4 Epik</strong>. Hero <strong class="text-cyan-300">★7</strong> sangat langka (0.0001%).',
-          pityLabel: 'Jaminan ★4+ (Pity)',
+          summonSub: 'Pity terpisah: <strong>★4+ di 35×</strong> &amp; <strong>★5+ di 120×</strong>. Hero <strong class="text-cyan-300">★7</strong> sangat langka (0.0001%).',
+          pityLabel: 'Pity ★4+',
           heroTitle: 'Daftar Hero & Sintesis',
           heroSub: 'Tidak ada hero utama — semua hero bebas diedit (nama, kelas, warna), diganti di tim (maks 4), atau disintesis.',
           bestTeam: '⚡ Tim Terbaik', editHero: 'Ubah Hero', colorLabel: 'Warna', eqLabel: 'Equipment (Crafting)',
@@ -1263,31 +1360,67 @@
         { from: 'scale',  fromQty: 10, to: 'astral', cur: 'gems', cost: 1500, chance: 22 },
         { from: 'astral', fromQty: 10, to: 'divine', cur: 'gems', cost: 5000, chance: 10 }
       ];
-      const SHOP_MAT_CONFIG = {
-        fang:   { cur: 'gold', cost: 200,    max: 5, weight: 48330 },
-        bone:   { cur: 'gold', cost: 400,    max: 5, weight: 37240 },
-        ice:    { cur: 'gold', cost: 893,    max: 2, weight: 9500 },
-        iron:   { cur: 'gold', cost: 1680,   max: 2, weight: 4500 },
-        scale:  { cur: 'gems', cost: 2100,   max: 1, weight: 400 },
-        astral: { cur: 'gems', cost: 52500,  max: 1, weight: 27 },
-        divine: { cur: 'gems', cost: 131250, max: 1, weight: 3 }
+      const SHOP_MAX_REFRESH = 3;
+      const SHOP_REFRESH_COST = 50;
+      const SHOP_BOOK_META = {
+        small:  { key: 'small',  name: 'Buku EXP Kecil',  exp: 500,   icon: '📘', color: '#60a5fa', cost: 35,  max: 3, w: 60 },
+        medium: { key: 'medium', name: 'Buku EXP Sedang', exp: 2500,  icon: '📗', color: '#4ade80', cost: 95,  max: 2, w: 30 },
+        large:  { key: 'large',  name: 'Buku EXP Besar',  exp: 12000, icon: '📕', color: '#f87171', cost: 220, max: 1, w: 10 }
       };
-      function rollRandomShopOffers(count = 3) {
-        const pool = MAT_KEYS.slice();
+      function pickWeighted(list) {
+        const total = list.reduce((s, x) => s + (x.w || 0), 0);
+        let r = Math.random() * total;
+        for (const x of list) {
+          r -= (x.w || 0);
+          if (r <= 0) return x;
+        }
+        return list[list.length - 1];
+      }
+      function rollRandomShopOffers() {
         const offers = [];
-        for (let i = 0; i < count && pool.length > 0; i++) {
-          const totalW = pool.reduce((s, k) => s + (SHOP_MAT_CONFIG[k] ? SHOP_MAT_CONFIG[k].weight : 1), 0);
-          let r = Math.random() * totalW;
-          let pickedIdx = 0;
-          for (let j = 0; j < pool.length; j++) {
-            r -= (SHOP_MAT_CONFIG[pool[j]] ? SHOP_MAT_CONFIG[pool[j]].weight : 1);
-            if (r <= 0) { pickedIdx = j; break; }
-          }
-          const matKey = pool.splice(pickedIdx, 1)[0];
-          const cfg = SHOP_MAT_CONFIG[matKey];
-          offers.push({ id: `slot_${i}`, matKey, cur: cfg.cur, cost: cfg.cost, max: cfg.max, left: cfg.max });
+        offers.push({ id: 'slot1_fang', slot: 1, group: 'basic', kind: 'mat', matKey: 'fang', cur: 'gold', cost: 200, max: 10, left: 10 });
+        offers.push({ id: 'slot2_bone', slot: 2, group: 'basic', kind: 'mat', matKey: 'bone', cur: 'gold', cost: 450, max: 10, left: 10 });
+        const s3 = Math.random() < 0.60
+          ? { matKey: 'ice', cost: 950, max: 5 }
+          : { matKey: 'iron', cost: 1800, max: 4 };
+        offers.push({ id: 'slot3_' + s3.matKey, slot: 3, group: 'basic', kind: 'mat', matKey: s3.matKey, cur: 'gold', cost: s3.cost, max: s3.max, left: s3.max });
+        const s4 = pickWeighted([
+          { matKey: 'iron',   cost: 180,  max: 2, w: 81.5 },
+          { matKey: 'scale',  cost: 350,  max: 2, w: 15 },
+          { matKey: 'astral', cost: 1500, max: 1, w: 3 },
+          { matKey: 'divine', cost: 5000, max: 1, w: 0.5 }
+        ]);
+        offers.push({ id: 'slot4_' + s4.matKey, slot: 4, group: 'rare', kind: 'mat', matKey: s4.matKey, cur: 'gems', cost: s4.cost, max: s4.max, left: s4.max });
+        const s5 = pickWeighted([SHOP_BOOK_META.small, SHOP_BOOK_META.medium, SHOP_BOOK_META.large]);
+        offers.push({ id: 'slot5_book_' + s5.key, slot: 5, group: 'book', kind: 'book', bookKey: s5.key, name: s5.name, icon: s5.icon, color: s5.color, exp: s5.exp, cur: 'gems', cost: s5.cost, max: s5.max, left: s5.max });
+        if (Math.random() < 0.75) {
+          offers.push({ id: 'slot6_chest_basic', slot: 6, group: 'pack', kind: 'chest_basic', name: 'Peti Material T1–T4', icon: '🧰', desc: 'Acak 4 bahan (Fang 40%, Bone 30%, Ice 20%, Iron 10%)', color: '#f59e0b', cur: 'gold', cost: 3500, max: 2, left: 2 });
+        } else {
+          offers.push({ id: 'slot6_chest_rare', slot: 6, group: 'pack', kind: 'chest_rare', name: 'Peti Relik Langka', icon: '🎁', desc: 'Acak 1 bahan (Iron 75%, Scale 21%, Astral 3,5%, Divine 0,5%)', color: '#a855f7', cur: 'gems', cost: 450, max: 1, left: 1 });
         }
         return offers;
+      }
+      function openMaterialChest(kind, rollsCount) {
+        const table = kind === 'rare'
+          ? [
+              { matKey: 'iron',   w: 75 },
+              { matKey: 'scale',  w: 21 },
+              { matKey: 'astral', w: 3.5 },
+              { matKey: 'divine', w: 0.5 }
+            ]
+          : [
+              { matKey: 'fang', w: 40 },
+              { matKey: 'bone', w: 30 },
+              { matKey: 'ice',  w: 20 },
+              { matKey: 'iron', w: 10 }
+            ];
+        const gained = {};
+        for (let i = 0; i < rollsCount; i++) {
+          const picked = pickWeighted(table);
+          game.materials[picked.matKey] = (game.materials[picked.matKey] || 0) + 1;
+          gained[picked.matKey] = (gained[picked.matKey] || 0) + 1;
+        }
+        return Object.entries(gained).map(([k, q]) => `${MATERIALS[k].icon} ${MATERIALS[k].name} x${q}`).join(', ');
       }
       const MOB_MAT_MAP = {
         'Goblin': 'fang',
@@ -1982,30 +2115,164 @@
       }
 
       // Gacha Roll
-      function rollRarity() {
-        game.pity += 1;
-        if (game.pity >= 50) {
+      const GACHA_RATEUP_ROTATION = [
+        ['knight', 'healer'],
+        ['archer', 'mage'],
+        ['assassin', 'knight'],
+        ['mage', 'healer'],
+        ['archer', 'assassin']
+      ];
+      let gachaActiveBanner = 'std';
+      let gachaRevealQueue = [];
+
+      function getCurrentRateUpPair() {
+        const idx = Math.floor(Date.now() / 3600000) % GACHA_RATEUP_ROTATION.length;
+        return GACHA_RATEUP_ROTATION[idx];
+      }
+      function getRateUpRemainingMs() {
+        const now = Date.now();
+        return Math.max(0, 3600000 - (now % 3600000));
+      }
+      function getBannerCost(banner, count) {
+        const base = banner === 'rateup' ? 120 : 100;
+        if (count === 5 || count === 10) return Math.round(base * count * 0.95);
+        return base * count;
+      }
+      function rollRarity(minStars = 1) {
+        game.pity = Number(game.pity || 0) + 1;
+        game.pity5 = Number(game.pity5 || 0) + 1;
+
+        let stars = 1;
+        if (game.pity5 >= 120) {
+          game.pity5 = 0;
           game.pity = 0;
-          const pr = Math.random() * 100;
-          if (pr < 0.0001) return 7;
-          if (pr < 0.1) return 6;
-          if (pr < 10) return 5;
+          const pr5 = Math.random() * 100;
+          if (pr5 < 0.03) stars = 7;
+          else if (pr5 < 7.5) stars = 6;
+          else stars = 5;
+          return stars;
+        }
+        if (game.pity >= 35) {
+          game.pity = 0;
+          const pr4 = Math.random() * 100;
+          if (pr4 < 0.0001) { game.pity5 = 0; return 7; }
+          if (pr4 < 0.1) { game.pity5 = 0; return 6; }
+          if (pr4 < 10) { game.pity5 = 0; return 5; }
           return 4;
         }
         const r = Math.random() * 100;
-        if (r < 0.0001) { game.pity = 0; return 7; }
-        if (r < 0.03) { game.pity = 0; return 6; }
-        if (r < 0.41) { game.pity = 0; return 5; }
-        if (r < 2.61) { game.pity = 0; return 4; }
-        if (r < 15.0) return 3;
-        if (r < 45.0) return 2;
-        return 1;
+        if (r < 0.0001) stars = 7;
+        else if (r < 0.03) stars = 6;
+        else if (r < 0.41) stars = 5;
+        else if (r < 2.61) stars = 4;
+        else if (r < 15.0) stars = 3;
+        else if (r < 45.0) stars = 2;
+        else stars = 1;
+
+        if (stars < minStars) stars = minStars;
+        if (stars >= 4) game.pity = 0;
+        if (stars >= 5) game.pity5 = 0;
+        return stars;
+      }
+      function pickGachaClass(stars, banner) {
+        if (banner === 'rateup' && stars >= 4 && Math.random() < 0.60) {
+          const pair = getCurrentRateUpPair();
+          return pair[Math.floor(Math.random() * pair.length)];
+        }
+        return CLASS_KEYS[Math.floor(Math.random() * CLASS_KEYS.length)];
+      }
+      function showNextGachaReveal() {
+        const ov = document.getElementById('gacha-reveal-ov');
+        if (!ov) return;
+        if (!gachaRevealQueue.length) {
+          ov.classList.add('hidden');
+          return;
+        }
+        const h = gachaRevealQueue.shift();
+        const c = CLASSES[h.classId];
+        const cfg = h.stars >= 7
+          ? { label: 'DIVINE SUMMON', col: '#67e8f9', ray: 'rgba(103,232,249,0.34)', bg: 'bg-cyan-500/20', sparks: '#a5f3fc' }
+          : h.stars === 6
+          ? { label: 'MYTHIC SUMMON', col: '#f43f5e', ray: 'rgba(244,63,94,0.32)', bg: 'bg-rose-500/20', sparks: '#fda4af' }
+          : { label: 'LEGENDARY SUMMON', col: '#f59e0b', ray: 'rgba(245,158,11,0.32)', bg: 'bg-amber-500/20', sparks: '#fde047' };
+
+        ov.classList.remove('hidden');
+        ov.classList.remove('mg-shake');
+        void ov.offsetWidth;
+        ov.classList.add('mg-shake');
+
+        const flash = document.getElementById('gacha-reveal-flash');
+        flash.classList.remove('hidden');
+        flash.style.animation = 'none';
+        void flash.offsetWidth;
+        flash.style.animation = '';
+
+        const rays = document.getElementById('gacha-reveal-rays');
+        rays.style.setProperty('--mg-rc', cfg.ray);
+
+        const sparks = document.getElementById('gacha-reveal-sparks');
+        sparks.innerHTML = '';
+        for (let i = 0; i < 22; i++) {
+          const sp = document.createElement('span');
+          sp.className = 'mg-spark';
+          const ang = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.25;
+          const dist = 85 + Math.random() * 115;
+          sp.style.setProperty('--tx', `${Math.round(Math.cos(ang) * dist)}px`);
+          sp.style.setProperty('--ty', `${Math.round(Math.sin(ang) * dist)}px`);
+          sp.style.setProperty('--sc', cfg.sparks);
+          sp.style.animationDelay = `${Math.random() * 0.12}s`;
+          sparks.appendChild(sp);
+        }
+
+        const card = document.getElementById('gacha-reveal-card');
+        card.style.borderColor = cfg.col;
+        card.style.boxShadow = `0 0 42px ${cfg.ray}`;
+        card.classList.remove('mg-card-zoom');
+        void card.offsetWidth;
+        card.classList.add('mg-card-zoom');
+
+        const tierEl = document.getElementById('gacha-reveal-tier');
+        tierEl.textContent = cfg.label;
+        tierEl.style.color = cfg.col;
+
+        const starsEl = document.getElementById('gacha-reveal-stars');
+        starsEl.textContent = '★'.repeat(h.stars);
+        starsEl.style.color = cfg.col;
+
+        const iconEl = document.getElementById('gacha-reveal-icon');
+        iconEl.textContent = c.icon;
+        iconEl.style.borderColor = cfg.col;
+        iconEl.className = `w-20 h-20 mx-auto rounded-2xl border-2 ${cfg.bg} flex items-center justify-center text-5xl mb-3 shadow-inner`;
+
+        document.getElementById('gacha-reveal-name').textContent = h.name;
+        const clsEl = document.getElementById('gacha-reveal-class');
+        clsEl.textContent = `${c.name} • Lv.${h.level}`;
+        clsEl.style.color = c.color;
+
+        document.getElementById('gacha-reveal-stats').innerHTML = `
+          <div><div class="text-slate-400">HP</div><div class="font-bold text-emerald-300">${fmtCompactNum(h.maxHp)}</div></div>
+          <div><div class="text-slate-400">ATK</div><div class="font-bold text-amber-300">${fmtCompactNum(h.atk)}</div></div>
+          <div><div class="text-slate-400">DEF</div><div class="font-bold text-sky-300">${fmtCompactNum(h.def)}</div></div>
+        `;
+        const closeBtn = document.getElementById('gacha-reveal-close');
+        closeBtn.style.background = cfg.col;
+        closeBtn.textContent = gachaRevealQueue.length > 0 ? `Berikutnya (${gachaRevealQueue.length})` : 'Lanjut';
+        document.getElementById('gacha-reveal-queue').textContent = gachaRevealQueue.length > 0
+          ? `Masih ada ${gachaRevealQueue.length} hero spesial lainnya!`
+          : 'Hero telah masuk ke daftar tim kamu.';
       }
 
-      function doSummon(count, cost) {
+      const GACHA_TOKEN_OFFERS = [
+        { id: 'tok_book_lg',  cost: 20, icon: '📕', name: 'Buku EXP Besar',        desc: '+12.000 EXP hero', color: '#f87171', kind: 'book_large' },
+        { id: 'tok_chest_b',  cost: 35, icon: '🧰', name: 'Peti Material T1–T4',   desc: 'Acak 6 bahan dasar', color: '#f59e0b', kind: 'chest_basic_6' },
+        { id: 'tok_chest_r',  cost: 90, icon: '🎁', name: 'Peti Relik Langka',     desc: 'Acak 2 bahan boss', color: '#a855f7', kind: 'chest_rare_2' }
+      ];
+
+      function doSummon(count, banner = gachaActiveBanner) {
         ensureAudio();
+        const cost = getBannerCost(banner, count);
         if (game.gems < cost) {
-          showToast(`Gem tidak cukup! Butuh 💎${cost}.`);
+          showToast(`Gem tidak cukup! Butuh 💎${cost.toLocaleString('id-ID')}.`);
           return;
         }
         const maxRoster = getMaxRoster();
@@ -2014,12 +2281,17 @@
           return;
         }
         game.gems -= cost;
+        game.gachaTokens = Number(game.gachaTokens || 0) + count;
         const pulled = [];
         let maxR = 1;
+        let has3Plus = false;
         for (let i = 0; i < count; i++) {
-          const stars = rollRarity();
+          const forceMin3 = (count === 10 && i === 9 && !has3Plus) ? 3 : 1;
+          const stars = rollRarity(forceMin3);
+          if (stars >= 3) has3Plus = true;
           if (stars > maxR) maxR = stars;
-          const h = createHero(stars);
+          const clsId = pickGachaClass(stars, banner);
+          const h = createHero(stars, clsId);
           h.id = game.nextHeroId++;
           recalcHeroStats(h, true);
           game.heroes.push(h);
@@ -2031,10 +2303,106 @@
         saveGame();
         renderSummonResults(pulled);
         renderAllUI();
+
+        const specials = pulled.filter(x => x.stars >= 5).sort((a, b) => b.stars - a.stars);
+        if (specials.length > 0) {
+          gachaRevealQueue = specials.slice();
+          showNextGachaReveal();
+        }
         if (maxR >= 7) showToast('MUSTAHIL! Kamu memanggil HERO ★7 (0.0001%)!');
         else if (maxR === 6) showToast('MITOS! Kamu memanggil Hero ★6 Mythic!');
         else if (maxR === 5) showToast('LUAR BIASA! Kamu memanggil Hero ★5 Legendaris!');
         else if (maxR === 4) showToast('Hebat! Kamu memanggil Hero ★4 Epik!');
+      }
+
+      function renderGachaUI() {
+        const bStd = document.getElementById('btn-banner-std');
+        const bRu = document.getElementById('btn-banner-rateup');
+        if (!bStd || !bRu) return;
+        const isRu = gachaActiveBanner === 'rateup';
+        bStd.className = isRu
+          ? 'btn-tap px-3 py-2 rounded-xl border-2 border-[#273452] bg-[#0b101b] text-left cursor-pointer opacity-75'
+          : 'btn-tap px-3 py-2 rounded-xl border-2 border-cyan-400 bg-cyan-500/15 text-left cursor-pointer shadow-md';
+        bRu.className = isRu
+          ? 'btn-tap px-3 py-2 rounded-xl border-2 border-amber-400 bg-amber-500/15 text-left cursor-pointer shadow-md'
+          : 'btn-tap px-3 py-2 rounded-xl border-2 border-[#273452] bg-[#0b101b] text-left cursor-pointer opacity-75';
+
+        const pair = getCurrentRateUpPair();
+        const c1 = CLASSES[pair[0]], c2 = CLASSES[pair[1]];
+        const info = document.getElementById('gacha-banner-info');
+        if (info) {
+          info.innerHTML = isRu
+            ? `Rate-Up aktif: <strong class="text-amber-300">${c1.icon} ${c1.name}</strong> &amp; <strong class="text-amber-300">${c2.icon} ${c2.name}</strong> <span class="text-slate-400">(60% peluang saat ★4+, rotasi tiap 1 jam)</span>`
+            : `Semua 5 class memiliki peluang yang sama rata. Cocok untuk mengoleksi hero dengan biaya hemat.`;
+        }
+        const rem = getRateUpRemainingMs();
+        const mm = String(Math.floor(rem / 60000)).padStart(2, '0');
+        const ss = String(Math.floor((rem % 60000) / 1000)).padStart(2, '0');
+        const tm = document.getElementById('gacha-rateup-timer');
+        if (tm) tm.textContent = `${mm}:${ss}`;
+
+        const cost1 = getBannerCost(gachaActiveBanner, 1);
+        const cost5 = getBannerCost(gachaActiveBanner, 5);
+        const cost10 = getBannerCost(gachaActiveBanner, 10);
+        const c1El = document.getElementById('summon-1-cost');
+        const c5El = document.getElementById('summon-5-cost');
+        const c10El = document.getElementById('summon-10-cost');
+        if (c1El) c1El.textContent = `(💎${cost1.toLocaleString('id-ID')})`;
+        if (c5El) c5El.textContent = `(💎${cost5.toLocaleString('id-ID')})`;
+        if (c10El) c10El.textContent = `(💎${cost10.toLocaleString('id-ID')})`;
+
+        const p4 = Number(game.pity || 0);
+        const p5 = Number(game.pity5 || 0);
+        const pc4 = document.getElementById('pity-count');
+        const pb4 = document.getElementById('pity-bar');
+        const pc5 = document.getElementById('pity5-count');
+        const pb5 = document.getElementById('pity5-bar');
+        if (pc4) pc4.textContent = String(p4);
+        if (pb4) pb4.style.width = `${Math.min(100, (p4 / 35) * 100)}%`;
+        if (pc5) pc5.textContent = String(p5);
+        if (pb5) pb5.style.width = `${Math.min(100, (p5 / 120) * 100)}%`;
+
+        const tok = Number(game.gachaTokens || 0);
+        const tokEl = document.getElementById('gacha-token-count');
+        if (tokEl) tokEl.textContent = tok.toLocaleString('id-ID');
+        const tokBox = document.getElementById('gacha-token-shop');
+        if (tokBox) {
+          tokBox.innerHTML = GACHA_TOKEN_OFFERS.map(o => {
+            const ok = tok >= o.cost;
+            return `<div class="bg-[#0b101b] border rounded-xl p-2.5 flex flex-col justify-between gap-2" style="border-color:${o.color}55">
+              <div>
+                <div class="text-xs font-extrabold text-white">${o.icon} ${o.name}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">${o.desc}</div>
+              </div>
+              <button data-tok-buy="${o.id}" type="button" ${ok ? '' : 'disabled'} class="btn-tap w-full py-1.5 rounded-lg font-extrabold text-[11px] font-mono-num cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${ok ? 'bg-amber-400 hover:bg-amber-300 text-[#0b101b]' : 'bg-slate-800 text-slate-400'}">🎟️ ${o.cost}</button>
+            </div>`;
+          }).join('');
+          tokBox.querySelectorAll('button[data-tok-buy]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const o = GACHA_TOKEN_OFFERS.find(x => x.id === btn.dataset.tokBuy);
+              if (!o) return;
+              if ((game.gachaTokens || 0) < o.cost) {
+                showToast(`Token tidak cukup! Butuh 🎟️${o.cost}.`);
+                return;
+              }
+              game.gachaTokens -= o.cost;
+              let gotMsg = '';
+              if (o.kind === 'book_large') {
+                game.expBooks = game.expBooks || { small: 0, medium: 0, large: 0 };
+                game.expBooks.large = (game.expBooks.large || 0) + 1;
+                gotMsg = '📕 Buku EXP Besar x1';
+              } else if (o.kind === 'chest_basic_6') {
+                gotMsg = 'Peti T1–T4: ' + openMaterialChest('basic', 6);
+              } else if (o.kind === 'chest_rare_2') {
+                gotMsg = 'Peti Relik: ' + openMaterialChest('rare', 2);
+              }
+              sfx.upgrade();
+              saveGame();
+              renderAllUI();
+              showToast(`Ditukar! Dapat ${gotMsg}`);
+            });
+          });
+        }
       }
 
       function renderSummonResults(pulled) {
@@ -2781,7 +3149,7 @@
         document.getElementById('free-gem-badge').textContent = isEnShop ? 'No Stack' : 'Tak Numpuk';
         document.getElementById('free-gem-title').textContent = isEnShop ? '💎 +100 Free Gems' : '💎 +100 Gems Gratis';
         document.getElementById('shop-items-title').textContent = isEnShop ? 'Limited Supply Shop' : 'Supply Shop Terbatas';
-        document.getElementById('shop-items-sub').textContent = '3 material acak tiap 1 jam • Legend+ pakai Gems.';
+        document.getElementById('shop-items-sub').textContent = '6 slot • Restock otomatis tiap 1 jam.';
         document.getElementById('cmd-attack').textContent = t.attack;
         document.getElementById('cmd-defend').textContent = t.defend;
         document.getElementById('btn-auto-team').textContent = t.bestTeam;
@@ -2795,9 +3163,7 @@
         const sSec = document.getElementById('view-summon');
         if (sSec) {
           const h2 = sSec.querySelector('h2'); if (h2) h2.textContent = t.summonTitle;
-          const p = sSec.querySelector('p'); if (p) p.innerHTML = t.summonSub;
           const badge = sSec.querySelector('.uppercase'); if (badge) badge.textContent = t.summonBadge;
-          const pityLbl = sSec.querySelector('.flex.justify-between span'); if (pityLbl) pityLbl.textContent = t.pityLabel;
         }
         const hSec = document.getElementById('view-hero');
         if (hSec) {
@@ -2874,8 +3240,7 @@
         document.getElementById('hdr-roster').textContent = `${game.heroes.length}/${getMaxRoster()}`;
         document.getElementById('hdr-max-floor').textContent = String(game.maxFloor);
 
-        document.getElementById('pity-count').textContent = String(game.pity);
-        document.getElementById('pity-bar').style.width = `${Math.min(100, (game.pity / 50) * 100)}%`;
+        renderGachaUI();
 
         // Floor info
         const theme = FLOOR_THEMES[(game.selectedFloor - 1) % FLOOR_THEMES.length];
@@ -3274,56 +3639,138 @@
         });
         }
 
-        // Random Material Supply Shop (3 slots, restocks every 1 hour; Legend+ uses Gems)
+        // Supply Shop 6 Slot (restocks every 1 hour; auto timer preserved, manual refresh 50 Gems max 3x)
         const RESTOCK_MS = 60 * 60 * 1000;
         let shopRestocked = false;
-        if (!Array.isArray(game.shopOffers) || game.shopOffers.length !== 3 || game.shopOffers.some(o => !o || !MATERIALS[o.matKey])) {
-          game.shopOffers = rollRandomShopOffers(3);
+        const isInvalidShop = !Array.isArray(game.shopOffers) || game.shopOffers.length !== 6 || game.shopOffers.some(o => !o || !o.kind);
+        if (isInvalidShop || !game.shopRestockAt || Date.now() >= game.shopRestockAt || (game.shopRestockAt - Date.now()) > RESTOCK_MS) {
+          game.shopOffers = rollRandomShopOffers();
           game.shopRestockAt = Date.now() + RESTOCK_MS;
-          shopRestocked = true;
-        } else if (!game.shopRestockAt || Date.now() >= game.shopRestockAt || (game.shopRestockAt - Date.now()) > RESTOCK_MS) {
-          game.shopOffers = rollRandomShopOffers(3);
-          game.shopRestockAt = Date.now() + RESTOCK_MS;
+          game.shopRefreshUsed = 0;
           shopRestocked = true;
         }
         if (shopRestocked) saveGame();
+
+        const refUsed = Number(game.shopRefreshUsed || 0);
+        const refLeft = Math.max(0, SHOP_MAX_REFRESH - refUsed);
+        const refBtn = document.getElementById('btn-shop-refresh');
+        const refSpan = document.getElementById('shop-refresh-left');
+        if (refSpan) refSpan.textContent = String(refLeft);
+        if (refBtn) refBtn.disabled = refLeft <= 0 || game.gems < SHOP_REFRESH_COST;
+
         const shopGrid = document.getElementById('shop-items-grid');
-        shopGrid.innerHTML = game.shopOffers.map(it => {
-          const mat = MATERIALS[it.matKey];
+        const renderShopCard = (it) => {
           const isGem = it.cur === 'gems';
           const iconCur = isGem ? '💎' : '🪙';
           const left = Number(it.left || 0);
           const canBuy = left > 0 && (isGem ? game.gems : game.gold) >= it.cost;
           const btnClass = isGem
-            ? 'btn-tap w-full py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-[#0b101b] font-extrabold text-[11px] font-mono-num cursor-pointer'
-            : 'btn-tap w-full py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-[11px] font-mono-num cursor-pointer';
-          return `<div class="bg-[#0b101b] border rounded-xl p-2 flex flex-col gap-1.5 justify-between" style="border-color:${mat.color}55">
-            <div class="flex items-start justify-between gap-1">
+            ? 'btn-tap px-3 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-[#0b101b] font-extrabold text-[11px] font-mono-num cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0'
+            : 'btn-tap px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#0b101b] font-extrabold text-[11px] font-mono-num cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0';
+          const stockBadge = `<span class="text-[9px] font-mono-num px-1.5 py-0.5 rounded shrink-0 ${left > 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-950/60 text-rose-300'}">${left}/${it.max}</span>`;
+
+          if (it.kind === 'mat') {
+            const mat = MATERIALS[it.matKey];
+            if (!mat) return '';
+            if (it.group === 'basic') {
+              return `<div class="bg-[#0b101b] border rounded-xl p-2 flex flex-col gap-1.5 justify-between" style="border-color:${mat.color}55">
+                <div class="flex items-start justify-between gap-1">
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-white truncate">${mat.icon} ${mat.name}</div>
+                    <div class="text-[9px] font-bold" style="color:${mat.color}">${mat.tierName}</div>
+                  </div>
+                  ${stockBadge}
+                </div>
+                <button data-shop="${it.id}" type="button" ${canBuy ? '' : 'disabled'} class="w-full ${btnClass}">${left > 0 ? `${iconCur} ${it.cost.toLocaleString('id-ID')}` : 'HABIS'}</button>
+              </div>`;
+            }
+            return `<div class="bg-[#0b101b] border rounded-xl p-2.5 flex items-center justify-between gap-2" style="border-color:${mat.color}66">
               <div class="min-w-0">
-                <div class="text-xs font-extrabold text-white truncate">${mat.icon} ${mat.name}</div>
-                <div class="text-[9px] font-bold uppercase tracking-wide" style="color:${mat.color}">${mat.tierName}${isGem ? ' • GEMS' : ''}</div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-extrabold text-white truncate">${mat.icon} ${mat.name}</span>
+                  ${stockBadge}
+                </div>
+                <div class="text-[10px] font-semibold mt-0.5" style="color:${mat.color}">Material Langka ${mat.tierName}</div>
               </div>
-              <span class="text-[9px] font-mono-num px-1.5 py-0.5 rounded shrink-0 ${left > 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-950/60 text-rose-300'}">${left}/${it.max}</span>
+              <button data-shop="${it.id}" type="button" ${canBuy ? '' : 'disabled'} class="${btnClass}">${left > 0 ? `${iconCur} ${it.cost.toLocaleString('id-ID')}` : 'HABIS'}</button>
+            </div>`;
+          }
+          if (it.kind === 'book') {
+            return `<div class="bg-[#0b101b] border rounded-xl p-2.5 flex items-center justify-between gap-2" style="border-color:${it.color}66">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-extrabold text-white truncate">${it.icon} ${it.name}</span>
+                  ${stockBadge}
+                </div>
+                <div class="text-[10px] text-slate-400 mt-0.5">+${fmtCompactNum(it.exp)} EXP hero</div>
+              </div>
+              <button data-shop="${it.id}" type="button" ${canBuy ? '' : 'disabled'} class="${btnClass}">${left > 0 ? `${iconCur} ${it.cost.toLocaleString('id-ID')}` : 'HABIS'}</button>
+            </div>`;
+          }
+          return `<div class="bg-[#0b101b] border rounded-xl p-2.5 flex items-center justify-between gap-2" style="border-color:${it.color}66">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-white truncate">${it.icon} ${it.name}</span>
+                ${stockBadge}
+              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${it.desc}</div>
             </div>
-            <button data-shop="${it.id}" type="button" ${canBuy ? '' : 'disabled'} class="${btnClass}">${left > 0 ? `${iconCur}${it.cost}` : 'HABIS'}</button>
+            <button data-shop="${it.id}" type="button" ${canBuy ? '' : 'disabled'} class="${btnClass}">${left > 0 ? `${iconCur} ${it.cost.toLocaleString('id-ID')}` : 'HABIS'}</button>
           </div>`;
-        }).join('');
+        };
+
+        const gBasic = game.shopOffers.filter(x => x.group === 'basic');
+        const gRare  = game.shopOffers.filter(x => x.group === 'rare');
+        const gBook  = game.shopOffers.filter(x => x.group === 'book');
+        const gPack  = game.shopOffers.filter(x => x.group === 'pack');
+
+        shopGrid.innerHTML = `
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300/90 mb-1">Material Dasar</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">${gBasic.map(renderShopCard).join('')}</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300/90 mb-1">Material Langka</div>
+            <div class="flex flex-col gap-1.5">${gRare.map(renderShopCard).join('')}</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300/90 mb-1">Buku EXP</div>
+            <div class="flex flex-col gap-1.5">${gBook.map(renderShopCard).join('')}</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-purple-300/90 mb-1">Paket Material</div>
+            <div class="flex flex-col gap-1.5">${gPack.map(renderShopCard).join('')}</div>
+          </div>
+        `;
+
         shopGrid.querySelectorAll('button[data-shop]').forEach(btn => {
           btn.addEventListener('click', () => {
             const it = (game.shopOffers || []).find(x => x.id === btn.dataset.shop);
             if (!it || Number(it.left || 0) <= 0) return;
-            const mat = MATERIALS[it.matKey];
-            if (!mat) return;
             const isGem = it.cur === 'gems';
             if (isGem && game.gems < it.cost) return;
             if (!isGem && game.gold < it.cost) return;
             if (isGem) game.gems -= it.cost; else game.gold -= it.cost;
             it.left -= 1;
-            game.materials[it.matKey] = (game.materials[it.matKey] || 0) + 1;
+
+            let toastMsg = '';
+            if (it.kind === 'mat') {
+              const mat = MATERIALS[it.matKey];
+              game.materials[it.matKey] = (game.materials[it.matKey] || 0) + 1;
+              toastMsg = `Dibeli: ${mat.icon} ${mat.name} x1!`;
+            } else if (it.kind === 'book') {
+              game.expBooks = game.expBooks || { small: 0, medium: 0, large: 0 };
+              game.expBooks[it.bookKey] = (game.expBooks[it.bookKey] || 0) + 1;
+              toastMsg = `Dibeli: ${it.icon} ${it.name} x1!`;
+            } else if (it.kind === 'chest_basic') {
+              toastMsg = 'Peti Material: ' + openMaterialChest('basic', 4);
+            } else if (it.kind === 'chest_rare') {
+              toastMsg = 'Peti Relik Langka: ' + openMaterialChest('rare', 1);
+            }
             sfx.upgrade();
             saveGame();
             renderAllUI();
-            showToast(`Dibeli: ${mat.icon} ${mat.name} x1!`);
+            showToast(toastMsg);
           });
         });
         updateFreeGemUI();
@@ -5234,6 +5681,11 @@
         const sub = document.getElementById('free-gem-sub');
         const dot = document.getElementById('shop-dot');
         const isEn = game.lang !== 'id';
+        const ruEl = document.getElementById('gacha-rateup-timer');
+        if (ruEl) {
+          const ruRem = getRateUpRemainingMs();
+          ruEl.textContent = `${String(Math.floor(ruRem / 60000)).padStart(2, '0')}:${String(Math.floor((ruRem % 60000) / 1000)).padStart(2, '0')}`;
+        }
         const rsEl = document.getElementById('shop-restock-timer');
         if (rsEl) {
           const rRem = Math.max(0, Number(game.shopRestockAt || 0) - now);
@@ -5332,8 +5784,30 @@
         applyBgmFade(currentBgmMode);
       });
 
-      document.getElementById('btn-summon-1').addEventListener('click', () => doSummon(1, 100));
-      document.getElementById('btn-summon-5').addEventListener('click', () => doSummon(5, 450));
+      document.getElementById('btn-summon-1').addEventListener('click', () => doSummon(1, gachaActiveBanner));
+      document.getElementById('btn-summon-5').addEventListener('click', () => doSummon(5, gachaActiveBanner));
+      document.getElementById('btn-summon-10').addEventListener('click', () => doSummon(10, gachaActiveBanner));
+      document.getElementById('btn-banner-std').addEventListener('click', () => { gachaActiveBanner = 'std'; renderGachaUI(); });
+      document.getElementById('btn-banner-rateup').addEventListener('click', () => { gachaActiveBanner = 'rateup'; renderGachaUI(); });
+      const grCloseEl = document.getElementById('gacha-reveal-close'); if (grCloseEl) grCloseEl.addEventListener('click', () => showNextGachaReveal());
+      document.getElementById('btn-shop-refresh').addEventListener('click', () => {
+        const used = Number(game.shopRefreshUsed || 0);
+        if (used >= SHOP_MAX_REFRESH) {
+          showToast('Batas refresh manual (3×) sudah habis! Tunggu restock otomatis.');
+          return;
+        }
+        if (game.gems < SHOP_REFRESH_COST) {
+          showToast(`Gem tidak cukup! Butuh 💎${SHOP_REFRESH_COST} untuk refresh.`);
+          return;
+        }
+        game.gems -= SHOP_REFRESH_COST;
+        game.shopRefreshUsed = used + 1;
+        game.shopOffers = rollRandomShopOffers();
+        sfx.upgrade();
+        saveGame();
+        renderAllUI();
+        showToast(`Toko diperbarui! Sisa refresh: ${SHOP_MAX_REFRESH - game.shopRefreshUsed}/${SHOP_MAX_REFRESH}`);
+      });
 
       document.getElementById('btn-start-floor').addEventListener('click', startBattle);
       document.getElementById('btn-prev-floor').addEventListener('click', () => {
@@ -6884,9 +7358,19 @@
         }
       }, 1000);
 
-      const APP_VERSION = '1.9.13';
+      const APP_VERSION = '1.9.14';
       const PATCH_SEEN_KEY = 'menara_gacha_last_patch_seen';
       const PATCH_NOTES = [
+        {
+          version: '1.9.14',
+          date: '21 Des 2026',
+          items: [
+            'Supply Shop 6 Slot baru: Material Dasar (Gold), Material Langka (Gems), Buku EXP (Gems), dan Paket Material (tanpa Tiket Dungeon), lengkap dengan Refresh Manual 50💎 (maks. 3× per siklus restock 1 jam).',
+            'Sistem Gacha Baru: pilihan Banner Standar (100💎 / 10× 950💎) & Banner Rate-Up Class (120💎 / 10× 1.140💎) dengan rotasi 2 class setiap 1 jam.',
+            'Tersedia 3 pilihan summon (1×, 5× diskon 5%, dan 10× diskon 5% jaminan min. 1× ★3+), Dual Pity terpisah (★4+ di 35× dan ★5+ di 120×), Token Panggil (Spark Material: Buku EXP Besar & Peti Material), serta animasi reveal spesial untuk hero ★5/★6/★7.',
+            'Perbarui kartu Segera Hadir di menu Lainnya: ganti label Trait Hero menjadi Kamp AFK.'
+          ]
+        },
         {
           version: '1.9.13',
           date: '21 Des 2026',
@@ -7341,6 +7825,7 @@
       </div>
     </div>
   </div>
+
 
 </body>
 </html>
