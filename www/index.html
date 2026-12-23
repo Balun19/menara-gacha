@@ -6015,7 +6015,7 @@
             const isMe = cloudState.user && r.uid === cloudState.user.uid;
             const safeName = String(r.name || 'MENARA GACHA').replace(/[<>&"]/g, '');
             const safeColor = /^#[0-9a-fA-F]{6}$/.test(String(r.color || '')) ? r.color : '#fcd34d';
-            return `<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border ${isMe ? 'bg-amber-500/15 border-amber-400/70' : 'bg-[#0b101b] border-[#24324f]'}">
+            return `<div data-lb-uid="${r.uid}" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border cursor-pointer hover:border-sky-400/60 transition ${isMe ? 'bg-amber-500/15 border-amber-400/70' : 'bg-[#0b101b] border-[#24324f]'}">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-6 text-center font-mono-num font-extrabold ${rank <= 3 ? 'text-sm' : 'text-[11px] text-slate-400'} shrink-0">${medal}</span>
                 <span class="text-xs font-extrabold truncate" style="color:${safeColor}">${safeName}${isMe ? ' <span class="text-[9px] px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold ml-1">Kamu</span>' : ''}</span>
@@ -6023,6 +6023,16 @@
               <span class="text-xs font-mono-num font-bold text-cyan-300 shrink-0">Lantai ${Number(r.floor || 1)}</span>
             </div>`;
           }).join('');
+          listEl.querySelectorAll('[data-lb-uid]').forEach(row => {
+            row.addEventListener('click', () => {
+              const targetUid = row.getAttribute('data-lb-uid');
+              if (!targetUid) return;
+              const isMe = cloudState.user && targetUid === cloudState.user.uid;
+              if (typeof window._openProfileInspect === 'function') {
+                window._openProfileInspect(isMe ? 'me' : 'uid', targetUid);
+              }
+            });
+          });
         } catch (err) {
           console.error('Leaderboard error:', err);
           listEl.innerHTML = `<div class="text-center text-rose-300 py-5 text-[11px]">Gagal memuat leaderboard.<br/><span class="text-slate-400">Pastikan Rules Firestore untuk <code>menara_gacha_leaderboard</code> sudah dipublish.</span></div>`;
@@ -6239,9 +6249,18 @@
                 const meta = document.createElement('div');
                 meta.className = isMe ? 'flex items-center gap-1.5 px-1' : 'flex items-center gap-1.5';
                 const nmSpan = document.createElement('span');
-                nmSpan.className = 'text-[10px] font-extrabold truncate';
+                nmSpan.className = 'text-[10px] font-extrabold truncate' + (r.uid ? ' cursor-pointer hover:underline' : '');
                 nmSpan.style.color = col;
                 nmSpan.textContent = nmRaw;
+                if (r.uid) {
+                  nmSpan.title = isMe ? 'Buka profil kamu' : `Intip profil ${nmRaw}`;
+                  nmSpan.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    if (typeof window._openProfileInspect === 'function') {
+                      window._openProfileInspect(isMe ? 'me' : 'uid', r.uid);
+                    }
+                  });
+                }
                 const flSpan = document.createElement('span');
                 flSpan.className = 'text-[8.5px] font-mono-num px-1 rounded bg-[#131b2e] text-cyan-300 border border-[#2a3859]';
                 flSpan.textContent = 'L' + fl;
@@ -7596,9 +7615,19 @@
         }
       }, 1000);
 
-      const APP_VERSION = '2.1.0';
+      const APP_VERSION = '2.1.1';
       const PATCH_SEEN_KEY = 'menara_gacha_last_patch_seen';
       const PATCH_NOTES = [
+        {
+          version: '2.1.1',
+          date: '23 Des 2026',
+          items: [
+            'Klik Profil di Chat Global & Leaderboard: ketuk nama pemain lain di Chat Global (atau baris di Leaderboard) untuk langsung melihat profil & formasi tim mereka.',
+            'Perbaikan Visual Trait Hero: warna badge Trait kini membaca warna asli rarity (Umum, Langka, Epik, Legend, Mythic, Divine) langsung via TRAIT_TIERS sehingga tidak lagi abu-abu.',
+            'Perbaikan Item Terpasang & Warna Tier T1–T7: Weapon & Armor pada popup Detail Build Hero kini membaca equipment aktif dari inventori lengkap dengan warna tier T1–T7 dan badge Trait equipment jika ada.',
+            'Auto-sync snapshot profil saat membuka Profil Saya sehingga pemain lain bisa langsung melihat build terbarumu.'
+          ]
+        },
         {
           version: '2.1.0',
           date: '23 Des 2026',
@@ -8029,34 +8058,98 @@
       })();
       
 
-      // === v2.1.0: PROFIL PEMAIN, DETAIL BUILD HERO, & SHARE KE CHAT GLOBAL (TANPA APRESIASI) ===
+      // === v2.1.1: PROFIL PEMAIN, FIX WARNA TRAIT & ITEM T1-T7, KLIK PROFIL CHAT & LEADERBOARD ===
       (() => {
         const calcPow = (hp, atk, def) => Math.round((hp||0)*0.25 + (atk||0)*3 + (def||0)*2);
         const clsIcon = (cid) => cid === 'assassin' ? '🗡️' : cid === 'knight' ? '🛡️' : cid === 'archer' ? '🏹' : cid === 'mage' ? '🔮' : '✨';
         const clsLabel = (cid) => cid === 'assassin' ? 'Pembunuh' : cid === 'knight' ? 'Ksatria' : cid === 'archer' ? 'Pemanah' : cid === 'mage' ? 'Penyihir' : 'Healer';
-        const tierColor = (t) => ({
-          common:'text-slate-300 border-slate-500/40',
-          rare:'text-sky-300 border-sky-400/50',
-          epic:'text-purple-300 border-purple-400/50',
-          legend:'text-amber-300 border-amber-400/50',
-          mythic:'text-rose-300 border-rose-400/50',
-          divine:'text-cyan-300 border-cyan-400/60'
-        }[t] || 'text-slate-300 border-slate-500/40');
+
+        const ITEM_TIER_COLOR_MAP = {
+          1: '#cbd5e1',
+          2: '#86efac',
+          3: '#67e8f9',
+          4: '#c4b5fd',
+          5: '#fde68a',
+          6: '#fda4af',
+          7: '#22d3ee'
+        };
+        const getItemTierHex = (tier) => ITEM_TIER_COLOR_MAP[Number(tier) || 1] || '#cbd5e1';
+
+        const TRAIT_TIER_ALIAS = {
+          common: 'c', c: 'c',
+          rare: 'r', r: 'r',
+          epic: 'sr', sr: 'sr',
+          legend: 'leg', legendary: 'leg', leg: 'leg',
+          mythic: 'myt', myt: 'myt',
+          divine: 'div', div: 'div'
+        };
+        const getTraitHex = (tierKey) => {
+          const k = TRAIT_TIER_ALIAS[String(tierKey || 'c').toLowerCase()] || 'c';
+          if (typeof TRAIT_TIERS !== 'undefined' && TRAIT_TIERS[k] && TRAIT_TIERS[k].color) {
+            return TRAIT_TIERS[k].color;
+          }
+          return ({ c:'#cbd5e1', r:'#67e8f9', sr:'#c4b5fd', leg:'#fde68a', myt:'#fda4af', div:'#22d3ee' })[k] || '#cbd5e1';
+        };
+        const getTraitBadgeStyle = (tierKey) => {
+          const hex = getTraitHex(tierKey);
+          return `color:${hex};border-color:${hex}80;background:${hex}1f;`;
+        };
+
+        function readEquippedItem(h, slot) {
+          const inv = Array.isArray(game.inventory) ? game.inventory : [];
+          const eqId = h && h.equip ? h.equip[slot] : null;
+          if (!eqId) return null;
+          const it = inv.find(x => String(x.id) === String(eqId));
+          if (!it) return null;
+          const tNum = Number(it.tier) || 1;
+          let et = null;
+          if (it.traitId && typeof getTraitDef === 'function') {
+            et = getTraitDef(it.traitId);
+          }
+          return {
+            name: String(it.name || 'Item'),
+            tier: tNum,
+            trait: et ? et.name : null,
+            traitTier: et ? et.tier : null
+          };
+        }
+
+        function normalizeItemSnapshot(val) {
+          if (!val) return null;
+          if (typeof val === 'object' && val.name) {
+            return {
+              name: String(val.name),
+              tier: Number(val.tier) || 1,
+              trait: val.trait || null,
+              traitTier: val.traitTier || null
+            };
+          }
+          const str = String(val);
+          if (str === 'Belum pasang') return null;
+          const m = str.match(/\(T(\d)\)/i);
+          return { name: str.replace(/\s*\(T\d\)\s*$/i, ''), tier: m ? Number(m[1]) : 1, trait: null, traitTier: null };
+        }
 
         function getOwnProfileData() {
           const team = (game.party || []).map(id => game.heroes.find(h => h.id === id)).filter(Boolean).map(h => {
-            const tr = (typeof ensureHeroTrait === 'function') ? ensureHeroTrait(h) : { name:'Polos', tier:'common' };
+            const tr = (typeof ensureHeroTrait === 'function') ? ensureHeroTrait(h) : null;
             return {
-              name: h.name, classId: h.classId, stars: h.stars || 1, level: h.level || 1,
-              trait: tr ? tr.name : 'Polos', traitTier: tr ? tr.tier : 'common',
-              hp: h.maxHp || 300, atk: h.atk || 50, def: h.def || 20,
-              weapon: h.weapon ? `${h.weapon.name} (T${h.weapon.tier||1})` : 'Belum pasang',
-              armor: h.armor ? `${h.armor.name} (T${h.armor.tier||1})` : 'Belum pasang'
+              name: h.name,
+              classId: h.classId,
+              stars: h.stars || 1,
+              level: h.level || 1,
+              trait: tr ? tr.name : 'Polos',
+              traitTier: tr ? tr.tier : 'c',
+              hp: h.maxHp || 300,
+              atk: h.atk || 50,
+              def: h.def || 20,
+              weaponObj: readEquippedItem(h, 'weapon'),
+              armorObj: readEquippedItem(h, 'armor')
             };
           });
           const mdCount = (game.heroes || []).filter(h => {
-            const tr = h.trait;
-            return tr && (tr.tier === 'mythic' || tr.tier === 'divine');
+            const tr = (typeof ensureHeroTrait === 'function') ? ensureHeroTrait(h) : null;
+            return tr && (tr.tier === 'myt' || tr.tier === 'div');
           }).length;
           const floor = game.maxFloor || 1;
           return {
@@ -8087,6 +8180,20 @@
           } catch (e) { /* diamkan jika offline / rules belum dibuka */ }
         }
         window._syncMyPublicProfile = syncMyPublicProfile;
+
+        function renderItemSlotHtml(elId, itemObj) {
+          const el = document.getElementById(elId);
+          if (!el) return;
+          if (!itemObj) {
+            el.innerHTML = `<span class="text-slate-500 font-bold">Belum pasang</span>`;
+            return;
+          }
+          const hex = getItemTierHex(itemObj.tier);
+          const traitHtml = itemObj.trait
+            ? `<div class="mt-0.5 inline-block px-1.5 py-0.5 rounded border text-[9px] font-bold" style="${getTraitBadgeStyle(itemObj.traitTier)}">${itemObj.trait}</div>`
+            : '';
+          el.innerHTML = `<div class="font-extrabold text-right" style="color:${hex}">${itemObj.name} <span class="opacity-85">(T${itemObj.tier})</span></div>${traitHtml}`;
+        }
 
         function renderProfileData(data, isMe) {
           const editBar = document.getElementById('pi-edit-bar');
@@ -8123,7 +8230,7 @@
                 <span class="text-[10px] font-bold text-amber-300 shrink-0">★${h.stars || 1}</span>
               </div>
               <div class="text-[9.5px] text-slate-400 mb-1">Lv.${h.level || 1} • Pow <b class="text-sky-300">${calcPow(h.hp,h.atk,h.def).toLocaleString('id-ID')}</b></div>
-              <div class="inline-block px-1.5 py-0.5 rounded border text-[9px] font-bold ${tierColor(h.traitTier)}">${h.trait || 'Polos'}</div>
+              <div class="inline-block px-1.5 py-0.5 rounded border text-[9px] font-bold" style="${getTraitBadgeStyle(h.traitTier)}">${h.trait || 'Polos'}</div>
             </button>
           `).join('');
 
@@ -8140,11 +8247,17 @@
               document.getElementById('pib-atk').textContent = (h.atk||0).toLocaleString('id-ID');
               document.getElementById('pib-def').textContent = (h.def||0).toLocaleString('id-ID');
               document.getElementById('pib-pow').textContent = pow >= 1000 ? (pow/1000).toFixed(1).replace(/\.0$/,'') + 'K' : pow;
+
               const trEl = document.getElementById('pib-trait');
               trEl.textContent = h.trait || 'Polos';
-              trEl.className = `inline-block px-2 py-0.5 rounded border text-[11px] font-extrabold ${tierColor(h.traitTier)}`;
-              document.getElementById('pib-wpn').textContent = h.weapon || 'Belum pasang';
-              document.getElementById('pib-arm').textContent = h.armor || 'Belum pasang';
+              trEl.className = 'inline-block px-2 py-0.5 rounded border text-[11px] font-extrabold';
+              trEl.setAttribute('style', getTraitBadgeStyle(h.traitTier));
+
+              const wObj = normalizeItemSnapshot(h.weaponObj || h.weapon);
+              const aObj = normalizeItemSnapshot(h.armorObj || h.armor);
+              renderItemSlotHtml('pib-wpn', wObj);
+              renderItemSlotHtml('pib-arm', aObj);
+
               document.getElementById('pi-build-ov')?.classList.remove('hidden');
             };
           });
@@ -8156,6 +8269,7 @@
           if (mode === 'me' || !targetUid) {
             renderProfileData(getOwnProfileData(), true);
             ov.classList.remove('hidden');
+            syncMyPublicProfile();
             return;
           }
           if (!cloudState || !cloudState.db) {
@@ -8164,7 +8278,7 @@
           try {
             const snap = await cloudState.db.collection('profiles').doc(targetUid).get();
             if (!snap.exists) {
-              return showToast('Profil pemain ini belum tersinkron.');
+              return showToast('Profil pemain ini belum tersinkron (minta buka profilnya sekali).');
             }
             const d = snap.data() || {};
             d.uid = targetUid.slice(0, 8);
