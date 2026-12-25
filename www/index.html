@@ -168,7 +168,7 @@
           <span>💎</span><span id="hdr-gems" class="font-mono-num font-bold text-cyan-300">100</span>
         </div>
         <div class="flex items-center gap-1 bg-[#0b101b] border border-[#2a3859] rounded-lg px-2 py-1">
-          <span>🪙</span><span id="hdr-gold" class="font-mono-num font-bold text-amber-300">0</span>
+          <span class="inline-flex items-center"><svg class="inline-block align-[-2px] shrink-0" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/><circle cx="9.5" cy="9.5" r="1.5" fill="#fef9c3" opacity="0.85"/></svg></span><span id="hdr-gold" class="font-mono-num font-bold text-amber-300">0</span>
         </div>
         <button id="cmd-leaderboard" type="button" class="btn-tap bg-[#1f2c47] hover:bg-[#2a3b5e] border border-amber-400/50 rounded-lg w-8 h-8 flex items-center justify-center text-sm cursor-pointer" title="Leaderboard">
           🏆
@@ -994,6 +994,7 @@
         projectId: 'menara-gacha-cac92',
         appId: '1:522196306864:web:8c9b9a254dad6bb60c2475'
       };
+      const GOLD_COIN_SVG = '<svg class="inline-block align-[-2px] shrink-0" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/><circle cx="9.5" cy="9.5" r="1.5" fill="#fef9c3" opacity="0.85"/></svg>';
       const CLOUD_COLLECTION = 'menara_gacha_saves';
       const LEADERBOARD_COLLECTION = 'menara_gacha_leaderboard';
       const cloudState = {
@@ -1004,7 +1005,9 @@
         user: null,
         syncing: false,
         lastSyncAt: 0,
-        pushTimer: null
+        pushTimer: null,
+        verified: false,
+        cloudFloor: 0
       };
       const MAX_ROSTER = 20;
       function getMaxRoster() {
@@ -2029,10 +2032,12 @@
 
           cloudState.auth.onAuthStateChanged(async user => {
             cloudState.user = user || null;
+            cloudState.verified = false;
+            cloudState.cloudFloor = 0;
             renderCloudUI();
             if (typeof syncAdminUI === 'function') syncAdminUI();
             if (user) {
-              // Auto pull only if cloud save is strictly newer than local save
+              // Smart auto-pull: protects higher Cloud progress from fresh local saves
               await pullFromCloud(true);
             }
           });
@@ -2084,6 +2089,8 @@
           await cloudState.auth.signOut();
           cloudState.user = null;
           cloudState.lastSyncAt = 0;
+          cloudState.verified = false;
+          cloudState.cloudFloor = 0;
           renderCloudUI();
           showToast(T().cloudToastSignedOut);
         } catch (err) {
@@ -2093,6 +2100,15 @@
 
       async function pushToCloud(manual = false) {
         if (!cloudState.user || !cloudState.db) return false;
+        // Anti-overwrite guard: block silent auto-push before initial Cloud check completes
+        if (!manual && !cloudState.verified) {
+          return false;
+        }
+        const localFloor = Number(game.maxFloor || 1);
+        if (!manual && localFloor <= 1 && Number(cloudState.cloudFloor || 0) > 1) {
+          console.warn('Auto-push dibatalkan: lokal masih Lantai 1 sedangkan Cloud lebih tinggi.');
+          return false;
+        }
         try {
           cloudState.syncing = true;
           renderCloudUI();
@@ -2111,6 +2127,8 @@
             floor: Number(game.maxFloor || 1),
             updatedAt: now
           }).catch(() => {});
+          cloudState.cloudFloor = Math.max(Number(cloudState.cloudFloor || 0), localFloor);
+          cloudState.verified = true;
           cloudState.lastSyncAt = now;
           cloudState.syncing = false;
           renderCloudUI();
@@ -2133,6 +2151,8 @@
           const snap = await cloudState.db.collection(CLOUD_COLLECTION).doc(cloudState.user.uid).get();
           cloudState.syncing = false;
           if (!snap.exists) {
+            cloudState.verified = true;
+            cloudState.cloudFloor = Number(game.maxFloor || 1);
             renderCloudUI();
             if (!onlyIfNewer) showToast(T().cloudToastNoCloudData);
             else await pushToCloud(false);
@@ -2141,20 +2161,42 @@
           const data = snap.data() || {};
           const cloudTime = Number(data.updatedAt || 0);
           const localTime = Number(game.lastSavedAt || 0);
-          if (onlyIfNewer && cloudTime <= localTime) {
-            cloudState.lastSyncAt = cloudTime || localTime;
-            renderCloudUI();
-            return false;
-          }
           const parsed = typeof data.state === 'string' ? JSON.parse(data.state) : data.state;
+          const cloudFloor = Number((parsed && parsed.maxFloor) || data.floor || 1);
+          const localFloor = Number(game.maxFloor || 1);
+          cloudState.cloudFloor = cloudFloor;
+
+          if (onlyIfNewer && cloudTime <= localTime) {
+            if (localFloor <= 1 && cloudFloor > 1) {
+              // Fresh browser/laptop save must NEVER block pulling real Cloud progress
+            } else if (cloudFloor > localFloor) {
+              const useCloud = window.confirm(
+                `Data Cloud memiliki progres lebih tinggi (Lantai ${cloudFloor}) dibanding perangkat ini (Lantai ${localFloor}).\n\nMuat data Cloud? (Klik Batal untuk tetap pakai data perangkat ini.)`
+              );
+              if (!useCloud) {
+                cloudState.verified = true;
+                cloudState.lastSyncAt = cloudTime || localTime;
+                renderCloudUI();
+                return false;
+              }
+            } else {
+              cloudState.verified = true;
+              cloudState.lastSyncAt = cloudTime || localTime;
+              renderCloudUI();
+              return false;
+            }
+          }
           if (applyParsedSave(parsed)) {
             if (battle.active) battle.active = false;
             localStorage.setItem(SAVE_KEY, JSON.stringify(game));
+            cloudState.verified = true;
+            cloudState.cloudFloor = Number(game.maxFloor || cloudFloor);
             cloudState.lastSyncAt = cloudTime || Date.now();
             renderAllUI();
             showToast(T().cloudToastPulled);
             return true;
           }
+          cloudState.verified = true;
           renderCloudUI();
           return false;
         } catch (err) {
@@ -3071,7 +3113,7 @@
                     : `<span class="text-[10px] text-rose-300">Tidak ada hero cadangan ★${h.stars - 1}.</span>`}
                 </div>` : ''}
                 <div class="flex flex-col gap-1 px-2 py-1.5 rounded-lg bg-[#0b101b] border ${(hasMats && hasGold) ? 'border-emerald-500/40' : 'border-rose-500/40'}">
-                  <div class="flex justify-between"><span>${req.lower > 0 ? '4' : '3'}. Material & Gold</span><span class="font-mono-num ${hasGold ? 'text-amber-300' : 'text-rose-300'}">🪙 ${req.gold}</span></div>
+                  <div class="flex justify-between"><span>${req.lower > 0 ? '4' : '3'}. Material & Gold</span><span class="font-mono-num ${hasGold ? 'text-amber-300' : 'text-rose-300'}"><svg class="inline-block align-[-2px] shrink-0" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/><circle cx="9.5" cy="9.5" r="1.5" fill="#fef9c3" opacity="0.85"/></svg> ${req.gold}</span></div>
                   <div class="flex flex-wrap gap-1">${matRows}</div>
                 </div>
                 <button id="btn-do-evo" type="button" ${canEvo ? '' : 'disabled'} class="btn-tap w-full py-2 rounded-lg ${canEvo ? 'bg-amber-400 hover:bg-amber-300 text-[#0b101b]' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} text-xs font-extrabold cursor-pointer">
@@ -3287,7 +3329,7 @@
         }
         const healBtn = document.getElementById('btn-heal-all');
         if (healBtn && healBtn.childNodes[0]) {
-          healBtn.childNodes[0].textContent = `${t.healBtn} (🪙 `;
+          healBtn.childNodes[0].textContent = `${t.healBtn} (G `;
         }
         const sBadge = document.getElementById('battle-status-badge');
         if (sBadge) {
@@ -3601,7 +3643,7 @@
             const tm = MATERIALS[u.to];
             const own = game.materials[u.from] || 0;
             const isGems = u.cur === 'gems';
-            const curIcon = isGems ? '💎' : '🪙';
+            const curIcon = isGems ? '💎' : GOLD_COIN_SVG;
             const curBal = isGems ? game.gems : game.gold;
             const maxByMat = Math.floor(own / u.fromQty);
             const maxByCur = Math.floor(curBal / u.cost);
@@ -3680,7 +3722,7 @@
           const goldCost = r.goldCost || CRAFT_GOLD_COST[r.rarity] || 50;
           const lockBadge = r.classLock ? `<span class="px-1 py-0.5 rounded bg-cyan-950/80 border border-cyan-500/40 text-cyan-300 text-[9px] font-bold">🔒 ${classNameOf(r.classLock)}</span>` : '';
           const canCraft = game.gold >= goldCost && Object.entries(r.cost).every(([k, v]) => (game.materials[k] || 0) >= v);
-          const costStr = Object.entries(r.cost).map(([k, v]) => `${MATERIALS[k].icon}${v}`).join(' ') + ` • 🪙${fmtCompactNum(goldCost)}`;
+          const costStr = Object.entries(r.cost).map(([k, v]) => `${MATERIALS[k].icon}${v}`).join(' ') + ` • ${GOLD_COIN_SVG}${fmtCompactNum(goldCost)}`;
           const statStr = [r.atk ? `ATK+${r.atk}` : '', r.hp ? `HP+${r.hp}` : '', r.def ? `DEF+${r.def}` : ''].filter(Boolean).join(' ');
           const rateBadge = tier.success < 100
             ? `<span class="px-1.5 py-0.5 rounded bg-rose-950/70 border border-rose-500/40 text-rose-300 text-[9px] font-mono-num">${t.success} ${tier.success}%</span>`
@@ -3730,7 +3772,7 @@
             const matMax = Math.min(...Object.entries(rec.cost).map(([k, v]) => Math.floor((game.materials[k] || 0) / v)));
             if (matMax <= 0) return;
             const maxAff = Math.min(matMax, Math.floor(game.gold / goldCost));
-            if (maxAff <= 0) { showToast(`Gold tidak cukup untuk craft! Butuh 🪙${fmtCompactNum(goldCost)}.`); return; }
+            if (maxAff <= 0) { showToast(`Gold tidak cukup untuk craft! Butuh ${fmtCompactNum(goldCost)} G.`); return; }
             const attempts = craftQty === 'MAX' ? maxAff : Math.min(Number(craftQty) || 1, maxAff);
             const tier = ITEM_TIERS[rec.rarity] || ITEM_TIERS[1];
             let okCount = 0;
@@ -3786,7 +3828,7 @@
         const shopGrid = document.getElementById('shop-items-grid');
         const renderShopCard = (it) => {
           const isGem = it.cur === 'gems';
-          const iconCur = isGem ? '💎' : '🪙';
+          const iconCur = isGem ? '💎' : GOLD_COIN_SVG;
           const left = Number(it.left || 0);
           const canBuy = left > 0 && (isGem ? game.gems : game.gold) >= it.cost;
           const btnClass = isGem
@@ -3924,7 +3966,7 @@
               </div>
             </div>
             <button data-upg="${u.key}" data-cost="${cost}" type="button" ${isMax ? 'disabled' : ''} class="btn-tap px-3 py-1.5 rounded-lg ${isMax ? 'bg-slate-700 border border-slate-500 text-slate-300 cursor-not-allowed' : 'bg-amber-400 hover:bg-amber-300 text-[#0b101b] cursor-pointer'} font-extrabold text-xs font-mono-num shrink-0">
-              ${isMax ? 'MAKS' : `🪙 ${fmtCompactNum(cost)}`}
+              ${isMax ? 'MAKS' : `${GOLD_COIN_SVG} ${fmtCompactNum(cost)}`}
             </button>
           `;
           upgBox.appendChild(row);
@@ -3938,7 +3980,7 @@
               return;
             }
             const cost = Number(btn.dataset.cost);
-            if (game.gold < cost) { showToast(`Emas tidak cukup! Butuh 🪙${fmtCompactNum(cost)}.`); return; }
+            if (game.gold < cost) { showToast(`Emas tidak cukup! Butuh ${fmtCompactNum(cost)} G.`); return; }
             game.gold -= cost;
             game.upgrades[key] = (game.upgrades[key] || 0) + 1;
             game.heroes.forEach(h => { ensureHeroSkills(h); recalcHeroStats(h, false); });
@@ -4082,7 +4124,7 @@
           if (kind === 'gold') {
             const amt = Math.round(goldBase * (0.85 + Math.random() * 0.55));
             game.gold = (Number(game.gold) || 0) + amt;
-            got.push(`🪙 ${fmtCompactNum(amt)} G`);
+            got.push(`${fmtCompactNum(amt)} G`);
           } else if (kind === 'gems') {
             const base = tier === 'Besar' ? 110 : (tier === 'Langka' ? 65 : 35);
             const amt = base + Math.floor(Math.random() * (tier === 'Besar' ? 75 : (tier === 'Langka' ? 45 : 30)));
@@ -4433,13 +4475,13 @@
         const cost = getPartyHealCost();
         if (cost <= 0) return true;
         if (game.gold < cost) {
-          stopAutoRun(`Auto Run berhenti: Gold kurang untuk pulihkan tim (butuh 🪙${fmtCompactNum(cost)})!`);
+          stopAutoRun(`Auto Run berhenti: Gold kurang untuk pulihkan tim (butuh ${fmtCompactNum(cost)} G)!`);
           return false;
         }
         game.gold -= cost;
         partyHeroes.forEach(h => { h.hp = h.maxHp; });
         sfx.heal();
-        showToast(`Auto Heal tim: -🪙${fmtCompactNum(cost)}`);
+        showToast(`Auto Heal tim: -${fmtCompactNum(cost)} G`);
         saveGame();
         renderAllUI();
         return true;
@@ -4604,8 +4646,8 @@
           descEl.dataset.resultMsg = '1';
           document.getElementById('battle-status-badge').textContent = isEn ? 'Victory!' : 'Menang!';
           descEl.innerHTML =
-            `<span class="text-emerald-300 font-bold">Lantai ${battle.floor} Berhasil!</span><br/>Hadiah: 🪙${rewardGold} • 💎${rewardGems} • +${fmtCompactNum(rewardExp)} EXP${isFirstClear ? (isBossFloorWin ? ' <span class="text-cyan-300 font-bold text-[10px]">(First Boss ×5)</span>' : ' <span class="text-cyan-300 font-bold text-[10px]">(First ×2,5)</span>') : (isBossFloorWin ? ' <span class="text-amber-300 font-bold text-[10px]">(Boss ×2)</span>' : '')}${progressFloor >= 50 ? ' <span class="text-rose-300 font-bold text-[10px]">(Ekonomi Ketat)</span>' : ''}${!isFirstClear ? ' <span class="text-amber-300 font-bold text-[10px]">(Ulang: Gold -25%, Gems -50%)</span>' : ''}${floorGap >= 5 ? ' <span class="text-orange-300 font-bold text-[10px]">(Lantai Rendah: Gold -50%)</span>' : ''}<div class="mt-1.5 flex flex-wrap justify-center gap-1">${dropTextHtml}</div>${slotNote}${bossCdNote}`;
-          showToast(`${isEn ? `Floor ${battle.floor} Clear!` : `Lantai ${battle.floor} Selesai!`} 🪙${rewardGold} 💎${rewardGems} | ${dropToast}${newMaxRoster > prevMaxRoster ? ` | 👥 Slot +${newMaxRoster - prevMaxRoster}` : ''}`);
+            `<span class="text-emerald-300 font-bold">Lantai ${battle.floor} Berhasil!</span><br/>Hadiah: ${GOLD_COIN_SVG}${rewardGold} • 💎${rewardGems} • +${fmtCompactNum(rewardExp)} EXP${isFirstClear ? (isBossFloorWin ? ' <span class="text-cyan-300 font-bold text-[10px]">(First Boss ×5)</span>' : ' <span class="text-cyan-300 font-bold text-[10px]">(First ×2,5)</span>') : (isBossFloorWin ? ' <span class="text-amber-300 font-bold text-[10px]">(Boss ×2)</span>' : '')}${progressFloor >= 50 ? ' <span class="text-rose-300 font-bold text-[10px]">(Ekonomi Ketat)</span>' : ''}${!isFirstClear ? ' <span class="text-amber-300 font-bold text-[10px]">(Ulang: Gold -25%, Gems -50%)</span>' : ''}${floorGap >= 5 ? ' <span class="text-orange-300 font-bold text-[10px]">(Lantai Rendah: Gold -50%)</span>' : ''}<div class="mt-1.5 flex flex-wrap justify-center gap-1">${dropTextHtml}</div>${slotNote}${bossCdNote}`;
+          showToast(`${isEn ? `Floor ${battle.floor} Clear!` : `Lantai ${battle.floor} Selesai!`} ${rewardGold} G 💎${rewardGems} | ${dropToast}${newMaxRoster > prevMaxRoster ? ` | 👥 Slot +${newMaxRoster - prevMaxRoster}` : ''}`);
         } else {
           sfx.lose();
           stopAutoRun('Auto Run dihentikan: seluruh tim gugur!');
@@ -6371,7 +6413,7 @@
         if (battle.active) { showToast('Tidak bisa pulihkan saat bertarung!'); return; }
         const cost = getPartyHealCost();
         if (cost === 0) { showToast('Semua hero di tim sudah sehat!'); return; }
-        if (game.gold < cost) { showToast(`Emas tidak cukup! Butuh 🪙${fmtCompactNum(cost)}.`); return; }
+        if (game.gold < cost) { showToast(`Emas tidak cukup! Butuh ${fmtCompactNum(cost)} G.`); return; }
         game.gold -= cost;
         game.party.forEach(id => {
           const h = game.heroes.find(x => x.id === id);
@@ -7615,9 +7657,17 @@
         }
       }, 1000);
 
-      const APP_VERSION = '2.1.1';
+      const APP_VERSION = '2.1.2';
       const PATCH_SEEN_KEY = 'menara_gacha_last_patch_seen';
       const PATCH_NOTES = [
+        {
+          version: '2.1.2',
+          date: '25 Des 2026',
+          items: [
+            'Perbaikan Sinkronisasi Cloud & Login Perangkat Baru: login di laptop/PC baru yang masih Lantai 1 kini otomatis menarik save Cloud yang lebih tinggi (tidak lagi tertahan timestamp lokal). Auto-save lokal Lantai 1 juga diblokir agar tidak menimpa progres lama di Cloud.',
+            'Perbaikan Ikon Gold di PC/Laptop: seluruh ikon koin emas kini memakai SVG inline agar tidak lagi berubah menjadi kotak kosong (▯) pada Windows 10 atau OS desktop lama.'
+          ]
+        },
         {
           version: '2.1.1',
           date: '23 Des 2026',
@@ -8340,7 +8390,7 @@
       </div>
       <div class="grid grid-cols-2 gap-2 text-xs">
         <div class="bg-[#0b101b] border border-[#24324f] rounded-xl p-2 space-y-1.5">
-          <div class="text-[10px] font-bold text-amber-300">🪙 Gold</div>
+          <div class="text-[10px] font-bold text-amber-300"><svg class="inline-block align-[-2px] shrink-0" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/><circle cx="9.5" cy="9.5" r="1.5" fill="#fef9c3" opacity="0.85"/></svg> Gold</div>
           <input id="adm-gold" type="number" class="w-full px-2 py-1 rounded bg-[#141c2f] border border-[#334155] text-white font-mono-num text-xs" />
           <div class="flex gap-1">
             <button data-adm-add="gold:10000" type="button" class="btn-tap flex-1 py-0.5 rounded bg-amber-600/30 border border-amber-500/40 text-amber-200 text-[10px] font-bold cursor-pointer">+10k</button>
