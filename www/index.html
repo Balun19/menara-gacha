@@ -7657,9 +7657,16 @@
         }
       }, 1000);
 
-      const APP_VERSION = '2.1.2';
+      const APP_VERSION = '2.1.3';
       const PATCH_SEEN_KEY = 'menara_gacha_last_patch_seen';
       const PATCH_NOTES = [
+        {
+          version: '2.1.3',
+          date: '25 Des 2026',
+          items: [
+            'Perbaikan Tier & Warna Item di Inspeksi Profil: Weapon & Armor pada Detail Build Hero kini membaca properti rarity asli (T1–T7), tidak lagi jatuh ke (T1) putih/abu-abu.'
+          ]
+        },
         {
           version: '2.1.2',
           date: '25 Des 2026',
@@ -8151,7 +8158,7 @@
           if (!eqId) return null;
           const it = inv.find(x => String(x.id) === String(eqId));
           if (!it) return null;
-          const tNum = Number(it.tier) || 1;
+          const tNum = Number(it.rarity || it.tier) || 1;
           let et = null;
           if (it.traitId && typeof getTraitDef === 'function') {
             et = getTraitDef(it.traitId);
@@ -8159,6 +8166,7 @@
           return {
             name: String(it.name || 'Item'),
             tier: tNum,
+            rarity: tNum,
             trait: et ? et.name : null,
             traitTier: et ? et.tier : null
           };
@@ -8169,7 +8177,7 @@
           if (typeof val === 'object' && val.name) {
             return {
               name: String(val.name),
-              tier: Number(val.tier) || 1,
+              tier: Number(val.rarity || val.tier) || 1,
               trait: val.trait || null,
               traitTier: val.traitTier || null
             };
